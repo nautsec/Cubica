@@ -163,7 +163,8 @@
                                                         <div class="info-list__item">
                                                             <dt class="info-list__label">Folio DTE</dt>
                                                             <dd class="info-list__value info-list__value--mono">
-                                                                <%= factura.folioDte ?? '— Sin folio asignado' %>
+                                                                <%= factura.folioDte !=null ? factura.folioDte
+                                                                    : '— Sin folio asignado' %>
                                                             </dd>
                                                         </div>
                                                         <% if (factura.rutReceptor) { %>
@@ -311,9 +312,8 @@
                                                         <div class="card__actions"
                                                             style="display:flex;gap:.75rem;flex-wrap:wrap;padding:1rem 0 0">
 
-                                                            <% if
-                                                                (['administracion','contador'].includes(locals.usuario?.rol))
-                                                                { %>
+                                                            <% if (['administracion','contador'].includes(locals.usuario
+                                                                && locals.usuario.rol)) { %>
                                                                 <% if (factura.estado==='pendiente' ||
                                                                     factura.estado==='vencido' ) { %>
                                                                     <form action="/facturacion/<%= factura.id %>/pagar"
@@ -356,6 +356,7 @@
                                                                                     </button>
                                                                                 </form>
 
+                                                                                <% } %>
                                                         </div>
                                                     </div>
                                                     <% } else { %>

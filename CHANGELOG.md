@@ -6,6 +6,16 @@ versionado según [SemVer](https://semver.org/lang/es/).
 
 ---
 
+## [1.2.1] - 2026-04-16
+
+### Fixed
+
+- Vista `facturacion/detalle.ejs`: corregido `SyntaxError: Unexpected token 'catch'` causado por dos problemas combinados:
+  - Operadores modernos `??` (nullish coalescing) y `?.` (optional chaining) incompatibles con la versión de Node.js en producción, reemplazados por equivalentes ES5
+  - Bloque `<% if (['administracion','contador']...) %>` sin cerrar (`<% } %>` faltante) que generaba JS malformado en el template compilado
+
+---
+
 ## [1.2.0] - 2026-04-16
 
 ### Added
