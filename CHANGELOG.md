@@ -6,6 +6,39 @@ versionado según [SemVer](https://semver.org/lang/es/).
 
 ---
 
+## [1.2.0] - 2026-04-16
+
+### Added
+
+#### Autenticación y Control de Acceso
+- Sistema de autenticación JWT + bcrypt (12 rounds) con cookie `HttpOnly; SameSite=strict; secure`
+- Tabla `usuarios` (migración `000015`) con campos: nombre, email, passwordHash, rol, activo, ultimoAcceso
+- 5 roles de negocio: `administracion`, `contador`, `comercial`, `bodega`, `operaciones`
+- Migración `000016` para actualizar roles existentes desde esquema anterior
+- Middleware `requireAuth` (verifica JWT desde cookie) y `requireRol(...roles)` (retorna 403 si no autorizado)
+- Módulo completo de autenticación hexagonal: dominio `Usuario`, `IUsuarioRepository`, caso de uso `Login`, `CrearUsuario`, repositorio `SequelizeUsuarioRepository`
+- Vista `auth/login.ejs` standalone (sin layout), toggle de contraseña, CSS BEM `auth.css`
+- Vista `403.ejs` con mensaje de acceso denegado
+- Módulo de gestión de usuarios: listado con roles, estado activo/inactivo (solo rol `administracion`)
+- Topbar actualizada con nombre del usuario y botón de cerrar sesión
+- Sidebar con enlace a Usuarios (solo rol `administracion`)
+- Cabeceras de seguridad HTTP en `app.js`: X-Content-Type-Options, X-Frame-Options, X-XSS-Protection, Referrer-Policy, Permissions-Policy, HSTS (solo producción)
+
+#### Preparación para Producción (VPS Debian 13 + PM2 + Nginx)
+- `ecosystem.config.cjs`: configuración PM2 en cluster mode (`instances: max`), restart en 512 MB, logs en `./logs/`, graceful shutdown
+- `nginx.conf`: proxy inverso con keepalive, rate limiting global (`30r/s`) y anti-brute-force en `/login` (`5r/m`), caché de activos estáticos (CSS/JS/img) con `expires 7d`, bloqueo de archivos sensibles (`.env`, `.git`), soporte SSL/Let's Encrypt comentado, `client_max_body_size 10M`
+- `app.set('trust proxy', 1)` para obtener IP real detrás de Nginx
+- Scripts PM2 en `package.json`: `pm2:start`, `pm2:stop`, `pm2:restart`, `pm2:reload`, `pm2:logs`, `pm2:save`, `deploy`
+- `.gitignore` actualizado: excluye `logs/` y `certs/`
+- `.env.example` actualizado con variables de producción y ruta de certificado SII
+
+### Changed
+- Todos los routers protegidos con `requireAuth` y `requireRol` según área funcional
+- `app.js` registra `cookie-parser`, `authRouter` y aplica `requireAuth` a todas las rutas protegidas
+- Roles de negocio reemplazan roles genéricos previos (admin/contador/operador → nuevos 5 roles)
+
+---
+
 ## [1.1.0] - 2026-04-16
 
 ### Added

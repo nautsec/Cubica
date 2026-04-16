@@ -1,6 +1,8 @@
 import express from 'express';
+import cookieParser from 'cookie-parser';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
+import authRouter from './auth/authRouter.js';
 import facturacionRouter from './facturacion/facturacionRouter.js';
 import contabilidadRouter from './contabilidad/contabilidadRouter.js';
 import proyectosRouter from './proyectos/proyectosRouter.js';
@@ -8,27 +10,62 @@ import clientesRouter from './clientes/clientesRouter.js';
 import rrhhRouter from './rrhh/rrhhRouter.js';
 import gastosRouter from './gastos/gastosRouter.js';
 import inventarioRouter from './inventario/inventarioRouter.js';
+import { requireAuth, requireRol } from './middleware/authMiddleware.js';
+import usuariosRouter from './usuarios/usuariosRouter.js';
 import { SequelizeFacturaRepository } from '../../infrastructure/repositories/SequelizeFacturaRepository.js';
 import { ListarFacturas } from '../../application/facturacion/ListarFacturas.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const app = express();
 
+// Confiar en el proxy inverso (Nginx) para IP real y protocolo HTTPS
+app.set('trust proxy', 1);
+
 // Motor de plantillas
 app.set('view engine', 'ejs');
 app.set('views', join(__dirname, '../views'));
 
+// Cabeceras de seguridad HTTP
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader(
+    'Permissions-Policy',
+    'camera=(), microphone=(), geolocation=()',
+  );
+  // HSTS solo en producción (Nginx ya termina TLS, pero lo propagamos)
+  if (process.env.NODE_ENV === 'production') {
+    res.setHeader(
+      'Strict-Transport-Security',
+      'max-age=31536000; includeSubDomains',
+    );
+  }
+  next();
+});
+
 // Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
 app.use(express.static(join(__dirname, '../../../public')));
+
+// Inyectar usuario en locals para todas las vistas (después de auth)
+app.use((req, res, next) => {
+  res.locals.usuario = null;
+  next();
+});
 
 const facturaRepo = new SequelizeFacturaRepository();
 const listarFacturas = new ListarFacturas(facturaRepo);
 
-// Rutas
+// Rutas públicas (sin auth)
+app.use(authRouter);
 app.get('/', (_req, res) => res.redirect('/dashboard'));
-app.get('/dashboard', async (_req, res) => {
+
+// Rutas protegidas
+app.get('/dashboard', requireAuth, async (_req, res) => {
   const todasFacturas = await listarFacturas.ejecutar({});
   const ahora = new Date();
   const inicioMes = new Date(ahora.getFullYear(), ahora.getMonth(), 1);
@@ -48,13 +85,14 @@ app.get('/dashboard', async (_req, res) => {
     metrics: { facturasMes, montoCobrado, pendientes, vencidas },
   });
 });
-app.use('/facturacion', facturacionRouter);
-app.use('/contabilidad', contabilidadRouter);
-app.use('/proyectos', proyectosRouter);
-app.use('/clientes', clientesRouter);
-app.use('/rrhh', rrhhRouter);
-app.use('/gastos', gastosRouter);
-app.use('/inventario', inventarioRouter);
+app.use('/facturacion', requireAuth, facturacionRouter);
+app.use('/contabilidad', requireAuth, contabilidadRouter);
+app.use('/proyectos', requireAuth, proyectosRouter);
+app.use('/clientes', requireAuth, clientesRouter);
+app.use('/rrhh', requireAuth, rrhhRouter);
+app.use('/gastos', requireAuth, gastosRouter);
+app.use('/inventario', requireAuth, inventarioRouter);
+app.use('/usuarios', requireAuth, requireRol('administracion'), usuariosRouter);
 
 // 404
 app.use((_req, res) => {

@@ -243,11 +243,13 @@
                                         </div>
                                         <div id="estadoMsg" class="estado-msg" hidden></div>
                                         <hr style="margin: var(--space-4) 0; border-color: var(--color-border);">
-                                        <form action="/proyectos/<%= proyecto.id %>/eliminar" method="POST"
-                                            id="formEliminarProyecto">
-                                            <button type="button" class="btn btn--danger"
-                                                id="btnEliminarProyecto">Eliminar proyecto</button>
-                                        </form>
+                                        <% if (locals.usuario?.rol==='administracion' ) { %>
+                                            <form action="/proyectos/<%= proyecto.id %>/eliminar" method="POST"
+                                                id="formEliminarProyecto">
+                                                <button type="button" class="btn btn--danger"
+                                                    id="btnEliminarProyecto">Eliminar proyecto</button>
+                                            </form>
+                                            <% } %>
                                     </div>
                                 </div>
 
