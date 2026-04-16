@@ -311,46 +311,50 @@
                                                         <div class="card__actions"
                                                             style="display:flex;gap:.75rem;flex-wrap:wrap;padding:1rem 0 0">
 
-                                                            <% if (factura.estado==='pendiente' ||
-                                                                factura.estado==='vencido' ) { %>
-                                                                <form action="/facturacion/<%= factura.id %>/pagar"
-                                                                    method="POST">
-                                                                    <button type="submit" class="btn btn--success"
-                                                                        onclick="return confirm('¿Confirmar pago de la factura <%= factura.numero %>? Se generará un asiento contable automáticamente.')">
-                                                                        <svg viewBox="0 0 24 24" fill="none"
-                                                                            stroke="currentColor" stroke-width="2"
-                                                                            width="16" height="16">
-                                                                            <polyline points="20 6 9 17 4 12" />
-                                                                        </svg>
-                                                                        Marcar como Pagada
-                                                                    </button>
-                                                                </form>
-                                                                <% } %>
+                                                            <% if
+                                                                (['administracion','contador'].includes(locals.usuario?.rol))
+                                                                { %>
+                                                                <% if (factura.estado==='pendiente' ||
+                                                                    factura.estado==='vencido' ) { %>
+                                                                    <form action="/facturacion/<%= factura.id %>/pagar"
+                                                                        method="POST">
+                                                                        <button type="submit" class="btn btn--success"
+                                                                            onclick="return confirm('¿Confirmar pago de la factura <%= factura.numero %>? Se generará un asiento contable automáticamente.')">
+                                                                            <svg viewBox="0 0 24 24" fill="none"
+                                                                                stroke="currentColor" stroke-width="2"
+                                                                                width="16" height="16">
+                                                                                <polyline points="20 6 9 17 4 12" />
+                                                                            </svg>
+                                                                            Marcar como Pagada
+                                                                        </button>
+                                                                    </form>
+                                                                    <% } %>
 
-                                                                    <% if (factura.estado==='pagado' ) { %>
-                                                                        <span
-                                                                            class="status-badge status-badge--pagado status-badge--lg">✓
-                                                                            Pagada</span>
-                                                                        <% } %>
+                                                                        <% if (factura.estado==='pagado' ) { %>
+                                                                            <span
+                                                                                class="status-badge status-badge--pagado status-badge--lg">✓
+                                                                                Pagada</span>
+                                                                            <% } %>
 
-                                                                            <form
-                                                                                action="/facturacion/<%= factura.id %>/anular"
-                                                                                method="POST">
-                                                                                <button type="submit"
-                                                                                    class="btn btn--danger"
-                                                                                    onclick="return confirm('¿Anular la factura <%= factura.numero %>? Esta acción no se puede deshacer.')">
-                                                                                    <svg viewBox="0 0 24 24" fill="none"
-                                                                                        stroke="currentColor"
-                                                                                        stroke-width="2" width="16"
-                                                                                        height="16">
-                                                                                        <line x1="18" y1="6" x2="6"
-                                                                                            y2="18" />
-                                                                                        <line x1="6" y1="6" x2="18"
-                                                                                            y2="18" />
-                                                                                    </svg>
-                                                                                    Anular Factura
-                                                                                </button>
-                                                                            </form>
+                                                                                <form
+                                                                                    action="/facturacion/<%= factura.id %>/anular"
+                                                                                    method="POST">
+                                                                                    <button type="submit"
+                                                                                        class="btn btn--danger"
+                                                                                        onclick="return confirm('¿Anular la factura <%= factura.numero %>? Esta acción no se puede deshacer.')">
+                                                                                        <svg viewBox="0 0 24 24"
+                                                                                            fill="none"
+                                                                                            stroke="currentColor"
+                                                                                            stroke-width="2" width="16"
+                                                                                            height="16">
+                                                                                            <line x1="18" y1="6" x2="6"
+                                                                                                y2="18" />
+                                                                                            <line x1="6" y1="6" x2="18"
+                                                                                                y2="18" />
+                                                                                        </svg>
+                                                                                        Anular Factura
+                                                                                    </button>
+                                                                                </form>
 
                                                         </div>
                                                     </div>

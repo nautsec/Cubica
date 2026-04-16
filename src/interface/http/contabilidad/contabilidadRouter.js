@@ -10,8 +10,12 @@ import {
   balanceComprobacion,
   seedHandler,
 } from './ContabilidadController.js';
+import { requireRol } from '../middleware/authMiddleware.js';
 
 const router = Router();
+
+// Todo el módulo de contabilidad requiere al menos rol contador
+router.use(requireRol('administracion', 'contador'));
 
 // Plan de Cuentas
 router.get('/', (_req, res) => res.redirect('/contabilidad/cuentas'));
@@ -30,7 +34,7 @@ router.get('/libro-mayor', libroMayor);
 // Balance de Comprobación
 router.get('/balance', balanceComprobacion);
 
-// Seed Plan de Cuentas SII
-router.post('/seed', seedHandler);
+// Seed Plan de Cuentas SII — solo admin
+router.post('/seed', requireRol('administracion'), seedHandler);
 
 export default router;

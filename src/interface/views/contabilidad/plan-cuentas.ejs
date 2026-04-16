@@ -20,7 +20,7 @@
                                     </svg>
                                     Nueva cuenta
                                 </a>
-                                <% if (cuentas.length===0) { %>
+                                <% if (cuentas.length===0 && locals.usuario?.rol==='administracion' ) { %>
                                     <form action="/contabilidad/seed" method="POST" style="display:inline;">
                                         <button type="submit" class="btn btn--ghost">
                                             Inicializar Plan SII

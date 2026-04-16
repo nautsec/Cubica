@@ -1,6 +1,6 @@
 {
     "name": "cubica-erp",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "description": "ERP modular para gestión empresarial — Cúbica ERP",
     "type": "module",
     "main": "src/interface/http/server.js",
@@ -9,12 +9,23 @@
         "dev": "node --watch src/interface/http/server.js",
         "migrate": "node src/infrastructure/database/migrations/run.js up",
         "migrate:down": "node src/infrastructure/database/migrations/run.js down",
-        "migrate:status": "node src/infrastructure/database/migrations/run.js status"
+        "migrate:status": "node src/infrastructure/database/migrations/run.js status",
+        "pm2:start": "pm2 start ecosystem.config.cjs --env production",
+        "pm2:stop": "pm2 stop cubica-erp",
+        "pm2:restart": "pm2 restart cubica-erp --env production",
+        "pm2:reload": "pm2 reload cubica-erp --env production",
+        "pm2:logs": "pm2 logs cubica-erp",
+        "pm2:status": "pm2 status",
+        "pm2:save": "pm2 save",
+        "deploy": "npm install --omit=dev && npm run migrate && npm run pm2:reload"
     },
     "dependencies": {
+        "bcrypt": "^6.0.0",
+        "cookie-parser": "^1.4.7",
         "dotenv": "^16.4.5",
         "ejs": "^3.1.10",
         "express": "^4.19.2",
+        "jsonwebtoken": "^9.0.3",
         "multer": "^2.1.1",
         "node-forge": "^1.4.0",
         "pg": "^8.11.5",

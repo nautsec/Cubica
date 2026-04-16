@@ -98,14 +98,33 @@
             </svg>
             Inventario
         </a>
+
+        <% if (locals.usuario?.rol==='administracion' ) { %>
+            <p class="sidebar__section-label">Administración</p>
+            <a href="/usuarios" class="sidebar__link <%= locals.title === 'Usuarios' ? 'sidebar__link--active' : '' %>">
+                <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+                    <line x1="19" y1="11" x2="19" y2="17" />
+                    <line x1="16" y1="14" x2="22" y2="14" />
+                </svg>
+                Usuarios
+            </a>
+            <% } %>
     </nav>
 
     <div class="sidebar__footer">
         <div class="sidebar__user">
-            <div class="sidebar__avatar">A</div>
+            <div class="sidebar__avatar">
+                <%= locals.usuario?.nombre?.charAt(0)?.toUpperCase() ?? 'U' %>
+            </div>
             <div class="sidebar__user-info">
-                <p class="sidebar__user-name">Admin</p>
-                <p class="sidebar__user-role">Administrador</p>
+                <p class="sidebar__user-name">
+                    <%= locals.usuario?.nombre ?? 'Usuario' %>
+                </p>
+                <p class="sidebar__user-role">
+                    <%= locals.usuario?.rol ?? '' %>
+                </p>
             </div>
         </div>
     </div>

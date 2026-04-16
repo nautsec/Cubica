@@ -9,8 +9,12 @@ import {
   sincronizarRcv,
   eliminar,
 } from './GastosController.js';
+import { requireRol } from '../middleware/authMiddleware.js';
 
 const router = Router();
+
+// Todo el módulo de gastos requiere al menos rol contador
+router.use(requireRol('administracion', 'contador'));
 
 router.get('/', lista);
 router.get('/nuevo', formularioCrear);
