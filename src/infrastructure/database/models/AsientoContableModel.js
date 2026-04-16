@@ -3,6 +3,7 @@ import sequelize from '../connection.js';
 
 const AsientoContableModel = sequelize.define('AsientoContable', {
   id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
+  numero: { type: DataTypes.STRING(20), allowNull: true, unique: true },
   fecha: { type: DataTypes.DATEONLY, allowNull: false },
   concepto: { type: DataTypes.STRING(500), allowNull: false },
   estado: {

@@ -12,6 +12,7 @@ export class SequelizeAsientoRepository extends IAsientoRepository {
     const data = model.toJSON();
     return new AsientoContable({
       id: data.id,
+      numero: data.numero,
       fecha: data.fecha,
       concepto: data.concepto,
       estado: data.estado,
@@ -20,6 +21,11 @@ export class SequelizeAsientoRepository extends IAsientoRepository {
         (l) => new LineaAsiento({ id: l.id, cuentaId: l.cuentaId, debe: l.debe, haber: l.haber })
       ),
     });
+  }
+
+  /** @returns {Promise<number>} */
+  async contarTotal() {
+    return AsientoContableModel.count();
   }
 
   async guardar(asiento) {
@@ -38,6 +44,10 @@ export class SequelizeAsientoRepository extends IAsientoRepository {
           { fecha: asiento.fecha, concepto: asiento.concepto, estado: asiento.estado, periodo: asiento.periodo },
           { transaction: t }
         );
+        // Generar numero correlativo con el ID asignado por la BD (sin race condition)
+        const numero = `ASI-${String(asientoModel.id).padStart(6, '0')}`;
+        await AsientoContableModel.update({ numero }, { where: { id: asientoModel.id }, transaction: t });
+        asientoModel.numero = numero;
       }
 
       await LineaAsientoModel.bulkCreate(

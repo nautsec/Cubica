@@ -11,7 +11,7 @@
     const query = buscador.value.toLowerCase().trim();
     tabla?.querySelectorAll('tr[data-search]').forEach((row) => {
       const match = row.dataset.search.includes(query);
-      row.style.display = match ? '' : 'none';
+      row.hidden = !match;
     });
   });
 

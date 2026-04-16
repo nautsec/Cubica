@@ -30,14 +30,14 @@
                             </div>
                         </div>
 
-                        <% if (locals.query && locals.query.seeded) { %>
+                        <% if (query && query.seeded) { %>
                             <div class="alert alert--success">
-                                Plan de Cuentas SII inicializado con <%= locals.query.seeded %> cuentas.
+                                Plan de Cuentas SII inicializado con <%= query.seeded %> cuentas.
                             </div>
                             <% } %>
-                                <% if (locals.query && locals.query.seedError) { %>
+                                <% if (query && query.seedError) { %>
                                     <div class="alert alert--error">
-                                        <%= locals.query.seedError %>
+                                        <%= query.seedError %>
                                     </div>
                                     <% } %>
 

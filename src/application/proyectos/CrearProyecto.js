@@ -8,7 +8,7 @@ export class CrearProyecto {
 
   /**
    * @param {{
-   *   codigo: string, nombre: string, descripcion?: string,
+   *   nombre: string, descripcion?: string,
    *   clienteId?: number, clienteNombre?: string,
    *   presupuesto?: number, fechaInicio?: string, fechaFin?: string,
    *   cuentaContableId?: number
@@ -16,7 +16,6 @@ export class CrearProyecto {
    */
   async ejecutar(dto) {
     const proyecto = new Proyecto({
-      codigo: dto.codigo,
       nombre: dto.nombre,
       descripcion: dto.descripcion,
       clienteId: dto.clienteId,

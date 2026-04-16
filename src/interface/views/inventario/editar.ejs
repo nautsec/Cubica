@@ -1,0 +1,114 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Editar Producto</h1>
+                                <span class="page-header__subtitle">
+                                    <%= producto.codigo %>
+                                </span>
+                            </div>
+                            <a href="/inventario/<%= producto.id %>" class="btn btn--ghost">← Volver</a>
+                        </div>
+
+                        <% if (errores.length> 0) { %>
+                            <div class="alert alert--error" style="margin-bottom: var(--space-4);">
+                                <% errores.forEach(e=> { %><p>
+                                        <%= e %>
+                                    </p>
+                                    <% }) %>
+                            </div>
+                            <% } %>
+
+                                <div class="card card--full">
+                                    <form method="POST" action="/inventario/<%= producto.id %>/editar" class="form">
+                                        <div class="form-grid">
+
+                                            <div class="form-group">
+                                                <label class="form-label" for="codigo">Código <span
+                                                        class="form-required">*</span></label>
+                                                <input class="input" type="text" id="codigo" name="codigo" required
+                                                    maxlength="50" value="<%= producto.codigo %>">
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="form-label" for="nombre">Nombre <span
+                                                        class="form-required">*</span></label>
+                                                <input class="input" type="text" id="nombre" name="nombre" required
+                                                    maxlength="200" value="<%= producto.nombre %>">
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="form-label" for="unidad">Unidad de medida</label>
+                                                <select class="input" id="unidad" name="unidad">
+                                                    <% ['unidad','kg','lt','m','m2','caja','otro'].forEach(u=> { %>
+                                                        <option value="<%= u %>" <%=producto.unidad===u ? 'selected'
+                                                            : '' %>><%= u %>
+                                                        </option>
+                                                        <% }) %>
+                                                </select>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="form-label" for="categoria">Categoría</label>
+                                                <input class="input" type="text" id="categoria" name="categoria"
+                                                    maxlength="100" value="<%= producto.categoria ?? '' %>">
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="form-label" for="precioCompra">Precio compra (CLP)</label>
+                                                <input class="input" type="number" id="precioCompra" name="precioCompra"
+                                                    min="0" step="1" value="<%= producto.precioCompra %>">
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="form-label" for="precioVenta">Precio venta (CLP)</label>
+                                                <input class="input" type="number" id="precioVenta" name="precioVenta"
+                                                    min="0" step="1" value="<%= producto.precioVenta %>">
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="form-label" for="stockMinimo">Stock mínimo
+                                                    (alerta)</label>
+                                                <input class="input" type="number" id="stockMinimo" name="stockMinimo"
+                                                    min="0" step="0.001" value="<%= producto.stockMinimo %>">
+                                                <span class="form-hint">Stock actual: <%=
+                                                        Number(producto.stockActual).toLocaleString('es-CL', {
+                                                        minimumFractionDigits: 0 }) %>
+                                                        <%= producto.unidad %> — usa "Registrar movimiento" para
+                                                            ajustarlo.</span>
+                                            </div>
+
+                                            <div class="form-group form-group--full">
+                                                <label class="form-label" for="descripcion">Descripción</label>
+                                                <textarea class="input" id="descripcion" name="descripcion"
+                                                    rows="3"><%= producto.descripcion ?? '' %></textarea>
+                                            </div>
+
+                                        </div>
+
+                                        <div class="inv-margen-panel" id="panelMargen"
+                                            data-compra="<%= producto.precioCompra %>"
+                                            data-venta="<%= producto.precioVenta %>">
+                                            <span class="inv-margen-panel__label">Margen estimado:</span>
+                                            <span class="inv-margen-panel__value" id="margenValor">—</span>
+                                        </div>
+
+                                        <div class="form-actions">
+                                            <button type="submit" class="btn btn--primary">Guardar cambios</button>
+                                            <a href="/inventario/<%= producto.id %>" class="btn btn--ghost">Cancelar</a>
+                                        </div>
+                                    </form>
+                                </div>
+
+                    </main>
+            </div>
+    </body>
+    <script type="module" src="/js/inventario/crear.js"></script>
+
+    </html>

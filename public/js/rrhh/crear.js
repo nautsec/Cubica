@@ -3,7 +3,7 @@ const sueldoInput = document.getElementById('sueldoBase');
 const tipoContratoSelect = document.getElementById('tipoContrato');
 const liquidoEl = document.getElementById('liquidoEstimado');
 
-function calcularLiquido() {
+const calcularLiquido = () => {
   const sueldo = Number(sueldoInput?.value) || 0;
   const tipo = tipoContratoSelect?.value;
 

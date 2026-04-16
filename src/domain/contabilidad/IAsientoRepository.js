@@ -25,4 +25,7 @@ export class IAsientoRepository {
    * @returns {Promise<Array<{cuentaId:number, sumaDebe:number, sumaHaber:number}>>}
    */
   async obtenerSaldosPorCuenta() { throw new Error('No implementado'); }
+
+  /** @returns {Promise<number>} Cantidad total de registros (para generar siguiente código) */
+  async contarTotal() { throw new Error('No implementado'); }
 }

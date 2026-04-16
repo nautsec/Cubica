@@ -5,6 +5,7 @@
 export class Empleado {
   constructor({
     id,
+    codigo,
     rut,
     nombre,
     apellidoPaterno,
@@ -20,6 +21,7 @@ export class Empleado {
     sueldoBase,
   }) {
     this.id = id ?? null;
+    this.codigo = codigo ?? null;
     this.rut = rut ?? null;
     this.nombre = nombre;
     this.apellidoPaterno = apellidoPaterno;

@@ -49,4 +49,8 @@ export class InMemoryFacturaRepository extends IFacturaRepository {
   async eliminar(id) {
     this._store.delete(Number(id));
   }
+
+  async contarTotal() {
+    return this._store.size;
+  }
 }

@@ -13,7 +13,7 @@
    * @param {HTMLElement} fila
    * @param {boolean} ocultar
    */
-  function toggleHijos(fila, ocultar) {
+  const toggleHijos = (fila, ocultar) => {
     const codigoPadre = fila.dataset.codigo;
     const hijos = arbol.querySelectorAll(`[data-padre="${codigoPadre}"]`);
 

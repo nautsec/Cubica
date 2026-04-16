@@ -1,0 +1,73 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Importar Compras CSV</h1>
+                                <span class="page-header__subtitle">Carga el CSV exportado desde el RCV del SII</span>
+                            </div>
+                            <div class="page-header__actions">
+                                <a href="/gastos" class="btn btn--ghost">← Volver</a>
+                            </div>
+                        </div>
+
+                        <div class="card card--full">
+                            <h2 class="card__title">¿Cómo obtener el CSV del SII?</h2>
+                            <ol style="margin: 0 0 var(--space-4); padding-left: 1.5rem; line-height: 2;">
+                                <li>Ingresa a <strong>www4.sii.cl</strong> → Servicios Online → RCV</li>
+                                <li>Selecciona el período y tipo de documento</li>
+                                <li>Haz clic en <strong>Exportar CSV</strong></li>
+                                <li>Sube el archivo aquí</li>
+                            </ol>
+
+                            <% if (error) { %>
+                                <div class="alert alert--error" style="margin-bottom: var(--space-4);">
+                                    <strong>Error:</strong>
+                                    <%= error %>
+                                </div>
+                                <% } %>
+
+                                    <% if (resultado) { %>
+                                        <div class="alert alert--success" style="margin-bottom: var(--space-4);">
+                                            <strong>Importación completada:</strong>
+                                            <%= resultado.insertados %> registros insertados,
+                                                <%= resultado.duplicados %> duplicados ignorados
+                                                    (total en CSV: <%= resultado.total %>).
+                                                        <a href="/gastos" style="margin-left: var(--space-2);">→ Ver
+                                                            gastos</a>
+                                        </div>
+                                        <% } %>
+
+                                            <form action="/gastos/importar" method="POST" enctype="multipart/form-data">
+                                                <div class="form-grid">
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="periodo">Período <span
+                                                                class="form-label__req">*</span></label>
+                                                        <input class="input" type="text" id="periodo" name="periodo"
+                                                            required placeholder="202503" maxlength="6" pattern="\d{6}"
+                                                            title="Formato AAAAMM, ej. 202503" />
+                                                        <span class="form-hint">Formato AAAAMM (ej. 202503 para marzo
+                                                            2025)</span>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="archivo">Archivo CSV <span
+                                                                class="form-label__req">*</span></label>
+                                                        <input class="input" type="file" id="archivo" name="archivo"
+                                                            required accept=".csv,text/csv" />
+                                                        <span class="form-hint">Máximo 5 MB. Solo archivos .csv</span>
+                                                    </div>
+                                                </div>
+                                                <button type="submit" class="btn btn--primary">Importar</button>
+                                            </form>
+                        </div>
+
+                    </main>
+            </div>
+    </body>
+
+    </html>

@@ -4,11 +4,15 @@ import { ObtenerCliente } from '../../../application/clientes/ObtenerCliente.js'
 import { ActualizarCliente } from '../../../application/clientes/ActualizarCliente.js';
 import { EliminarCliente } from '../../../application/clientes/EliminarCliente.js';
 import { SequelizeClienteRepository } from '../../../infrastructure/repositories/SequelizeClienteRepository.js';
+import { SequelizeFacturaRepository } from '../../../infrastructure/repositories/SequelizeFacturaRepository.js';
+import { SequelizeProyectoRepository } from '../../../infrastructure/repositories/SequelizeProyectoRepository.js';
 
 const repo = new SequelizeClienteRepository();
+const facturaRepo = new SequelizeFacturaRepository();
+const proyectoRepo = new SequelizeProyectoRepository();
 const listarClientes = new ListarClientes(repo);
 const crearCliente = new CrearCliente(repo);
-const obtenerCliente = new ObtenerCliente(repo);
+const obtenerCliente = new ObtenerCliente(repo, facturaRepo, proyectoRepo);
 const actualizarCliente = new ActualizarCliente(repo);
 const eliminarCliente = new EliminarCliente(repo);
 

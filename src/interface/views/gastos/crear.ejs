@@ -1,0 +1,166 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Registrar Gasto</h1>
+                                <span class="page-header__subtitle">Ingreso manual de documento de compra</span>
+                            </div>
+                            <div class="page-header__actions">
+                                <a href="/gastos" class="btn btn--ghost">← Volver</a>
+                            </div>
+                        </div>
+
+                        <% if (errores.length> 0) { %>
+                            <div class="alert alert--error" style="margin-bottom: var(--space-4);">
+                                <% errores.forEach(e=> { %><p>
+                                        <%= e %>
+                                    </p>
+                                    <% }) %>
+                            </div>
+                            <% } %>
+
+                                <form action="/gastos/nuevo" method="POST" class="card card--full">
+                                    <h2 class="card__title">Datos del proveedor</h2>
+                                    <div class="form-grid">
+                                        <div class="form-group">
+                                            <label class="form-label" for="rutProveedor">RUT proveedor <span
+                                                    class="form-label__req">*</span></label>
+                                            <input class="input" type="text" id="rutProveedor" name="rutProveedor"
+                                                required placeholder="76.123.456-K" maxlength="12" />
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label" for="nombreProveedor">Razón social <span
+                                                    class="form-label__req">*</span></label>
+                                            <input class="input" type="text" id="nombreProveedor" name="nombreProveedor"
+                                                required placeholder="Proveedor SpA" />
+                                        </div>
+                                    </div>
+
+                                    <h2 class="card__title" style="margin-top: var(--space-4);">Datos del DTE</h2>
+                                    <div class="form-grid">
+                                        <div class="form-group">
+                                            <label class="form-label" for="tipoDte">Tipo DTE</label>
+                                            <select class="input" id="tipoDte" name="tipoDte">
+                                                <option value="33">33 — Factura electrónica</option>
+                                                <option value="46">46 — Liquidación-Factura</option>
+                                                <option value="56">56 — Nota de débito</option>
+                                                <option value="61">61 — Nota de crédito</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label" for="folio">Folio <span
+                                                    class="form-label__req">*</span></label>
+                                            <input class="input" type="number" id="folio" name="folio" required
+                                                min="1" />
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label" for="fechaEmision">Fecha emisión <span
+                                                    class="form-label__req">*</span></label>
+                                            <input class="input" type="date" id="fechaEmision" name="fechaEmision"
+                                                required />
+                                        </div>
+                                    </div>
+
+                                    <h2 class="card__title" style="margin-top: var(--space-4);">Montos (CLP)</h2>
+                                    <div class="form-grid">
+                                        <div class="form-group">
+                                            <label class="form-label" for="montoNeto">Monto neto <span
+                                                    class="form-label__req">*</span></label>
+                                            <input class="input" type="number" id="montoNeto" name="montoNeto" required
+                                                min="0" />
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label" for="montoIva">IVA (19%) — opcional, se calcula
+                                                automáticamente</label>
+                                            <input class="input" type="number" id="montoIva" name="montoIva" min="0"
+                                                placeholder="Se calcula automáticamente" />
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label" for="montoExento">Monto exento</label>
+                                            <input class="input" type="number" id="montoExento" name="montoExento"
+                                                min="0" value="0" />
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label" for="montoTotal">Total <span
+                                                    class="form-label__req">*</span></label>
+                                            <input class="input" type="number" id="montoTotal" name="montoTotal"
+                                                required min="0" />
+                                        </div>
+                                    </div>
+
+                                    <h2 class="card__title" style="margin-top: var(--space-4);">Clasificación interna
+                                    </h2>
+                                    <div class="form-grid">
+                                        <div class="form-group">
+                                            <label class="form-label" for="categoria">Categoría</label>
+                                            <select class="input" id="categoria" name="categoria">
+                                                <option value="">Sin categoría</option>
+                                                <option value="servicios">Servicios</option>
+                                                <option value="materiales">Materiales</option>
+                                                <option value="honorarios">Honorarios</option>
+                                                <option value="arriendos">Arriendos</option>
+                                                <option value="tecnologia">Tecnología</option>
+                                                <option value="capacitacion">Capacitación</option>
+                                                <option value="otros">Otros</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label" for="proyectoId">Proyecto</label>
+                                            <select class="input" id="proyectoId" name="proyectoId">
+                                                <option value="">Sin proyecto</option>
+                                                <% proyectos.forEach(p=> { %>
+                                                    <option value="<%= p.id %>">
+                                                        <%= p.codigo %> — <%= p.nombre %>
+                                                    </option>
+                                                    <% }) %>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label" for="cuentaContableId">Cuenta contable</label>
+                                            <select class="input" id="cuentaContableId" name="cuentaContableId">
+                                                <option value="">Sin cuenta</option>
+                                                <% cuentas.forEach(c=> { %>
+                                                    <option value="<%= c.id %>">
+                                                        <%= c.codigo %> — <%= c.nombre %>
+                                                    </option>
+                                                    <% }) %>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="descripcion">Descripción</label>
+                                        <textarea class="input input--textarea" id="descripcion" name="descripcion"
+                                            rows="2" placeholder="Descripción opcional del gasto…"></textarea>
+                                    </div>
+
+                                    <div style="margin-top: var(--space-4); display: flex; gap: var(--space-3);">
+                                        <button type="submit" class="btn btn--primary">Guardar gasto</button>
+                                        <a href="/gastos" class="btn btn--ghost">Cancelar</a>
+                                    </div>
+                                </form>
+
+                    </main>
+            </div>
+    </body>
+
+    </html>
+
+    <script type="module">
+        // Calcular IVA automáticamente al ingresar monto neto
+        document.getElementById('montoNeto')?.addEventListener('input', (e) => {
+            const neto = Number(e.target.value) || 0;
+            const ivaField = document.getElementById('montoIva');
+            const totalField = document.getElementById('montoTotal');
+            const exento = Number(document.getElementById('montoExento').value) || 0;
+            if (ivaField && !ivaField.value) {
+                const iva = Math.round(neto * 0.19);
+                totalField.value = neto + iva + exento;
+            }
+        });
+    </script>

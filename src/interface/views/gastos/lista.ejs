@@ -1,0 +1,210 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Gastos</h1>
+                                <span class="page-header__subtitle">Compras y documentos recibidos</span>
+                            </div>
+                            <div class="page-header__actions">
+                                <a href="/gastos/sincronizar" class="btn btn--ghost">↻ Sincronizar SII</a>
+                                <a href="/gastos/importar" class="btn btn--ghost">↑ Importar CSV</a>
+                                <a href="/gastos/nuevo" class="btn btn--primary">+ Registrar gasto</a>
+                            </div>
+                        </div>
+
+                        <!-- Totales del período -->
+                        <div class="proyecto-resumen" style="margin-bottom: var(--space-4);">
+                            <div class="proyecto-resumen__card">
+                                <span class="proyecto-resumen__label">Documentos</span>
+                                <span class="proyecto-resumen__value">
+                                    <%= gastos.length %>
+                                </span>
+                            </div>
+                            <div class="proyecto-resumen__card">
+                                <span class="proyecto-resumen__label">Neto total</span>
+                                <span class="proyecto-resumen__value">
+                                    $<%= totales.neto.toLocaleString('es-CL', { minimumFractionDigits: 0 }) %>
+                                </span>
+                            </div>
+                            <div class="proyecto-resumen__card">
+                                <span class="proyecto-resumen__label">IVA total (19%)</span>
+                                <span class="proyecto-resumen__value">
+                                    $<%= totales.iva.toLocaleString('es-CL', { minimumFractionDigits: 0 }) %>
+                                </span>
+                            </div>
+                            <div class="proyecto-resumen__card">
+                                <span class="proyecto-resumen__label">Total</span>
+                                <span class="proyecto-resumen__value"
+                                    style="font-size: var(--text-lg); color: var(--color-primary);">
+                                    $<%= totales.total.toLocaleString('es-CL', { minimumFractionDigits: 0 }) %>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Filtros -->
+                        <div class="card card--full" style="margin-bottom: var(--space-4);">
+                            <form method="GET" action="/gastos" class="filtros-form">
+                                <div class="form-grid"
+                                    style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-3);">
+                                    <div class="form-group" style="margin-bottom: 0;">
+                                        <label class="form-label" for="fPeriodo">Período (AAAAMM)</label>
+                                        <input class="input input--sm" type="text" id="fPeriodo" name="periodo"
+                                            placeholder="202503" maxlength="6" value="<%= filtros.periodo ?? '' %>" />
+                                    </div>
+                                    <div class="form-group" style="margin-bottom: 0;">
+                                        <label class="form-label" for="fRut">RUT proveedor</label>
+                                        <input class="input input--sm" type="text" id="fRut" name="rutProveedor"
+                                            placeholder="76.123.456-K" value="<%= filtros.rutProveedor ?? '' %>" />
+                                    </div>
+                                    <div class="form-group" style="margin-bottom: 0;">
+                                        <label class="form-label" for="fTipo">Tipo DTE</label>
+                                        <select class="input input--sm" id="fTipo" name="tipoDte">
+                                            <option value="">Todos</option>
+                                            <option value="33" <%=filtros.tipoDte=='33' ? 'selected' : '' %>>33 -
+                                                Factura</option>
+                                            <option value="46" <%=filtros.tipoDte=='46' ? 'selected' : '' %>>46 -
+                                                Liquidación</option>
+                                            <option value="56" <%=filtros.tipoDte=='56' ? 'selected' : '' %>>56 - Nota
+                                                Débito</option>
+                                            <option value="61" <%=filtros.tipoDte=='61' ? 'selected' : '' %>>61 - Nota
+                                                Crédito</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group" style="margin-bottom: 0;">
+                                        <label class="form-label" for="fOrigen">Origen</label>
+                                        <select class="input input--sm" id="fOrigen" name="origen">
+                                            <option value="">Todos</option>
+                                            <option value="manual" <%=filtros.origen==='manual' ? 'selected' : '' %>
+                                                >Manual</option>
+                                            <option value="sii_rcv" <%=filtros.origen==='sii_rcv' ? 'selected' : '' %>
+                                                >SII RCV</option>
+                                            <option value="csv" <%=filtros.origen==='csv' ? 'selected' : '' %>>CSV
+                                            </option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group"
+                                        style="margin-bottom: 0; display: flex; align-items: flex-end;">
+                                        <button type="submit" class="btn btn--primary btn--sm"
+                                            style="width: 100%;">Filtrar</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Tabla de gastos -->
+                        <div class="card card--full">
+                            <div class="table-wrapper">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th class="data-table__th">Proveedor</th>
+                                            <th class="data-table__th">RUT</th>
+                                            <th class="data-table__th">Tipo / Folio</th>
+                                            <th class="data-table__th">Fecha emisión</th>
+                                            <th class="data-table__th data-table__th--right">Neto</th>
+                                            <th class="data-table__th data-table__th--right">IVA</th>
+                                            <th class="data-table__th data-table__th--right">Total</th>
+                                            <th class="data-table__th">Origen</th>
+                                            <th class="data-table__th">Estado RCV</th>
+                                            <th class="data-table__th data-table__th--actions">Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% if (gastos.length===0) { %>
+                                            <tr>
+                                                <td colspan="10" class="data-table__empty">No hay gastos registrados.
+                                                </td>
+                                            </tr>
+                                            <% } %>
+                                                <% gastos.forEach(g=> { %>
+                                                    <tr class="data-table__row">
+                                                        <td class="data-table__td">
+                                                            <strong>
+                                                                <%= g.nombreProveedor %>
+                                                            </strong>
+                                                            <% if (g.categoria) { %>
+                                                                <br><small class="gasto-categoria">
+                                                                    <%= g.categoria %>
+                                                                </small>
+                                                                <% } %>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <%= g.rutProveedor %>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <span class="gasto-dte">DTE <%= g.tipoDte %></span>
+                                                            <br><small>#<%= g.folio %></small>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <%= g.fechaEmision ? new Date(g.fechaEmision + 'T00:00:00'
+                                                                ).toLocaleDateString('es-CL') : '—' %>
+                                                        </td>
+                                                        <td class="data-table__td data-table__td--right">
+                                                            $<%= g.montoNeto.toLocaleString('es-CL', {
+                                                                minimumFractionDigits: 0 }) %>
+                                                        </td>
+                                                        <td class="data-table__td data-table__td--right">
+                                                            $<%= g.montoIva.toLocaleString('es-CL', {
+                                                                minimumFractionDigits: 0 }) %>
+                                                        </td>
+                                                        <td class="data-table__td data-table__td--right">
+                                                            <strong>$<%= g.montoTotal.toLocaleString('es-CL', {
+                                                                    minimumFractionDigits: 0 }) %></strong>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <span class="gasto-origen gasto-origen--<%= g.origen %>">
+                                                                <%= g.origen %>
+                                                            </span>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <span
+                                                                class="gasto-estado gasto-estado--<%= g.estadoRcv.toLowerCase() %>">
+                                                                <%= g.estadoRcv %>
+                                                            </span>
+                                                        </td>
+                                                        <td class="data-table__td data-table__td--actions">
+                                                            <form action="/gastos/<%= g.id %>/eliminar" method="POST"
+                                                                class="form-eliminar" style="display:inline;">
+                                                                <button type="button"
+                                                                    class="btn-icon btn-icon--danger btn-eliminar"
+                                                                    title="Eliminar">
+                                                                    <svg viewBox="0 0 24 24" fill="none"
+                                                                        stroke="currentColor" stroke-width="2"
+                                                                        width="16" height="16">
+                                                                        <polyline points="3 6 5 6 21 6" />
+                                                                        <path
+                                                                            d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" />
+                                                                        <path d="M10 11v6M14 11v6" />
+                                                                        <path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2" />
+                                                                    </svg>
+                                                                </button>
+                                                            </form>
+                                                        </td>
+                                                    </tr>
+                                                    <% }) %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </main>
+            </div>
+    </body>
+
+    </html>
+
+    <script type="module">
+        document.querySelectorAll('.btn-eliminar').forEach(btn => {
+            btn?.addEventListener('click', () => {
+                if (confirm('¿Eliminar este gasto?')) {
+                    btn.closest('form').submit();
+                }
+            });
+        });
+    </script>

@@ -7,13 +7,12 @@ export class CrearFactura {
   }
 
   /**
-   * @param {{ numero: string, clienteId: number, clienteNombre: string,
+   * @param {{ clienteId: number, clienteNombre: string,
    *           items: Array<{descripcion:string, cantidad:number, precioUnitario:number}>,
    *           fechaVencimiento: Date }} dto
    */
   async ejecutar(dto) {
     const factura = new Factura({
-      numero: dto.numero,
       clienteId: dto.clienteId,
       clienteNombre: dto.clienteNombre,
       items: dto.items,

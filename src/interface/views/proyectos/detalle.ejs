@@ -50,6 +50,119 @@
                             </div>
                         </div>
 
+                        <!-- Panel financiero de presupuesto -->
+                        <div class="card card--full" style="margin-bottom: var(--space-4);">
+                            <h2 class="card__title">Seguimiento de presupuesto</h2>
+                            <div class="proyecto-resumen" style="margin-bottom: var(--space-4);">
+                                <div class="proyecto-resumen__card">
+                                    <span class="proyecto-resumen__label">Facturado</span>
+                                    <span class="proyecto-resumen__value">
+                                        $<%= financiero.montoFacturado.toLocaleString('es-CL', { minimumFractionDigits:
+                                            0 }) %>
+                                    </span>
+                                </div>
+                                <div class="proyecto-resumen__card">
+                                    <span class="proyecto-resumen__label">Costo mano de obra</span>
+                                    <span class="proyecto-resumen__value">
+                                        $<%= financiero.costoManoObra.toLocaleString('es-CL', { minimumFractionDigits: 0
+                                            }) %>
+                                    </span>
+                                </div>
+                                <div class="proyecto-resumen__card">
+                                    <span class="proyecto-resumen__label">Costo real adicional</span>
+                                    <span class="proyecto-resumen__value">
+                                        $<%= financiero.costoReal.toLocaleString('es-CL', { minimumFractionDigits: 0 })
+                                            %>
+                                    </span>
+                                </div>
+                                <div class="proyecto-resumen__card">
+                                    <span class="proyecto-resumen__label">Saldo disponible</span>
+                                    <span class="proyecto-resumen__value"
+                                        style="color: <%= financiero.saldo >= 0 ? 'var(--color-success, #16a34a)' : 'var(--color-danger, #dc2626)' %>">
+                                        $<%= financiero.saldo.toLocaleString('es-CL', { minimumFractionDigits: 0 }) %>
+                                    </span>
+                                </div>
+                            </div>
+                            <% if (financiero.presupuesto> 0) { %>
+                                <div class="horas-progress">
+                                    <div class="horas-progress__bar">
+                                        <div class="horas-progress__fill"
+                                            style="width: <%= Math.min(100, financiero.pctEjecucion) %>%; background-color: <%= financiero.pctEjecucion > 100 ? 'var(--color-danger, #dc2626)' : 'var(--color-primary)' %>">
+                                        </div>
+                                    </div>
+                                    <span class="horas-progress__pct">
+                                        <%= financiero.pctEjecucion %>% ejecutado
+                                    </span>
+                                </div>
+                                <% } %>
+
+                                    <!-- Facturas vinculadas -->
+                                    <% if (facturas.length> 0) { %>
+                                        <div style="margin-top: var(--space-4);">
+                                            <h3
+                                                style="font-size: var(--text-sm); font-weight: 600; margin-bottom: var(--space-2);">
+                                                Facturas vinculadas</h3>
+                                            <table class="data-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="data-table__th">N°</th>
+                                                        <th class="data-table__th">Cliente</th>
+                                                        <th class="data-table__th">Estado</th>
+                                                        <th class="data-table__th data-table__th--right">Total</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <% facturas.forEach(f=> { %>
+                                                        <tr class="data-table__row">
+                                                            <td class="data-table__td"><a
+                                                                    href="/facturacion/<%= f.id %>">
+                                                                    <%= f.numero %>
+                                                                </a></td>
+                                                            <td class="data-table__td">
+                                                                <%= f.clienteNombre %>
+                                                            </td>
+                                                            <td class="data-table__td">
+                                                                <%= f.estado %>
+                                                            </td>
+                                                            <td class="data-table__td data-table__td--right">
+                                                                $<%= f.calcularTotal().toLocaleString('es-CL', {
+                                                                    minimumFractionDigits: 0 }) %>
+                                                            </td>
+                                                        </tr>
+                                                        <% }) %>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <% } %>
+
+                                            <!-- Vincular factura -->
+                                            <% if (facturasDisponibles.length> 0 && !['completado',
+                                                'cancelado'].includes(proyecto.estado)) { %>
+                                                <div style="margin-top: var(--space-4);">
+                                                    <h3
+                                                        style="font-size: var(--text-sm); font-weight: 600; margin-bottom: var(--space-2);">
+                                                        Vincular factura</h3>
+                                                    <form action="/proyectos/<%= proyecto.id %>/facturas" method="POST"
+                                                        style="display:flex; gap: var(--space-2); align-items: flex-end;">
+                                                        <div class="form-group" style="margin-bottom: 0; flex:1;">
+                                                            <select class="input" name="facturaId" required>
+                                                                <option value="">Seleccionar factura…</option>
+                                                                <% facturasDisponibles.forEach(f=> { %>
+                                                                    <option value="<%= f.id %>">
+                                                                        <%= f.numero %> — <%= f.clienteNombre %> ($<%=
+                                                                                    f.calcularTotal().toLocaleString('es-CL',
+                                                                                    { minimumFractionDigits: 0 }) %>)
+                                                                    </option>
+                                                                    <% }) %>
+                                                            </select>
+                                                        </div>
+                                                        <button type="submit"
+                                                            class="btn btn--primary btn--sm">Vincular</button>
+                                                    </form>
+                                                </div>
+                                                <% } %>
+                        </div>
+
                         <!-- Barra de progreso de horas -->
                         <% if (totalHorasEstimadas> 0) { %>
                             <div class="card card--full" style="margin-bottom: var(--space-4);">
@@ -128,7 +241,7 @@
                                                                             disponibles para este estado.</p>
                                                                         <% } %>
                                         </div>
-                                        <div id="estadoMsg" class="estado-msg" style="display:none;"></div>
+                                        <div id="estadoMsg" class="estado-msg" hidden></div>
                                         <hr style="margin: var(--space-4) 0; border-color: var(--color-border);">
                                         <form action="/proyectos/<%= proyecto.id %>/eliminar" method="POST"
                                             id="formEliminarProyecto">
@@ -279,7 +392,7 @@
                                 </div>
 
                                 <!-- Modal de edición de tarea -->
-                                <div class="modal-overlay" id="modalEditarTarea" style="display:none;">
+                                <div class="modal-overlay" id="modalEditarTarea">
                                     <div class="modal">
                                         <div class="modal__header">
                                             <h3 class="modal__title">Editar tarea</h3>

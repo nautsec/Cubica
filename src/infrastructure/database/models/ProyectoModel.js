@@ -14,6 +14,7 @@ const ProyectoModel = sequelize.define('Proyecto', {
     defaultValue: 'planificado',
   },
   presupuesto: { type: DataTypes.DECIMAL(14, 2), allowNull: false, defaultValue: 0 },
+  costoReal: { type: DataTypes.DECIMAL(14, 2), allowNull: false, defaultValue: 0 },
   fechaInicio: { type: DataTypes.DATEONLY, allowNull: true },
   fechaFin: { type: DataTypes.DATEONLY, allowNull: true },
   cuentaContableId: { type: DataTypes.INTEGER, allowNull: true },

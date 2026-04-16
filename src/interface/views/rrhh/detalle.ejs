@@ -49,6 +49,12 @@
 
                                 <div class="detail-card__grid">
                                     <div class="detail-card__field">
+                                        <span class="detail-card__label">Código</span>
+                                        <span class="detail-card__value detail-card__value--mono">
+                                            <%= empleado.codigo || '—' %>
+                                        </span>
+                                    </div>
+                                    <div class="detail-card__field">
                                         <span class="detail-card__label">Email</span>
                                         <span class="detail-card__value"><a href="mailto:<%= empleado.email %>"
                                                 class="link">

@@ -6,6 +6,14 @@
   const btnAgregar = document.getElementById('btnAgregarItem');
   const itemsBody = document.getElementById('itemsBody');
 
+  // Sincronizar clienteNombre oculto al seleccionar cliente
+  const selectCliente = document.getElementById('clienteId');
+  const inputClienteNombre = document.getElementById('clienteNombre');
+  selectCliente?.addEventListener('change', () => {
+    const opt = selectCliente.options[selectCliente.selectedIndex];
+    if (inputClienteNombre) inputClienteNombre.value = opt.dataset.nombre ?? '';
+  });
+
   let itemIndex = 0;
 
   const fmt = (n) =>
@@ -50,7 +58,7 @@
         <input class="input input--sm" type="number" min="0" step="0.01"
           name="items[${i}][precioUnitario]" value="0" data-field="precio" style="text-align:right" required />
       </td>
-      <td class="data-table__td data-table__td--right data-table__td--mono" data-field="importe">$0.00</td>
+      <td class="data-table__td data-table__td--right data-table__td--mono" data-field="importe">$0</td>
       <td class="data-table__td data-table__td--actions">
         <button type="button" class="btn-icon btn-eliminar" title="Eliminar concepto" aria-label="Eliminar concepto">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">

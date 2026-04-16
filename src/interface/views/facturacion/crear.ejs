@@ -21,10 +21,8 @@
                                 <div class="card">
                                     <h2 class="card__title">Datos del documento</h2>
                                     <div class="form-group">
-                                        <label class="form-label" for="numero">Número de factura <span
-                                                class="form-label__req">*</span></label>
-                                        <input class="input" type="text" id="numero" name="numero"
-                                            placeholder="F-2026-XXX" required />
+                                        <label class="form-label">Número de factura</label>
+                                        <p class="form-hint">Se asignará automáticamente al guardar (FAC-000001)</p>
                                     </div>
                                     <div class="form-group">
                                         <label class="form-label" for="fechaVencimiento">Fecha de vencimiento <span
@@ -40,8 +38,7 @@
                                     <div class="form-group">
                                         <label class="form-label" for="clienteId">Seleccionar cliente <span
                                                 class="form-label__req">*</span></label>
-                                        <select class="input input--select" id="clienteId" name="clienteId" required
-                                            onchange="syncClienteNombre(this)">
+                                        <select class="input input--select" id="clienteId" name="clienteId" required>
                                             <option value="">Seleccione un cliente…</option>
                                             <% clientes.forEach(c=> { %>
                                                 <option value="<%= c.id %>" data-nombre="<%= c.nombre %>">
@@ -128,11 +125,5 @@
             </div>
     </body>
     <script type="module" src="/js/facturacion/crear.js" defer></script>
-    <script>
-        function syncClienteNombre(select) {
-            const opt = select.options[select.selectedIndex];
-            document.getElementById('clienteNombre').value = opt.dataset.nombre ?? '';
-        }
-    </script>
 
     </html>

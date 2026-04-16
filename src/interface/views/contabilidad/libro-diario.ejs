@@ -53,7 +53,7 @@
                                 <table class="data-table">
                                     <thead>
                                         <tr>
-                                            <th class="data-table__th">#</th>
+                                            <th class="data-table__th">N° Asiento</th>
                                             <th class="data-table__th">Fecha</th>
                                             <th class="data-table__th">Período</th>
                                             <th class="data-table__th">Concepto</th>
@@ -73,7 +73,7 @@
                                                 <% asientos.forEach(a=> { %>
                                                     <tr class="data-table__row">
                                                         <td class="data-table__td data-table__td--mono">
-                                                            <%= a.id %>
+                                                            <%= a.numero || `ASI-${String(a.id).padStart(6,'0')}` %>
                                                         </td>
                                                         <td class="data-table__td">
                                                             <%= new Date(a.fecha).toLocaleDateString('es-CL') %>

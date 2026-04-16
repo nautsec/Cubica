@@ -28,13 +28,14 @@ const BREADCRUMB_BASE = [
 
 // ── Plan de Cuentas ──────────────────────────────────────────────────────────
 
-export const planCuentas = async (_req, res) => {
+export const planCuentas = async (req, res) => {
   const cuentas = await listarCuentas.ejecutar();
   res.render('contabilidad/plan-cuentas', {
     title: 'Plan de Cuentas',
     breadcrumb: [...BREADCRUMB_BASE, { label: 'Plan de Cuentas', href: '/contabilidad/cuentas' }],
     extraCss: EXTRA_CSS,
     cuentas,
+    query: req.query,
   });
 };
 

@@ -1,0 +1,226 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">
+                                    <%= producto.nombre %>
+                                </h1>
+                                <span class="page-header__subtitle">Código: <strong>
+                                        <%= producto.codigo %>
+                                    </strong></span>
+                            </div>
+                            <div class="page-header__actions">
+                                <a href="/inventario/<%= producto.id %>/editar" class="btn btn--ghost">Editar</a>
+                                <form method="POST" action="/inventario/<%= producto.id %>/eliminar"
+                                    style="display:inline;"
+                                    onsubmit="return confirm('¿Eliminar este producto? Esta acción no se puede deshacer.')">
+                                    <button type="submit" class="btn btn--danger">Eliminar</button>
+                                </form>
+                                <a href="/inventario" class="btn btn--ghost">← Volver</a>
+                            </div>
+                        </div>
+
+                        <% if (error) { %>
+                            <div class="alert alert--error" style="margin-bottom: var(--space-4);">
+                                <%= error %>
+                            </div>
+                            <% } %>
+                                <% if (ok) { %>
+                                    <div class="alert alert--success" style="margin-bottom: var(--space-4);">
+                                        <%= ok %>
+                                    </div>
+                                    <% } %>
+
+                                        <!-- Tarjetas de métricas -->
+                                        <div class="inv-metricas" style="margin-bottom: var(--space-5);">
+                                            <div
+                                                class="inv-metrica <%= producto.stockBajo() ? 'inv-metrica--alerta' : '' %>">
+                                                <span class="inv-metrica__label">Stock actual</span>
+                                                <span class="inv-metrica__value">
+                                                    <%= Number(producto.stockActual).toLocaleString('es-CL', {
+                                                        minimumFractionDigits: 0 }) %>
+                                                        <small>
+                                                            <%= producto.unidad %>
+                                                        </small>
+                                                        <% if (producto.stockBajo()) { %><span
+                                                                class="inv-badge--alerta">bajo mínimo</span>
+                                                            <% } %>
+                                                </span>
+                                            </div>
+                                            <div class="inv-metrica">
+                                                <span class="inv-metrica__label">Stock mínimo</span>
+                                                <span class="inv-metrica__value">
+                                                    <%= Number(producto.stockMinimo).toLocaleString('es-CL', {
+                                                        minimumFractionDigits: 0 }) %>
+                                                </span>
+                                            </div>
+                                            <div class="inv-metrica">
+                                                <span class="inv-metrica__label">Precio compra</span>
+                                                <span class="inv-metrica__value">$<%=
+                                                        producto.precioCompra.toLocaleString('es-CL', {
+                                                        minimumFractionDigits: 0 }) %></span>
+                                            </div>
+                                            <div class="inv-metrica">
+                                                <span class="inv-metrica__label">Precio venta</span>
+                                                <span class="inv-metrica__value">$<%=
+                                                        producto.precioVenta.toLocaleString('es-CL', {
+                                                        minimumFractionDigits: 0 }) %></span>
+                                            </div>
+                                            <div class="inv-metrica">
+                                                <span class="inv-metrica__label">Margen</span>
+                                                <span class="inv-metrica__value">
+                                                    $<%= producto.margenCLP().toLocaleString('es-CL', {
+                                                        minimumFractionDigits: 0 }) %>
+                                                        <% const pct=producto.margenPct(); %>
+                                                            <% if (pct !==null) { %>(<%= pct %>%)<% } %>
+                                                </span>
+                                            </div>
+                                            <div class="inv-metrica">
+                                                <span class="inv-metrica__label">Valor en stock</span>
+                                                <span class="inv-metrica__value">$<%=
+                                                        producto.valorStock().toLocaleString('es-CL', {
+                                                        minimumFractionDigits: 0 }) %></span>
+                                            </div>
+                                        </div>
+
+                                        <div
+                                            style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4);">
+
+                                            <!-- Formulario de movimiento -->
+                                            <div class="card">
+                                                <h2 class="card__title">Registrar movimiento</h2>
+                                                <form method="POST" action="/inventario/<%= producto.id %>/movimiento"
+                                                    class="form">
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="tipo">Tipo</label>
+                                                        <select class="input" id="tipo" name="tipo" required>
+                                                            <option value="entrada">Entrada (compra / recepción)
+                                                            </option>
+                                                            <option value="salida">Salida (consumo / venta)</option>
+                                                            <option value="ajuste">Ajuste (nuevo stock absoluto)
+                                                            </option>
+                                                        </select>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="cantidad">Cantidad</label>
+                                                        <input class="input" type="number" id="cantidad" name="cantidad"
+                                                            min="0" step="0.001" required value="1">
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="motivo">Motivo</label>
+                                                        <input class="input" type="text" id="motivo" name="motivo"
+                                                            maxlength="200" placeholder="Ej: Compra factura F-001">
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="referencia">Referencia
+                                                            (opcional)</label>
+                                                        <input class="input" type="text" id="referencia"
+                                                            name="referencia" maxlength="100"
+                                                            placeholder="N° factura, guía despacho...">
+                                                    </div>
+                                                    <div class="form-actions">
+                                                        <button type="submit"
+                                                            class="btn btn--primary">Registrar</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+
+                                            <!-- Información adicional -->
+                                            <div class="card">
+                                                <h2 class="card__title">Información del producto</h2>
+                                                <dl class="detail-list">
+                                                    <dt>Categoría</dt>
+                                                    <dd>
+                                                        <%= producto.categoria ?? '—' %>
+                                                    </dd>
+                                                    <dt>Unidad</dt>
+                                                    <dd>
+                                                        <%= producto.unidad %>
+                                                    </dd>
+                                                    <dt>Estado</dt>
+                                                    <dd>
+                                                        <%= producto.activo ? 'Activo' : 'Inactivo' %>
+                                                    </dd>
+                                                    <% if (producto.descripcion) { %>
+                                                        <dt>Descripción</dt>
+                                                        <dd>
+                                                            <%= producto.descripcion %>
+                                                        </dd>
+                                                        <% } %>
+                                                </dl>
+                                            </div>
+                                        </div>
+
+                                        <!-- Historial de movimientos -->
+                                        <div class="card card--full" style="margin-top: var(--space-4);">
+                                            <h2 class="card__title">Historial de movimientos</h2>
+                                            <% if (movimientos.length===0) { %>
+                                                <p class="empty-state">Sin movimientos registrados aún.</p>
+                                                <% } else { %>
+                                                    <table class="data-table">
+                                                        <thead>
+                                                            <tr>
+                                                                <th class="data-table__th">Fecha</th>
+                                                                <th class="data-table__th">Tipo</th>
+                                                                <th class="data-table__th data-table__th--right">
+                                                                    Cantidad</th>
+                                                                <th class="data-table__th data-table__th--right">Stock
+                                                                    anterior</th>
+                                                                <th class="data-table__th data-table__th--right">Stock
+                                                                    resultante</th>
+                                                                <th class="data-table__th">Motivo</th>
+                                                                <th class="data-table__th">Referencia</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <% movimientos.forEach(m=> { %>
+                                                                <tr>
+                                                                    <td class="data-table__td data-table__td--mono">
+                                                                        <%= new Date(m.creadoEn ??
+                                                                            m.createdAt).toLocaleDateString('es-CL') %>
+                                                                    </td>
+                                                                    <td class="data-table__td">
+                                                                        <span
+                                                                            class="inv-mov-tipo inv-mov-tipo--<%= m.tipo %>">
+                                                                            <%= m.tipo %>
+                                                                        </span>
+                                                                    </td>
+                                                                    <td
+                                                                        class="data-table__td data-table__td--right data-table__td--mono">
+                                                                        <%= Number(m.cantidad).toLocaleString('es-CL', {
+                                                                            minimumFractionDigits: 0 }) %>
+                                                                    </td>
+                                                                    <td
+                                                                        class="data-table__td data-table__td--right data-table__td--mono">
+                                                                        <%= Number(m.stockAnterior).toLocaleString('es-CL',
+                                                                            { minimumFractionDigits: 0 }) %>
+                                                                    </td>
+                                                                    <td
+                                                                        class="data-table__td data-table__td--right data-table__td--mono">
+                                                                        <%= Number(m.stockResultante).toLocaleString('es-CL',
+                                                                            { minimumFractionDigits: 0 }) %>
+                                                                    </td>
+                                                                    <td class="data-table__td">
+                                                                        <%= m.motivo ?? '—' %>
+                                                                    </td>
+                                                                    <td class="data-table__td">
+                                                                        <%= m.referencia ?? '—' %>
+                                                                    </td>
+                                                                </tr>
+                                                                <% }) %>
+                                                        </tbody>
+                                                    </table>
+                                                    <% } %>
+                                        </div>
+
+                    </main>
+            </div>
+    </body>
+
+    </html>

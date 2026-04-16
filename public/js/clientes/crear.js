@@ -12,10 +12,10 @@
     if (!selectTipo || !grupoContacto || !inputContacto) return;
 
     if (selectTipo.value === 'persona_juridica') {
-      grupoContacto.style.display = '';
+      grupoContacto.hidden = false;
       inputContacto.required = false;
     } else {
-      grupoContacto.style.display = 'none';
+      grupoContacto.hidden = true;
       inputContacto.required = false;
       inputContacto.value = '';
     }

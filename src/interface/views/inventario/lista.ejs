@@ -1,0 +1,160 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Inventario</h1>
+                                <span class="page-header__subtitle">Catálogo de productos y stock</span>
+                            </div>
+                            <div class="page-header__actions">
+                                <a href="/inventario/nuevo" class="btn btn--primary">+ Nuevo producto</a>
+                            </div>
+                        </div>
+
+                        <!-- Métricas -->
+                        <div class="inv-metricas">
+                            <div class="inv-metrica">
+                                <span class="inv-metrica__label">Productos activos</span>
+                                <span class="inv-metrica__value">
+                                    <%= metricas.totalProductos %>
+                                </span>
+                            </div>
+                            <div class="inv-metrica inv-metrica--alerta">
+                                <span class="inv-metrica__label">Bajo stock</span>
+                                <span class="inv-metrica__value">
+                                    <%= metricas.totalBajoStock %>
+                                </span>
+                            </div>
+                            <div class="inv-metrica">
+                                <span class="inv-metrica__label">Valor total stock</span>
+                                <span class="inv-metrica__value">$<%= metricas.valorTotalStock.toLocaleString('es-CL', {
+                                        minimumFractionDigits: 0 }) %></span>
+                            </div>
+                        </div>
+
+                        <!-- Filtros -->
+                        <div class="card card--full" style="margin-bottom: var(--space-4);">
+                            <form method="GET" action="/inventario" class="filtros-form">
+                                <div class="form-grid"
+                                    style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-3);">
+                                    <div class="form-group" style="margin-bottom:0;">
+                                        <label class="form-label" for="fBuscar">Buscar</label>
+                                        <input class="input input--sm" type="text" id="fBuscar" name="buscar"
+                                            placeholder="Nombre o código..." value="<%= filtros.buscar ?? '' %>">
+                                    </div>
+                                    <div class="form-group" style="margin-bottom:0;">
+                                        <label class="form-label" for="fCategoria">Categoría</label>
+                                        <select class="input input--sm" id="fCategoria" name="categoria">
+                                            <option value="">Todas</option>
+                                            <% categorias.forEach(cat=> { %>
+                                                <option value="<%= cat %>" <%=filtros.categoria===cat ? 'selected' : ''
+                                                    %>><%= cat %>
+                                                </option>
+                                                <% }) %>
+                                        </select>
+                                    </div>
+                                    <div class="form-group" style="margin-bottom:0; align-self: flex-end;">
+                                        <label class="form-label">&nbsp;</label>
+                                        <label class="inv-check-label">
+                                            <input type="checkbox" name="stockBajo" value="1" <%=filtros.stockBajo==='1'
+                                                ? 'checked' : '' %>>
+                                            Solo bajo stock
+                                        </label>
+                                    </div>
+                                    <div class="form-group" style="margin-bottom:0; align-self: flex-end;">
+                                        <button type="submit" class="btn btn--primary btn--sm">Filtrar</button>
+                                        <a href="/inventario" class="btn btn--ghost btn--sm">Limpiar</a>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Tabla -->
+                        <div class="card card--full">
+                            <% if (productos.length===0) { %>
+                                <div class="empty-state">
+                                    <p>No hay productos registrados. <a href="/inventario/nuevo">Crear el primero</a>.
+                                    </p>
+                                </div>
+                                <% } else { %>
+                                    <table class="data-table" id="tablaProductos">
+                                        <thead>
+                                            <tr>
+                                                <th class="data-table__th">Código</th>
+                                                <th class="data-table__th">Nombre</th>
+                                                <th class="data-table__th">Categoría</th>
+                                                <th class="data-table__th">Unidad</th>
+                                                <th class="data-table__th data-table__th--right">Stock</th>
+                                                <th class="data-table__th data-table__th--right">P. Compra</th>
+                                                <th class="data-table__th data-table__th--right">P. Venta</th>
+                                                <th class="data-table__th data-table__th--right">Valor Stock</th>
+                                                <th class="data-table__th"></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <% productos.forEach(p=> { %>
+                                                <tr
+                                                    data-search="<%= (p.codigo + ' ' + p.nombre + ' ' + (p.categoria ?? '')).toLowerCase() %>">
+                                                    <td class="data-table__td data-table__td--mono">
+                                                        <%= p.codigo %>
+                                                    </td>
+                                                    <td class="data-table__td">
+                                                        <a href="/inventario/<%= p.id %>" class="link">
+                                                            <%= p.nombre %>
+                                                        </a>
+                                                    </td>
+                                                    <td class="data-table__td">
+                                                        <%= p.categoria ?? '—' %>
+                                                    </td>
+                                                    <td class="data-table__td">
+                                                        <%= p.unidad %>
+                                                    </td>
+                                                    <td class="data-table__td data-table__td--right">
+                                                        <span
+                                                            class="<%= p.stockBajo() ? 'inv-stock--bajo' : 'inv-stock--ok' %>">
+                                                            <%= Number(p.stockActual).toLocaleString('es-CL', {
+                                                                minimumFractionDigits: 0 }) %>
+                                                                <% if (p.stockBajo()) { %><span
+                                                                        class="inv-badge--alerta"
+                                                                        title="Bajo stock">▼</span>
+                                                                    <% } %>
+                                                        </span>
+                                                    </td>
+                                                    <td
+                                                        class="data-table__td data-table__td--right data-table__td--mono">
+                                                        $<%= p.precioCompra.toLocaleString('es-CL', {
+                                                            minimumFractionDigits: 0 }) %>
+                                                    </td>
+                                                    <td
+                                                        class="data-table__td data-table__td--right data-table__td--mono">
+                                                        $<%= p.precioVenta.toLocaleString('es-CL', {
+                                                            minimumFractionDigits: 0 }) %>
+                                                    </td>
+                                                    <td
+                                                        class="data-table__td data-table__td--right data-table__td--mono">
+                                                        $<%= p.valorStock().toLocaleString('es-CL', {
+                                                            minimumFractionDigits: 0 }) %>
+                                                    </td>
+                                                    <td class="data-table__td data-table__td--actions">
+                                                        <a href="/inventario/<%= p.id %>"
+                                                            class="btn btn--ghost btn--xs">Ver</a>
+                                                        <a href="/inventario/<%= p.id %>/editar"
+                                                            class="btn btn--ghost btn--xs">Editar</a>
+                                                    </td>
+                                                </tr>
+                                                <% }) %>
+                                        </tbody>
+                                    </table>
+                                    <% } %>
+                        </div>
+
+                    </main>
+            </div>
+    </body>
+
+    </html>
