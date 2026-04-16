@@ -1,0 +1,109 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Nueva Cuenta Contable</h1>
+                                <span class="page-header__subtitle">Agregue una cuenta al plan de cuentas</span>
+                            </div>
+                            <a href="/contabilidad/cuentas" class="btn btn--ghost">← Cancelar</a>
+                        </div>
+
+                        <% if (errores.length> 0) { %>
+                            <div class="alert alert--error">
+                                <% errores.forEach(e=> { %>
+                                    <p>
+                                        <%= e %>
+                                    </p>
+                                    <% }) %>
+                            </div>
+                            <% } %>
+
+                                <form action="/contabilidad/cuentas" method="POST" class="form-grid" novalidate>
+
+                                    <div class="card">
+                                        <h2 class="card__title">Identificación</h2>
+
+                                        <div class="form-group">
+                                            <label class="form-label" for="codigo">
+                                                Código <span class="form-label__req">*</span>
+                                            </label>
+                                            <input class="input" type="text" id="codigo" name="codigo"
+                                                placeholder="Ej: 1-01-005" required />
+                                            <span class="form-hint">Use el formato del Plan SII (ej. 1-01-001)</span>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label" for="nombre">
+                                                Nombre <span class="form-label__req">*</span>
+                                            </label>
+                                            <input class="input" type="text" id="nombre" name="nombre"
+                                                placeholder="Ej: Caja Chica" required />
+                                        </div>
+                                    </div>
+
+                                    <div class="card">
+                                        <h2 class="card__title">Clasificación</h2>
+
+                                        <div class="form-group">
+                                            <label class="form-label" for="tipo">
+                                                Tipo <span class="form-label__req">*</span>
+                                            </label>
+                                            <select class="input" id="tipo" name="tipo" required>
+                                                <option value="">— Seleccione —</option>
+                                                <option value="activo">Activo</option>
+                                                <option value="pasivo">Pasivo</option>
+                                                <option value="patrimonio">Patrimonio</option>
+                                                <option value="ingreso">Ingreso</option>
+                                                <option value="costo">Costo</option>
+                                                <option value="gasto">Gasto</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label" for="nivel">Nivel jerárquico</label>
+                                            <input class="input" type="number" id="nivel" name="nivel" min="1" max="5"
+                                                value="3" />
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label" for="codigoPadre">Cuenta padre (opcional)</label>
+                                            <select class="input" id="codigoPadre" name="codigoPadre">
+                                                <option value="">— Sin padre —</option>
+                                                <% grupos.forEach(g=> { %>
+                                                    <option value="<%= g.codigo %>">
+                                                        <%= g.codigo %> — <%= g.nombre %>
+                                                    </option>
+                                                    <% }) %>
+                                            </select>
+                                        </div>
+
+                                        <div class="form-group form-group--checkbox">
+                                            <label class="form-label--check">
+                                                <input type="checkbox" name="esDetalle" value="on" checked />
+                                                <span>Es cuenta de detalle</span>
+                                            </label>
+                                            <span class="form-hint">Las cuentas de detalle admiten movimientos; las de
+                                                grupo son agrupadores.</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="card card--full">
+                                        <div class="form-actions">
+                                            <button type="submit" class="btn btn--primary">Guardar cuenta</button>
+                                            <a href="/contabilidad/cuentas" class="btn btn--ghost">Cancelar</a>
+                                        </div>
+                                    </div>
+
+                                </form>
+
+                    </main>
+            </div>
+    </body>
+
+    </html>

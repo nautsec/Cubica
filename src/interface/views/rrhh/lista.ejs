@@ -1,0 +1,159 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Recursos Humanos</h1>
+                                <span class="page-header__subtitle">Gestión de empleados</span>
+                            </div>
+                            <a href="/rrhh/nuevo" class="btn btn--primary">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16"
+                                    height="16">
+                                    <line x1="12" y1="5" x2="12" y2="19" />
+                                    <line x1="5" y1="12" x2="19" y2="12" />
+                                </svg>
+                                Nuevo empleado
+                            </a>
+                        </div>
+
+                        <!-- Resumen -->
+                        <div class="status-bar">
+                            <a href="/rrhh"
+                                class="status-bar__item <%= filtroEstado === '' ? 'status-bar__item--active' : '' %>">
+                                Todos <span class="badge">
+                                    <%= resumen.total %>
+                                </span>
+                            </a>
+                            <a href="/rrhh?estado=activo"
+                                class="status-bar__item <%= filtroEstado === 'activo' ? 'status-bar__item--active' : '' %>">
+                                Activos <span class="badge badge--green">
+                                    <%= resumen.activos %>
+                                </span>
+                            </a>
+                            <a href="/rrhh?estado=licencia"
+                                class="status-bar__item <%= filtroEstado === 'licencia' ? 'status-bar__item--active' : '' %>">
+                                En licencia <span class="badge badge--yellow">
+                                    <%= resumen.licencia %>
+                                </span>
+                            </a>
+                            <a href="/rrhh?estado=inactivo"
+                                class="status-bar__item <%= filtroEstado === 'inactivo' ? 'status-bar__item--active' : '' %>">
+                                Inactivos <span class="badge badge--red">
+                                    <%= resumen.inactivos %>
+                                </span>
+                            </a>
+                        </div>
+
+                        <!-- Filtros -->
+                        <div class="rrhh-filtros">
+                            <form method="GET" action="/rrhh" class="rrhh-filtros__form">
+                                <select name="departamento" class="input input--select" onchange="this.form.submit()">
+                                    <option value="">Todos los departamentos</option>
+                                    <% departamentosUsados.forEach(dep=> { %>
+                                        <option value="<%= dep %>" <%=filtroDepartamento===dep ? 'selected' : '' %>><%=
+                                                dep %>
+                                        </option>
+                                        <% }) %>
+                                </select>
+                                <% if (filtroDepartamento) { %>
+                                    <a href="/rrhh<%= filtroEstado ? '?estado=' + filtroEstado : '' %>"
+                                        class="btn btn--ghost btn--sm">
+                                        Limpiar filtro
+                                    </a>
+                                    <% } %>
+                            </form>
+                        </div>
+
+                        <!-- Tabla -->
+                        <div class="table-card">
+                            <div class="table-card__toolbar">
+                                <input type="search" id="buscador" class="input input--search"
+                                    placeholder="Buscar por nombre, cargo, RUT…" />
+                                <span class="table-card__count">
+                                    <%= empleados.length %> empleados
+                                </span>
+                            </div>
+
+                            <div class="table-wrapper">
+                                <table class="data-table" id="tablaEmpleados">
+                                    <thead>
+                                        <tr>
+                                            <th class="data-table__th">RUT</th>
+                                            <th class="data-table__th data-table__th--sortable">Nombre</th>
+                                            <th class="data-table__th">Cargo</th>
+                                            <th class="data-table__th">Departamento</th>
+                                            <th class="data-table__th">Contrato</th>
+                                            <th class="data-table__th data-table__th--right">Sueldo Base</th>
+                                            <th class="data-table__th">Estado</th>
+                                            <th class="data-table__th data-table__th--actions">Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% if (empleados.length===0) { %>
+                                            <tr>
+                                                <td colspan="8" class="data-table__empty">No hay empleados registrados.
+                                                </td>
+                                            </tr>
+                                            <% } else { %>
+                                                <% empleados.forEach(e=> { %>
+                                                    <tr class="data-table__row"
+                                                        data-search="<%= e.nombre.toLowerCase() %> <%= e.apellidoPaterno.toLowerCase() %> <%= e.cargo.toLowerCase() %> <%= (e.rut || '').toLowerCase() %>">
+                                                        <td class="data-table__td">
+                                                            <%= e.rut || '—' %>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <a href="/rrhh/<%= e.id %>" class="link">
+                                                                <%= e.apellidoPaterno %>
+                                                                    <%= e.nombre %>
+                                                            </a>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <%= e.cargo %>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <%= e.departamento %>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <span
+                                                                class="rrhh-contrato rrhh-contrato--<%= e.tipoContrato.replace('_', '-') %>">
+                                                                <%= e.tipoContrato==='indefinido' ? 'Indefinido' :
+                                                                    e.tipoContrato==='plazo_fijo' ? 'Plazo fijo'
+                                                                    : 'Honorarios' %>
+                                                            </span>
+                                                        </td>
+                                                        <td class="data-table__td data-table__td--right">
+                                                            <%= e.sueldoBase.toLocaleString('es-CL', { style: 'currency'
+                                                                , currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <span
+                                                                class="badge badge--<%= e.estado === 'activo' ? 'green' : e.estado === 'licencia' ? 'yellow' : 'red' %>">
+                                                                <%= e.estado==='activo' ? 'Activo' :
+                                                                    e.estado==='licencia' ? 'Licencia' : 'Inactivo' %>
+                                                            </span>
+                                                        </td>
+                                                        <td class="data-table__td data-table__td--actions">
+                                                            <a href="/rrhh/<%= e.id %>"
+                                                                class="btn btn--ghost btn--sm">Ver</a>
+                                                            <a href="/rrhh/<%= e.id %>/editar"
+                                                                class="btn btn--ghost btn--sm">Editar</a>
+                                                        </td>
+                                                    </tr>
+                                                    <% }) %>
+                                                        <% } %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </main>
+            </div>
+    </body>
+    <script type="module" src="/js/rrhh/lista.js"></script>
+
+    </html>

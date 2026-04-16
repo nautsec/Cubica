@@ -1,0 +1,230 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">
+                                    <%= cliente.nombre %>
+                                </h1>
+                                <span class="page-header__subtitle">
+                                    <%= cliente.codigo %>
+                                </span>
+                            </div>
+                            <div class="page-header__actions">
+                                <a href="/clientes/<%= cliente.id %>/editar" class="btn btn--ghost">Editar</a>
+                                <form action="/clientes/<%= cliente.id %>/eliminar" method="POST" id="formEliminar"
+                                    style="display:inline">
+                                    <button type="submit" class="btn btn--danger">Eliminar</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Cabecera del cliente -->
+                        <div class="card card--full cliente-header">
+                            <div class="cliente-header__info">
+                                <div class="cliente-header__field">
+                                    <span class="cliente-header__label">Tipo</span>
+                                    <span class="tipo-badge tipo-badge--<%= cliente.tipo %>">
+                                        <%= cliente.tipo==='persona_natural' ? 'Persona Natural' : 'Persona Jurídica' %>
+                                    </span>
+                                </div>
+                                <div class="cliente-header__field">
+                                    <span class="cliente-header__label">Estado</span>
+                                    <span class="status-badge status-badge--<%= cliente.estado %>">
+                                        <%= cliente.estado %>
+                                    </span>
+                                </div>
+                                <% if (cliente.rut) { %>
+                                    <div class="cliente-header__field">
+                                        <span class="cliente-header__label">RUT</span>
+                                        <span class="cliente-header__value data-table__td--mono">
+                                            <%= cliente.rut %>
+                                        </span>
+                                    </div>
+                                    <% } %>
+                                        <% if (cliente.giro) { %>
+                                            <div class="cliente-header__field">
+                                                <span class="cliente-header__label">Giro</span>
+                                                <span class="cliente-header__value">
+                                                    <%= cliente.giro %>
+                                                </span>
+                                            </div>
+                                            <% } %>
+                                                <% if (cliente.email) { %>
+                                                    <div class="cliente-header__field">
+                                                        <span class="cliente-header__label">Email</span>
+                                                        <span class="cliente-header__value">
+                                                            <%= cliente.email %>
+                                                        </span>
+                                                    </div>
+                                                    <% } %>
+                                                        <% if (cliente.telefono) { %>
+                                                            <div class="cliente-header__field">
+                                                                <span class="cliente-header__label">Teléfono</span>
+                                                                <span class="cliente-header__value">
+                                                                    <%= cliente.telefono %>
+                                                                </span>
+                                                            </div>
+                                                            <% } %>
+                                                                <% if (cliente.contacto) { %>
+                                                                    <div class="cliente-header__field">
+                                                                        <span
+                                                                            class="cliente-header__label">Contacto</span>
+                                                                        <span class="cliente-header__value">
+                                                                            <%= cliente.contacto %>
+                                                                        </span>
+                                                                    </div>
+                                                                    <% } %>
+                            </div>
+                            <% if (cliente.direccion) { %>
+                                <div class="cliente-header__direccion">
+                                    <span class="cliente-header__label">Dirección<% if (cliente.comuna) { %> — <%=
+                                                cliente.comuna %>
+                                                <% } %></span>
+                                    <p class="cliente-header__value">
+                                        <%= cliente.direccion %>
+                                    </p>
+                                </div>
+                                <% } %>
+                                    <% if (cliente.notas) { %>
+                                        <div class="cliente-header__notas">
+                                            <span class="cliente-header__label">Notas internas</span>
+                                            <p class="cliente-header__value">
+                                                <%= cliente.notas %>
+                                            </p>
+                                        </div>
+                                        <% } %>
+                        </div>
+
+                        <!-- Facturas asociadas -->
+                        <div class="card card--full">
+                            <h2 class="cliente-section__title">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18"
+                                    height="18">
+                                    <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+                                    <polyline points="14 2 14 8 20 8" />
+                                </svg>
+                                Facturas asociadas
+                                <span class="badge">
+                                    <%= facturas.length %>
+                                </span>
+                            </h2>
+
+                            <% if (facturas.length===0) { %>
+                                <p class="data-table__empty">Este cliente no tiene facturas registradas.</p>
+                                <% } else { %>
+                                    <div class="table-wrapper">
+                                        <table class="data-table">
+                                            <thead>
+                                                <tr>
+                                                    <th class="data-table__th">Número</th>
+                                                    <th class="data-table__th">Emisión</th>
+                                                    <th class="data-table__th">Vencimiento</th>
+                                                    <th class="data-table__th data-table__th--right">Total</th>
+                                                    <th class="data-table__th">Estado</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <% facturas.forEach(f=> { %>
+                                                    <tr class="data-table__row">
+                                                        <td class="data-table__td data-table__td--mono">
+                                                            <a href="/facturacion/<%= f.id %>" class="link">
+                                                                <%= f.numero %>
+                                                            </a>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <%= new Date(f.fechaEmision).toLocaleDateString('es-CL') %>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <%= new Date(f.fechaVencimiento).toLocaleDateString('es-CL')
+                                                                %>
+                                                        </td>
+                                                        <td
+                                                            class="data-table__td data-table__td--right data-table__td--mono">
+                                                            <% const subtotal=(f.items || []).reduce((s, i)=> s +
+                                                                i.cantidad * i.precioUnitario, 0);
+                                                                const total = subtotal * 1.19;
+                                                                %>
+                                                                $<%= total.toLocaleString('es-CL', {
+                                                                    minimumFractionDigits: 0 }) %>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <span class="status-badge status-badge--<%= f.estado %>">
+                                                                <%= f.estado %>
+                                                            </span>
+                                                        </td>
+                                                    </tr>
+                                                    <% }) %>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <% } %>
+                        </div>
+
+                        <!-- Proyectos asociados -->
+                        <div class="card card--full">
+                            <h2 class="cliente-section__title">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18"
+                                    height="18">
+                                    <rect x="3" y="3" width="18" height="4" rx="1" />
+                                    <path d="M3 11h11M3 17h7" />
+                                </svg>
+                                Proyectos asociados
+                                <span class="badge">
+                                    <%= proyectos.length %>
+                                </span>
+                            </h2>
+
+                            <% if (proyectos.length===0) { %>
+                                <p class="data-table__empty">Este cliente no tiene proyectos registrados.</p>
+                                <% } else { %>
+                                    <div class="table-wrapper">
+                                        <table class="data-table">
+                                            <thead>
+                                                <tr>
+                                                    <th class="data-table__th">Código</th>
+                                                    <th class="data-table__th">Nombre</th>
+                                                    <th class="data-table__th">Estado</th>
+                                                    <th class="data-table__th data-table__th--right">Presupuesto</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <% proyectos.forEach(p=> { %>
+                                                    <tr class="data-table__row">
+                                                        <td class="data-table__td data-table__td--mono">
+                                                            <a href="/proyectos/<%= p.id %>" class="link">
+                                                                <%= p.codigo %>
+                                                            </a>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <%= p.nombre %>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <span class="status-badge status-badge--<%= p.estado %>">
+                                                                <%= p.estado %>
+                                                            </span>
+                                                        </td>
+                                                        <td
+                                                            class="data-table__td data-table__td--right data-table__td--mono">
+                                                            $<%= Number(p.presupuesto).toLocaleString('es-CL', {
+                                                                minimumFractionDigits: 0 }) %>
+                                                        </td>
+                                                    </tr>
+                                                    <% }) %>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <% } %>
+                        </div>
+
+                    </main>
+            </div>
+    </body>
+    <script type="module" src="/js/clientes/detalle.js" defer></script>
+
+    </html>

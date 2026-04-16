@@ -1,0 +1,375 @@
+/* =============================================================================
+   contabilidad.css — Estilos BEM para el módulo de Contabilidad
+   Dependencias: base.css, layouts.css, components.css
+   ============================================================================= */
+
+/* ── Variables específicas del módulo ─────────────────────────────────────── */
+:root {
+    --tipo-activo: #2563eb;
+    --tipo-pasivo: #dc2626;
+    --tipo-patrimonio: #7c3aed;
+    --tipo-ingreso: #16a34a;
+    --tipo-costo: #ea580c;
+    --tipo-gasto: #ca8a04;
+
+    --cuadre-ok: #16a34a;
+    --cuadre-error: #dc2626;
+    --negativo: #dc2626;
+}
+
+/* ── Plan de Cuentas — árbol jerárquico ───────────────────────────────────── */
+.cuentas-tree {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.cuentas-tree__fila {
+    display: grid;
+    grid-template-columns: 20px 140px 1fr auto auto auto;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 1rem;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.12s;
+    cursor: default;
+}
+
+.cuentas-tree__fila:last-child {
+    border-bottom: none;
+}
+
+.cuentas-tree__fila:hover {
+    background: var(--surface-hover, #f9fafb);
+}
+
+.cuentas-tree__fila--nivel-1 {
+    background: var(--surface-2, #f3f4f6);
+    font-weight: 600;
+}
+
+.cuentas-tree__fila--nivel-2 {
+    padding-left: 2rem;
+    background: var(--surface-1, #fafafa);
+}
+
+.cuentas-tree__fila--nivel-3 {
+    padding-left: 3.5rem;
+}
+
+.cuentas-tree__fila--nivel-4 {
+    padding-left: 5rem;
+}
+
+.cuentas-tree__fila--oculta {
+    display: none;
+}
+
+.cuentas-tree__toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    cursor: pointer;
+}
+
+.cuentas-tree__chevron {
+    transition: transform 0.2s;
+}
+
+.cuentas-tree__chevron--colapsado {
+    transform: rotate(-90deg);
+}
+
+.cuentas-tree__codigo {
+    font-family: var(--font-mono, 'Courier New', monospace);
+    font-size: 0.8rem;
+    color: var(--text-muted, #6b7280);
+    white-space: nowrap;
+}
+
+.cuentas-tree__nombre {
+    font-size: 0.9rem;
+}
+
+.cuentas-tree__nombre--grupo {
+    font-weight: 600;
+}
+
+/* ── Badges de tipo de cuenta ─────────────────────────────────────────────── */
+.badge--tipo {
+    font-size: 0.7rem;
+    padding: 0.15rem 0.45rem;
+    border-radius: 999px;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+}
+
+.badge--tipo-activo {
+    background: var(--tipo-activo);
+}
+
+.badge--tipo-pasivo {
+    background: var(--tipo-pasivo);
+}
+
+.badge--tipo-patrimonio {
+    background: var(--tipo-patrimonio);
+}
+
+.badge--tipo-ingreso {
+    background: var(--tipo-ingreso);
+}
+
+.badge--tipo-costo {
+    background: var(--tipo-costo);
+}
+
+.badge--tipo-gasto {
+    background: var(--tipo-gasto);
+}
+
+/* ── Panel de cuadre del asiento ──────────────────────────────────────────── */
+.asiento-cuadre {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.asiento-cuadre__fila {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.asiento-cuadre__fila--diferencia {
+    border-bottom: none;
+    font-weight: 600;
+}
+
+.asiento-cuadre__monto {
+    font-family: var(--font-mono, 'Courier New', monospace);
+    font-size: 1rem;
+}
+
+.asiento-cuadre__estado {
+    text-align: center;
+    padding: 0.5rem;
+    border-radius: var(--radius);
+    font-size: 0.85rem;
+    font-weight: 600;
+    background: var(--surface-2, #f3f4f6);
+    color: var(--text-muted, #6b7280);
+    transition: background 0.2s, color 0.2s;
+}
+
+.asiento-cuadre__estado--ok {
+    background: #dcfce7;
+    color: var(--cuadre-ok);
+}
+
+.asiento-cuadre__estado--error {
+    background: #fee2e2;
+    color: var(--cuadre-error);
+}
+
+/* ── Filtros bar ──────────────────────────────────────────────────────────── */
+.filtros-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--surface-1, #fafafa);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 1.5rem;
+}
+
+.form-group--inline {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 160px;
+}
+
+.form-group--wide {
+    min-width: 300px;
+    flex: 1;
+}
+
+/* ── Libro Mayor ──────────────────────────────────────────────────────────── */
+.libro-mayor__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    background: var(--surface-2, #f3f4f6);
+    border: 1px solid var(--border);
+    border-radius: var(--radius) var(--radius) 0 0;
+    border-bottom: none;
+}
+
+.libro-mayor__cuenta-info {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.libro-mayor__codigo {
+    font-family: var(--font-mono, 'Courier New', monospace);
+    font-weight: 600;
+    color: var(--text-muted, #6b7280);
+}
+
+.libro-mayor__nombre {
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+.libro-mayor__saldo-final {
+    font-size: 0.95rem;
+}
+
+.libro-mayor .table-wrapper {
+    border-radius: 0 0 var(--radius) var(--radius);
+    border-top: none;
+}
+
+/* ── Balance de Comprobación ──────────────────────────────────────────────── */
+.balance-table__cuadre {
+    padding: 0.75rem 1.25rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    border-top: 2px solid var(--border);
+}
+
+.balance-table__cuadre--ok {
+    color: var(--cuadre-ok);
+}
+
+.balance-table__cuadre--error {
+    color: var(--cuadre-error);
+}
+
+/* ── Celdas especiales de tabla ───────────────────────────────────────────── */
+.data-table__td--negativo {
+    color: var(--negativo);
+}
+
+.data-table__td--bold {
+    font-weight: 700;
+}
+
+.data-table__td--total-label {
+    font-weight: 600;
+    color: var(--text-muted, #6b7280);
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+}
+
+.data-table__totales {
+    background: var(--surface-2, #f3f4f6);
+}
+
+/* ── Alertas ──────────────────────────────────────────────────────────────── */
+.alert {
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius);
+    margin-bottom: 1.25rem;
+    font-size: 0.9rem;
+}
+
+.alert--success {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+
+.alert--error {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+/* ── Empty state ──────────────────────────────────────────────────────────── */
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text-muted, #6b7280);
+}
+
+.empty-state__text {
+    font-size: 1.05rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+.empty-state__hint {
+    font-size: 0.875rem;
+}
+
+/* ── Form helpers ─────────────────────────────────────────────────────────── */
+.form-hint {
+    font-size: 0.78rem;
+    color: var(--text-muted, #6b7280);
+    margin-top: 0.2rem;
+    display: block;
+}
+
+.form-group--checkbox {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.form-label--check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+.form-actions {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: flex-end;
+}
+
+.input--right {
+    text-align: right;
+}
+
+.page-header__actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+/* ── Responsive ───────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+    .cuentas-tree__fila {
+        grid-template-columns: 20px 100px 1fr;
+    }
+
+    .filtros-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .libro-mayor__header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+
+    .form-group--wide {
+        min-width: unset;
+    }
+}

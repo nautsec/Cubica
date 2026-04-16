@@ -1,0 +1,101 @@
+/* ============================================================
+   CLIENTES.CSS — Estilos del módulo de Clientes
+   Cúbica ERP · BEM · Custom Properties
+   ============================================================ */
+
+/* ---- Badge de tipo de persona ---- */
+.tipo-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px var(--space-2);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.tipo-badge--persona_natural {
+    background-color: rgba(59, 130, 246, 0.12);
+    color: #3b82f6;
+}
+
+.tipo-badge--persona_juridica {
+    background-color: rgba(139, 92, 246, 0.12);
+    color: #8b5cf6;
+}
+
+/* ---- Estado badges (por si no están en components.css) ---- */
+.status-badge--activo {
+    background-color: rgba(34, 197, 94, 0.12);
+    color: #16a34a;
+}
+
+.status-badge--inactivo {
+    background-color: rgba(239, 68, 68, 0.12);
+    color: #dc2626;
+}
+
+/* ---- Cabecera del cliente (detalle) ---- */
+.cliente-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.cliente-header__info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-6);
+}
+
+.cliente-header__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 140px;
+}
+
+.cliente-header__label {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 500;
+}
+
+.cliente-header__value {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+}
+
+.cliente-header__direccion,
+.cliente-header__notas {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border-light);
+}
+
+/* ---- Título de secciones en detalle ---- */
+.cliente-section__title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    color: var(--color-text-primary);
+    margin-bottom: var(--space-4);
+}
+
+/* ---- Badges de colores adicionales ---- */
+.badge--blue {
+    background-color: rgba(59, 130, 246, 0.15);
+    color: #3b82f6;
+}
+
+.badge--purple {
+    background-color: rgba(139, 92, 246, 0.15);
+    color: #8b5cf6;
+}

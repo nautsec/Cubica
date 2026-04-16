@@ -1,0 +1,349 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">
+                                    <%= proyecto.nombre %>
+                                </h1>
+                                <span class="page-header__subtitle">
+                                    <%= proyecto.codigo %>
+                                </span>
+                            </div>
+                            <div class="page-header__actions">
+                                <a href="/proyectos/<%= proyecto.id %>/editar" class="btn btn--ghost">Editar</a>
+                                <a href="/proyectos" class="btn btn--ghost">← Volver</a>
+                            </div>
+                        </div>
+
+                        <!-- Tarjetas de resumen -->
+                        <div class="proyecto-resumen">
+                            <div class="proyecto-resumen__card">
+                                <span class="proyecto-resumen__label">Estado</span>
+                                <span class="proyecto-badge proyecto-badge--<%= proyecto.estado %>">
+                                    <%= proyecto.estado.replace('_', ' ' ) %>
+                                </span>
+                            </div>
+                            <div class="proyecto-resumen__card">
+                                <span class="proyecto-resumen__label">Presupuesto</span>
+                                <span class="proyecto-resumen__value">
+                                    $<%= Number(proyecto.presupuesto).toLocaleString('es-CL', { minimumFractionDigits: 0
+                                        }) %>
+                                </span>
+                            </div>
+                            <div class="proyecto-resumen__card">
+                                <span class="proyecto-resumen__label">Horas estimadas</span>
+                                <span class="proyecto-resumen__value">
+                                    <%= totalHorasEstimadas %> h
+                                </span>
+                            </div>
+                            <div class="proyecto-resumen__card">
+                                <span class="proyecto-resumen__label">Horas reales</span>
+                                <span class="proyecto-resumen__value">
+                                    <%= totalHorasReales %> h
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Barra de progreso de horas -->
+                        <% if (totalHorasEstimadas> 0) { %>
+                            <div class="card card--full" style="margin-bottom: var(--space-4);">
+                                <h2 class="card__title">Avance de horas</h2>
+                                <div class="horas-progress">
+                                    <div class="horas-progress__bar">
+                                        <div class="horas-progress__fill"
+                                            style="width: <%= Math.min(100, Math.round((totalHorasReales / totalHorasEstimadas) * 100)) %>%">
+                                        </div>
+                                    </div>
+                                    <span class="horas-progress__pct">
+                                        <%= Math.min(100, Math.round((totalHorasReales / totalHorasEstimadas) * 100)) %>
+                                            %
+                                            (<%= totalHorasReales %> / <%= totalHorasEstimadas %> h)
+                                    </span>
+                                </div>
+                            </div>
+                            <% } %>
+
+                                <!-- Info del proyecto -->
+                                <div class="form-grid" style="margin-bottom: var(--space-6);">
+                                    <div class="card">
+                                        <h2 class="card__title">Información general</h2>
+                                        <dl class="detail-list">
+                                            <dt class="detail-list__term">Cliente</dt>
+                                            <dd class="detail-list__desc">
+                                                <%= proyecto.clienteNombre || '—' %>
+                                            </dd>
+                                            <dt class="detail-list__term">Descripción</dt>
+                                            <dd class="detail-list__desc">
+                                                <%= proyecto.descripcion || '—' %>
+                                            </dd>
+                                            <dt class="detail-list__term">Fecha inicio</dt>
+                                            <dd class="detail-list__desc">
+                                                <%= proyecto.fechaInicio ? new
+                                                    Date(proyecto.fechaInicio).toLocaleDateString('es-CL') : '—' %>
+                                            </dd>
+                                            <dt class="detail-list__term">Fecha fin</dt>
+                                            <dd class="detail-list__desc">
+                                                <%= proyecto.fechaFin ? new
+                                                    Date(proyecto.fechaFin).toLocaleDateString('es-CL') : '—' %>
+                                            </dd>
+                                            <% if (proyecto.cuentaContableId) { %>
+                                                <dt class="detail-list__term">Cuenta contable ID</dt>
+                                                <dd class="detail-list__desc">
+                                                    <%= proyecto.cuentaContableId %>
+                                                </dd>
+                                                <% } %>
+                                        </dl>
+                                    </div>
+
+                                    <!-- Acciones de estado -->
+                                    <div class="card">
+                                        <h2 class="card__title">Cambiar estado</h2>
+                                        <div class="estado-acciones" id="estadoAcciones"
+                                            data-proyecto-id="<%= proyecto.id %>"
+                                            data-estado-actual="<%= proyecto.estado %>">
+                                            <% if (['planificado', 'en_pausa' ].includes(proyecto.estado)) { %>
+                                                <button class="btn btn--primary btn-estado"
+                                                    data-accion="activar">Activar</button>
+                                                <% } %>
+                                                    <% if (proyecto.estado==='activo' ) { %>
+                                                        <button class="btn btn--ghost btn-estado"
+                                                            data-accion="pausar">Pausar</button>
+                                                        <% } %>
+                                                            <% if (!['completado', 'cancelado'
+                                                                ].includes(proyecto.estado)) { %>
+                                                                <button class="btn btn--ghost btn-estado"
+                                                                    data-accion="completar">Completar</button>
+                                                                <button class="btn btn--danger btn-estado"
+                                                                    data-accion="cancelar">Cancelar</button>
+                                                                <% } %>
+                                                                    <% if (['completado', 'cancelado'
+                                                                        ].includes(proyecto.estado)) { %>
+                                                                        <p class="detail-list__desc">No hay acciones
+                                                                            disponibles para este estado.</p>
+                                                                        <% } %>
+                                        </div>
+                                        <div id="estadoMsg" class="estado-msg" style="display:none;"></div>
+                                        <hr style="margin: var(--space-4) 0; border-color: var(--color-border);">
+                                        <form action="/proyectos/<%= proyecto.id %>/eliminar" method="POST"
+                                            id="formEliminarProyecto">
+                                            <button type="button" class="btn btn--danger"
+                                                id="btnEliminarProyecto">Eliminar proyecto</button>
+                                        </form>
+                                    </div>
+                                </div>
+
+                                <!-- Tareas -->
+                                <div class="card card--full">
+                                    <div class="card__header">
+                                        <h2 class="card__title">Tareas (<%= tareas.length %>)</h2>
+                                    </div>
+
+                                    <div class="table-wrapper">
+                                        <table class="data-table" id="tablaTareas">
+                                            <thead>
+                                                <tr>
+                                                    <th class="data-table__th">Título</th>
+                                                    <th class="data-table__th">Responsable</th>
+                                                    <th class="data-table__th">Vencimiento</th>
+                                                    <th class="data-table__th data-table__th--right">H. Est.</th>
+                                                    <th class="data-table__th data-table__th--right">H. Reales</th>
+                                                    <th class="data-table__th">Estado</th>
+                                                    <th class="data-table__th data-table__th--actions">Acciones</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <% if (tareas.length===0) { %>
+                                                    <tr>
+                                                        <td colspan="7" class="data-table__empty">No hay tareas aún.
+                                                        </td>
+                                                    </tr>
+                                                    <% } %>
+                                                        <% tareas.forEach(t=> { %>
+                                                            <tr class="data-table__row">
+                                                                <td class="data-table__td">
+                                                                    <%= t.titulo %>
+                                                                </td>
+                                                                <td class="data-table__td">
+                                                                    <%= t.responsable || '—' %>
+                                                                </td>
+                                                                <td class="data-table__td">
+                                                                    <%= t.fechaVencimiento ? new
+                                                                        Date(t.fechaVencimiento).toLocaleDateString('es-CL')
+                                                                        : '—' %>
+                                                                </td>
+                                                                <td class="data-table__td data-table__td--right">
+                                                                    <%= t.horasEstimadas %>
+                                                                </td>
+                                                                <td class="data-table__td data-table__td--right">
+                                                                    <%= t.horasReales %>
+                                                                </td>
+                                                                <td class="data-table__td">
+                                                                    <span
+                                                                        class="tarea-badge tarea-badge--<%= t.estado %>">
+                                                                        <%= t.estado.replace('_', ' ' ) %>
+                                                                    </span>
+                                                                </td>
+                                                                <td class="data-table__td data-table__td--actions">
+                                                                    <!-- Modal inline de edición de tarea -->
+                                                                    <button type="button" class="btn-icon"
+                                                                        title="Editar tarea" data-tarea-id="<%= t.id %>"
+                                                                        data-titulo="<%= t.titulo %>"
+                                                                        data-descripcion="<%= t.descripcion %>"
+                                                                        data-estado="<%= t.estado %>"
+                                                                        data-responsable="<%= t.responsable %>"
+                                                                        data-horas-estimadas="<%= t.horasEstimadas %>"
+                                                                        data-horas-reales="<%= t.horasReales %>"
+                                                                        data-fecha-vencimiento="<%= t.fechaVencimiento ? new Date(t.fechaVencimiento).toISOString().split('T')[0] : '' %>"
+                                                                        id="btnEditarTarea-<%= t.id %>">
+                                                                        <svg viewBox="0 0 24 24" fill="none"
+                                                                            stroke="currentColor" stroke-width="2"
+                                                                            width="16" height="16">
+                                                                            <path
+                                                                                d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+                                                                            <path
+                                                                                d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                                                        </svg>
+                                                                    </button>
+                                                                    <form
+                                                                        action="/proyectos/<%= proyecto.id %>/tareas/<%= t.id %>/eliminar"
+                                                                        method="POST" class="form-eliminar-tarea"
+                                                                        style="display:inline;">
+                                                                        <button type="button"
+                                                                            class="btn-icon btn-icon--danger btn-eliminar-tarea"
+                                                                            title="Eliminar tarea">
+                                                                            <svg viewBox="0 0 24 24" fill="none"
+                                                                                stroke="currentColor" stroke-width="2"
+                                                                                width="16" height="16">
+                                                                                <polyline points="3 6 5 6 21 6" />
+                                                                                <path
+                                                                                    d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" />
+                                                                                <path d="M10 11v6M14 11v6" />
+                                                                                <path
+                                                                                    d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2" />
+                                                                            </svg>
+                                                                        </button>
+                                                                    </form>
+                                                                </td>
+                                                            </tr>
+                                                            <% }) %>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <!-- Formulario nueva tarea -->
+                                    <div class="nueva-tarea">
+                                        <h3 class="nueva-tarea__title">Agregar tarea</h3>
+                                        <form action="/proyectos/<%= proyecto.id %>/tareas" method="POST"
+                                            id="formNuevaTarea">
+                                            <div class="nueva-tarea__grid">
+                                                <div class="form-group">
+                                                    <label class="form-label" for="tTitulo">Título <span
+                                                            class="form-label__req">*</span></label>
+                                                    <input class="input" type="text" id="tTitulo" name="titulo" required
+                                                        placeholder="Descripción de la tarea" />
+                                                </div>
+                                                <div class="form-group">
+                                                    <label class="form-label" for="tResponsable">Responsable</label>
+                                                    <input class="input" type="text" id="tResponsable"
+                                                        name="responsable" placeholder="Nombre del responsable" />
+                                                </div>
+                                                <div class="form-group">
+                                                    <label class="form-label"
+                                                        for="tFechaVencimiento">Vencimiento</label>
+                                                    <input class="input" type="date" id="tFechaVencimiento"
+                                                        name="fechaVencimiento" />
+                                                </div>
+                                                <div class="form-group">
+                                                    <label class="form-label" for="tHorasEstimadas">Horas
+                                                        estimadas</label>
+                                                    <input class="input" type="number" id="tHorasEstimadas"
+                                                        name="horasEstimadas" min="0" step="0.5" placeholder="0" />
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label" for="tDescripcion">Descripción</label>
+                                                <textarea class="input input--textarea" id="tDescripcion"
+                                                    name="descripcion" rows="2"
+                                                    placeholder="Detalles opcionales…"></textarea>
+                                            </div>
+                                            <button type="submit" class="btn btn--primary btn--sm">Agregar
+                                                tarea</button>
+                                        </form>
+                                    </div>
+                                </div>
+
+                                <!-- Modal de edición de tarea -->
+                                <div class="modal-overlay" id="modalEditarTarea" style="display:none;">
+                                    <div class="modal">
+                                        <div class="modal__header">
+                                            <h3 class="modal__title">Editar tarea</h3>
+                                            <button type="button" class="modal__close" id="modalCerrar">✕</button>
+                                        </div>
+                                        <form action="" method="POST" id="formEditarTarea">
+                                            <div class="modal__body">
+                                                <div class="form-group">
+                                                    <label class="form-label" for="eTitulo">Título <span
+                                                            class="form-label__req">*</span></label>
+                                                    <input class="input" type="text" id="eTitulo" name="titulo"
+                                                        required />
+                                                </div>
+                                                <div class="form-group">
+                                                    <label class="form-label" for="eDescripcion">Descripción</label>
+                                                    <textarea class="input input--textarea" id="eDescripcion"
+                                                        name="descripcion" rows="2"></textarea>
+                                                </div>
+                                                <div class="nueva-tarea__grid">
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="eEstado">Estado</label>
+                                                        <select class="input" id="eEstado" name="estado">
+                                                            <option value="pendiente">Pendiente</option>
+                                                            <option value="en_progreso">En progreso</option>
+                                                            <option value="completada">Completada</option>
+                                                        </select>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="eResponsable">Responsable</label>
+                                                        <input class="input" type="text" id="eResponsable"
+                                                            name="responsable" />
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label class="form-label"
+                                                            for="eFechaVencimiento">Vencimiento</label>
+                                                        <input class="input" type="date" id="eFechaVencimiento"
+                                                            name="fechaVencimiento" />
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="eHorasEstimadas">Horas
+                                                            estimadas</label>
+                                                        <input class="input" type="number" id="eHorasEstimadas"
+                                                            name="horasEstimadas" min="0" step="0.5" />
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="eHorasReales">Horas
+                                                            reales</label>
+                                                        <input class="input" type="number" id="eHorasReales"
+                                                            name="horasReales" min="0" step="0.5" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="modal__footer">
+                                                <button type="submit" class="btn btn--primary">Guardar cambios</button>
+                                                <button type="button" class="btn btn--ghost"
+                                                    id="modalCancelar">Cancelar</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+
+                    </main>
+            </div>
+    </body>
+    <script src="/js/proyectos/detalle.js" defer></script>
+
+    </html>

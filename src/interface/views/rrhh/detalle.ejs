@@ -1,0 +1,144 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">
+                                    <%= empleado.nombre %>
+                                        <%= empleado.apellidoPaterno %>
+                                </h1>
+                                <span class="page-header__subtitle">
+                                    <%= empleado.cargo %> · <%= empleado.departamento %>
+                                </span>
+                            </div>
+                            <div class="page-header__actions">
+                                <a href="/rrhh/<%= empleado.id %>/editar" class="btn btn--primary">Editar</a>
+                                <a href="/rrhh" class="btn btn--ghost">← Volver</a>
+                            </div>
+                        </div>
+
+                        <div class="rrhh-detalle">
+
+                            <!-- Ficha principal -->
+                            <div class="detail-card">
+                                <div class="detail-card__header">
+                                    <div class="rrhh-avatar">
+                                        <%= empleado.nombre.charAt(0).toUpperCase() %>
+                                            <%= empleado.apellidoPaterno.charAt(0).toUpperCase() %>
+                                    </div>
+                                    <div>
+                                        <p class="detail-card__name">
+                                            <%= empleado.apellidoPaterno %>
+                                                <%= empleado.apellidoMaterno || '' %>, <%= empleado.nombre %>
+                                        </p>
+                                        <p class="detail-card__sub">
+                                            <%= empleado.rut || 'Sin RUT registrado' %>
+                                        </p>
+                                        <span
+                                            class="badge badge--<%= empleado.estado === 'activo' ? 'green' : empleado.estado === 'licencia' ? 'yellow' : 'red' %>">
+                                            <%= empleado.estado==='activo' ? 'Activo' : empleado.estado==='licencia'
+                                                ? 'En licencia' : 'Inactivo' %>
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div class="detail-card__grid">
+                                    <div class="detail-card__field">
+                                        <span class="detail-card__label">Email</span>
+                                        <span class="detail-card__value"><a href="mailto:<%= empleado.email %>"
+                                                class="link">
+                                                <%= empleado.email %>
+                                            </a></span>
+                                    </div>
+                                    <div class="detail-card__field">
+                                        <span class="detail-card__label">Teléfono</span>
+                                        <span class="detail-card__value">
+                                            <%= empleado.telefono || '—' %>
+                                        </span>
+                                    </div>
+                                    <div class="detail-card__field">
+                                        <span class="detail-card__label">Departamento</span>
+                                        <span class="detail-card__value">
+                                            <%= empleado.departamento %>
+                                        </span>
+                                    </div>
+                                    <div class="detail-card__field">
+                                        <span class="detail-card__label">Tipo de contrato</span>
+                                        <span
+                                            class="detail-card__value rrhh-contrato rrhh-contrato--<%= empleado.tipoContrato.replace('_', '-') %>">
+                                            <%= empleado.tipoContrato==='indefinido' ? 'Indefinido' :
+                                                empleado.tipoContrato==='plazo_fijo' ? 'Plazo fijo' : 'Honorarios' %>
+                                        </span>
+                                    </div>
+                                    <div class="detail-card__field">
+                                        <span class="detail-card__label">Fecha de ingreso</span>
+                                        <span class="detail-card__value">
+                                            <%= new Date(empleado.fechaIngreso).toLocaleDateString('es-CL') %>
+                                        </span>
+                                    </div>
+                                    <% if (empleado.fechaSalida) { %>
+                                        <div class="detail-card__field">
+                                            <span class="detail-card__label">Fecha de salida</span>
+                                            <span class="detail-card__value">
+                                                <%= new Date(empleado.fechaSalida).toLocaleDateString('es-CL') %>
+                                            </span>
+                                        </div>
+                                        <% } %>
+                                </div>
+                            </div>
+
+                            <!-- Remuneraciones -->
+                            <div class="detail-card">
+                                <h2 class="detail-card__section-title">Remuneraciones</h2>
+                                <div class="rrhh-remuneraciones">
+                                    <div class="rrhh-rem-item">
+                                        <span class="rrhh-rem-item__label">Sueldo bruto</span>
+                                        <span class="rrhh-rem-item__value rrhh-rem-item__value--main">
+                                            <%= empleado.sueldoBase.toLocaleString('es-CL', { style: 'currency' ,
+                                                currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                        </span>
+                                    </div>
+                                    <% if (empleado.tipoContrato !=='honorarios' ) { %>
+                                        <div class="rrhh-rem-item">
+                                            <span class="rrhh-rem-item__label">Descuento AFP (10%)</span>
+                                            <span class="rrhh-rem-item__value rrhh-rem-item__value--deduccion">
+                                                − <%= Math.round(empleado.sueldoBase * 0.10).toLocaleString('es-CL', {
+                                                    style: 'currency' , currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                            </span>
+                                        </div>
+                                        <div class="rrhh-rem-item">
+                                            <span class="rrhh-rem-item__label">Descuento salud (7%)</span>
+                                            <span class="rrhh-rem-item__value rrhh-rem-item__value--deduccion">
+                                                − <%= Math.round(empleado.sueldoBase * 0.07).toLocaleString('es-CL', {
+                                                    style: 'currency' , currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                            </span>
+                                        </div>
+                                        <div class="rrhh-rem-item rrhh-rem-item--total">
+                                            <span class="rrhh-rem-item__label">Líquido estimado</span>
+                                            <span class="rrhh-rem-item__value">
+                                                <%= Math.round(empleado.sueldoBase * 0.83).toLocaleString('es-CL', {
+                                                    style: 'currency' , currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                            </span>
+                                        </div>
+                                        <% } else { %>
+                                            <div class="rrhh-rem-item rrhh-rem-item--nota">
+                                                <span class="rrhh-rem-item__label">Nota</span>
+                                                <span class="rrhh-rem-item__value">Contrato a honorarios — sin
+                                                    descuentos previsionales</span>
+                                            </div>
+                                            <% } %>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </main>
+            </div>
+    </body>
+
+    </html>

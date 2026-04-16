@@ -1,0 +1,124 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Balance de Comprobación</h1>
+                                <span class="page-header__subtitle">Saldos acumulados de todas las cuentas con
+                                    movimientos confirmados</span>
+                            </div>
+                        </div>
+
+                        <% if (balance.filas.length===0) { %>
+                            <div class="empty-state">
+                                <p class="empty-state__text">No hay movimientos confirmados registrados.</p>
+                                <p class="empty-state__hint">Confirme asientos en el Libro Diario para visualizar el
+                                    balance.</p>
+                            </div>
+                            <% } else { %>
+
+                                <div class="table-card">
+                                    <div class="table-card__toolbar">
+                                        <span class="table-card__count">
+                                            <%= balance.filas.length %> cuentas con movimiento
+                                        </span>
+                                    </div>
+
+                                    <div class="table-wrapper">
+                                        <table class="data-table balance-table">
+                                            <thead>
+                                                <tr>
+                                                    <th class="data-table__th">Código</th>
+                                                    <th class="data-table__th">Cuenta</th>
+                                                    <th class="data-table__th">Tipo</th>
+                                                    <th class="data-table__th data-table__th--right">Suma Debe</th>
+                                                    <th class="data-table__th data-table__th--right">Suma Haber</th>
+                                                    <th class="data-table__th data-table__th--right">Saldo</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <% const TIPO_LABEL={ activo: 'Activo' , pasivo: 'Pasivo' ,
+                                                    patrimonio: 'Patrimonio' , ingreso: 'Ingreso' , costo: 'Costo' ,
+                                                    gasto: 'Gasto' }; %>
+                                                    <% balance.filas.forEach(f=> { %>
+                                                        <tr class="data-table__row">
+                                                            <td class="data-table__td data-table__td--mono">
+                                                                <%= f.cuenta.codigo %>
+                                                            </td>
+                                                            <td class="data-table__td">
+                                                                <%= f.cuenta.nombre %>
+                                                            </td>
+                                                            <td class="data-table__td">
+                                                                <span
+                                                                    class="badge badge--tipo badge--tipo-<%= f.cuenta.tipo %>">
+                                                                    <%= TIPO_LABEL[f.cuenta.tipo] ?? f.cuenta.tipo %>
+                                                                </span>
+                                                            </td>
+                                                            <td
+                                                                class="data-table__td data-table__td--right data-table__td--mono">
+                                                                $<%= f.sumaDebe.toLocaleString('es-CL', {
+                                                                    minimumFractionDigits: 0 }) %>
+                                                            </td>
+                                                            <td
+                                                                class="data-table__td data-table__td--right data-table__td--mono">
+                                                                $<%= f.sumaHaber.toLocaleString('es-CL', {
+                                                                    minimumFractionDigits: 0 }) %>
+                                                            </td>
+                                                            <td class="data-table__td data-table__td--right data-table__td--mono
+                                    <%= f.saldo < 0 ? 'data-table__td--negativo' : '' %>">
+                                                                $<%= f.saldo.toLocaleString('es-CL', {
+                                                                    minimumFractionDigits: 0 }) %>
+                                                            </td>
+                                                        </tr>
+                                                        <% }) %>
+                                            </tbody>
+                                            <tfoot>
+                                                <tr class="data-table__totales">
+                                                    <td colspan="3" class="data-table__td data-table__td--total-label">
+                                                        <strong>TOTALES</strong>
+                                                    </td>
+                                                    <td
+                                                        class="data-table__td data-table__td--right data-table__td--mono data-table__td--bold">
+                                                        $<%= balance.totalDebe.toLocaleString('es-CL', {
+                                                            minimumFractionDigits: 0 }) %>
+                                                    </td>
+                                                    <td
+                                                        class="data-table__td data-table__td--right data-table__td--mono data-table__td--bold">
+                                                        $<%= balance.totalHaber.toLocaleString('es-CL', {
+                                                            minimumFractionDigits: 0 }) %>
+                                                    </td>
+                                                    <td
+                                                        class="data-table__td data-table__td--right data-table__td--mono data-table__td--bold
+                                    <%= Math.abs(balance.totalDebe - balance.totalHaber) > 0.01 ? 'data-table__td--negativo' : '' %>">
+                                                        $<%= (balance.totalDebe -
+                                                            balance.totalHaber).toLocaleString('es-CL', {
+                                                            minimumFractionDigits: 0 }) %>
+                                                    </td>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    </div>
+
+                                    <% if (Math.abs(balance.totalDebe - balance.totalHaber) < 0.01) { %>
+                                        <div class="balance-table__cuadre balance-table__cuadre--ok">
+                                            ✓ El balance cuadra correctamente (Σ Debe = Σ Haber)
+                                        </div>
+                                        <% } else { %>
+                                            <div class="balance-table__cuadre balance-table__cuadre--error">
+                                                ✗ El balance no cuadra — revise los asientos confirmados
+                                            </div>
+                                            <% } %>
+                                </div>
+
+                                <% } %>
+
+                    </main>
+            </div>
+    </body>
+
+    </html>

@@ -1,0 +1,20 @@
+import { DataTypes } from 'sequelize';
+import sequelize from '../connection.js';
+
+const AsientoContableModel = sequelize.define('AsientoContable', {
+  id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
+  fecha: { type: DataTypes.DATEONLY, allowNull: false },
+  concepto: { type: DataTypes.STRING(500), allowNull: false },
+  estado: {
+    type: DataTypes.ENUM('borrador', 'confirmado'),
+    allowNull: false,
+    defaultValue: 'borrador',
+  },
+  periodo: { type: DataTypes.STRING(7), allowNull: false, comment: 'Formato YYYY-MM' },
+}, {
+  tableName: 'asientos_contables',
+  timestamps: true,
+  underscored: true,
+});
+
+export default AsientoContableModel;

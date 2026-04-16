@@ -1,0 +1,109 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Plan de Cuentas</h1>
+                                <span class="page-header__subtitle">Plan de Cuentas SII Chile — PYMES</span>
+                            </div>
+                            <div class="page-header__actions">
+                                <a href="/contabilidad/cuentas/nueva" class="btn btn--primary">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                        width="16" height="16">
+                                        <line x1="12" y1="5" x2="12" y2="19" />
+                                        <line x1="5" y1="12" x2="19" y2="12" />
+                                    </svg>
+                                    Nueva cuenta
+                                </a>
+                                <% if (cuentas.length===0) { %>
+                                    <form action="/contabilidad/seed" method="POST" style="display:inline;">
+                                        <button type="submit" class="btn btn--ghost">
+                                            Inicializar Plan SII
+                                        </button>
+                                    </form>
+                                    <% } %>
+                            </div>
+                        </div>
+
+                        <% if (locals.query && locals.query.seeded) { %>
+                            <div class="alert alert--success">
+                                Plan de Cuentas SII inicializado con <%= locals.query.seeded %> cuentas.
+                            </div>
+                            <% } %>
+                                <% if (locals.query && locals.query.seedError) { %>
+                                    <div class="alert alert--error">
+                                        <%= locals.query.seedError %>
+                                    </div>
+                                    <% } %>
+
+                                        <% if (cuentas.length===0) { %>
+                                            <div class="empty-state">
+                                                <p class="empty-state__text">No hay cuentas registradas.</p>
+                                                <p class="empty-state__hint">Haz clic en "Inicializar Plan SII" para
+                                                    cargar el plan de cuentas oficial del SII Chile.</p>
+                                            </div>
+                                            <% } else { %>
+                                                <div class="table-card">
+                                                    <div class="table-card__toolbar">
+                                                        <input type="search" id="buscadorCuentas"
+                                                            class="input input--search"
+                                                            placeholder="Buscar por código o nombre…" />
+                                                        <span class="table-card__count">
+                                                            <%= cuentas.length %> cuentas
+                                                        </span>
+                                                    </div>
+
+                                                    <div class="cuentas-tree" id="arbolCuentas">
+                                                        <% const TIPO_LABEL={ activo: 'Activo' , pasivo: 'Pasivo' ,
+                                                            patrimonio: 'Patrimonio' , ingreso: 'Ingreso' ,
+                                                            costo: 'Costo' , gasto: 'Gasto' }; %>
+                                                            <% cuentas.forEach(c=> { %>
+                                                                <div class="cuentas-tree__fila cuentas-tree__fila--nivel-<%= c.nivel %>"
+                                                                    data-codigo="<%= c.codigo %>"
+                                                                    data-padre="<%= c.codigoPadre ?? '' %>"
+                                                                    data-search="<%= c.codigo.toLowerCase() %> <%= c.nombre.toLowerCase() %>">
+                                                                    <span class="cuentas-tree__toggle"
+                                                                        aria-label="Expandir/Colapsar">
+                                                                        <% if (!c.esDetalle) { %>
+                                                                            <svg viewBox="0 0 24 24" fill="none"
+                                                                                stroke="currentColor" stroke-width="2"
+                                                                                width="12" height="12"
+                                                                                class="cuentas-tree__chevron">
+                                                                                <polyline points="6 9 12 15 18 9" />
+                                                                            </svg>
+                                                                            <% } %>
+                                                                    </span>
+                                                                    <span class="cuentas-tree__codigo">
+                                                                        <%= c.codigo %>
+                                                                    </span>
+                                                                    <span
+                                                                        class="cuentas-tree__nombre <%= c.esDetalle ? '' : 'cuentas-tree__nombre--grupo' %>">
+                                                                        <%= c.nombre %>
+                                                                    </span>
+                                                                    <span
+                                                                        class="badge badge--tipo badge--tipo-<%= c.tipo %>">
+                                                                        <%= TIPO_LABEL[c.tipo] ?? c.tipo %>
+                                                                    </span>
+                                                                    <% if (!c.activa) { %>
+                                                                        <span class="badge badge--red">Inactiva</span>
+                                                                        <% } %>
+                                                                            <% if (!c.esDetalle) { %>
+                                                                                <span class="badge">Grupo</span>
+                                                                                <% } %>
+                                                                </div>
+                                                                <% }) %>
+                                                    </div>
+                                                </div>
+                                                <% } %>
+
+                    </main>
+            </div>
+    </body>
+
+    </html>
+    <script src="/js/contabilidad/plan-cuentas.js" type="module" defer></script>

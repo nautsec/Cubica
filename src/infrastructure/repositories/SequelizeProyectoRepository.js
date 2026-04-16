@@ -1,0 +1,38 @@
+import { IProyectoRepository } from '../../domain/proyectos/IProyectoRepository.js';
+import { Proyecto } from '../../domain/proyectos/Proyecto.js';
+import ProyectoModel from '../database/models/ProyectoModel.js';
+
+export class SequelizeProyectoRepository extends IProyectoRepository {
+  #toEntity(model) {
+    return new Proyecto(model.toJSON());
+  }
+
+  async guardar(proyecto) {
+    if (proyecto.id) {
+      const [, [updated]] = await ProyectoModel.update(proyecto, {
+        where: { id: proyecto.id },
+        returning: true,
+      });
+      return this.#toEntity(updated);
+    }
+    const created = await ProyectoModel.create(proyecto);
+    return this.#toEntity(created);
+  }
+
+  async buscarPorId(id) {
+    const model = await ProyectoModel.findByPk(id);
+    return model ? this.#toEntity(model) : null;
+  }
+
+  async listar(filtros = {}) {
+    const where = {};
+    if (filtros.estado) where.estado = filtros.estado;
+    if (filtros.clienteId) where.clienteId = filtros.clienteId;
+    const rows = await ProyectoModel.findAll({ where, order: [['createdAt', 'DESC']] });
+    return rows.map((r) => this.#toEntity(r));
+  }
+
+  async eliminar(id) {
+    await ProyectoModel.destroy({ where: { id } });
+  }
+}

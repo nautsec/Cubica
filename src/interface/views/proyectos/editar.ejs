@@ -1,0 +1,108 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Editar Proyecto</h1>
+                                <span class="page-header__subtitle">
+                                    <%= proyecto.codigo %> — <%= proyecto.nombre %>
+                                </span>
+                            </div>
+                            <a href="/proyectos/<%= proyecto.id %>" class="btn btn--ghost">← Cancelar</a>
+                        </div>
+
+                        <form action="/proyectos/<%= proyecto.id %>/editar" method="POST" id="formProyecto" novalidate>
+                            <div class="form-grid">
+
+                                <!-- Identificación -->
+                                <div class="card">
+                                    <h2 class="card__title">Identificación</h2>
+                                    <div class="form-group">
+                                        <label class="form-label" for="codigo">Código</label>
+                                        <input class="input input--disabled" type="text" id="codigo"
+                                            value="<%= proyecto.codigo %>" disabled />
+                                        <p class="form-hint">El código no se puede modificar.</p>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="nombre">Nombre del proyecto <span
+                                                class="form-label__req">*</span></label>
+                                        <input class="input" type="text" id="nombre" name="nombre"
+                                            value="<%= proyecto.nombre %>" required />
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="descripcion">Descripción</label>
+                                        <textarea class="input input--textarea" id="descripcion" name="descripcion"
+                                            rows="3"><%= proyecto.descripcion %></textarea>
+                                    </div>
+                                </div>
+
+                                <!-- Cliente y presupuesto -->
+                                <div class="card">
+                                    <h2 class="card__title">Cliente y presupuesto</h2>
+                                    <div class="form-group">
+                                        <label class="form-label" for="clienteId">Cliente</label>
+                                        <select class="input input--select" id="clienteId" name="clienteId"
+                                            onchange="syncClienteNombre(this)">
+                                            <option value="">Sin cliente asignado</option>
+                                            <% clientes.forEach(c=> { %>
+                                                <option value="<%= c.id %>" data-nombre="<%= c.nombre %>"
+                                                    <%=proyecto.clienteId===c.id ? 'selected' : '' %>><%= c.nombre %>
+                                                </option>
+                                                <% }) %>
+                                        </select>
+                                        <input type="hidden" name="clienteNombre" id="clienteNombre"
+                                            value="<%= proyecto.clienteNombre || '' %>" />
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="presupuesto">Presupuesto (CLP)</label>
+                                        <input class="input" type="number" id="presupuesto" name="presupuesto" min="0"
+                                            step="1000" value="<%= proyecto.presupuesto %>" />
+                                    </div>
+                                </div>
+
+                                <!-- Fechas y contabilidad -->
+                                <div class="card">
+                                    <h2 class="card__title">Fechas</h2>
+                                    <div class="form-group">
+                                        <label class="form-label" for="fechaInicio">Fecha de inicio</label>
+                                        <input class="input" type="date" id="fechaInicio" name="fechaInicio"
+                                            value="<%= proyecto.fechaInicio ? new Date(proyecto.fechaInicio).toISOString().split('T')[0] : '' %>" />
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="fechaFin">Fecha de fin estimada</label>
+                                        <input class="input" type="date" id="fechaFin" name="fechaFin"
+                                            value="<%= proyecto.fechaFin ? new Date(proyecto.fechaFin).toISOString().split('T')[0] : '' %>" />
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="cuentaContableId">ID cuenta contable</label>
+                                        <input class="input" type="number" id="cuentaContableId" name="cuentaContableId"
+                                            min="1" value="<%= proyecto.cuentaContableId || '' %>"
+                                            placeholder="Opcional" />
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn--primary">Guardar cambios</button>
+                                <a href="/proyectos/<%= proyecto.id %>" class="btn btn--ghost">Cancelar</a>
+                            </div>
+                        </form>
+
+                    </main>
+            </div>
+    </body>
+
+    <script>
+        function syncClienteNombre(select) {
+            const opt = select.options[select.selectedIndex];
+            document.getElementById('clienteNombre').value = opt.dataset.nombre ?? '';
+        }
+    </script>
+
+    </html>

@@ -1,0 +1,131 @@
+import { IAsientoRepository } from '../../domain/contabilidad/IAsientoRepository.js';
+import { AsientoContable } from '../../domain/contabilidad/AsientoContable.js';
+import { LineaAsiento } from '../../domain/contabilidad/LineaAsiento.js';
+import sequelize from '../database/connection.js';
+import AsientoContableModel from '../database/models/AsientoContableModel.js';
+import LineaAsientoModel from '../database/models/LineaAsientoModel.js';
+import CuentaContableModel from '../database/models/CuentaContableModel.js';
+import '../database/models/associations.js';
+
+export class SequelizeAsientoRepository extends IAsientoRepository {
+  #toEntity(model) {
+    const data = model.toJSON();
+    return new AsientoContable({
+      id: data.id,
+      fecha: data.fecha,
+      concepto: data.concepto,
+      estado: data.estado,
+      periodo: data.periodo,
+      lineas: (data.lineas ?? []).map(
+        (l) => new LineaAsiento({ id: l.id, cuentaId: l.cuentaId, debe: l.debe, haber: l.haber })
+      ),
+    });
+  }
+
+  async guardar(asiento) {
+    return sequelize.transaction(async (t) => {
+      let asientoModel;
+
+      if (asiento.id) {
+        await AsientoContableModel.update(
+          { fecha: asiento.fecha, concepto: asiento.concepto, estado: asiento.estado, periodo: asiento.periodo },
+          { where: { id: asiento.id }, transaction: t }
+        );
+        await LineaAsientoModel.destroy({ where: { asientoId: asiento.id }, transaction: t });
+        asientoModel = await AsientoContableModel.findByPk(asiento.id, { transaction: t });
+      } else {
+        asientoModel = await AsientoContableModel.create(
+          { fecha: asiento.fecha, concepto: asiento.concepto, estado: asiento.estado, periodo: asiento.periodo },
+          { transaction: t }
+        );
+      }
+
+      await LineaAsientoModel.bulkCreate(
+        asiento.lineas.map((l) => ({
+          asientoId: asientoModel.id,
+          cuentaId: l.cuentaId,
+          debe: l.debe,
+          haber: l.haber,
+        })),
+        { transaction: t }
+      );
+
+      const full = await AsientoContableModel.findByPk(asientoModel.id, {
+        include: [{ model: LineaAsientoModel, as: 'lineas' }],
+        transaction: t,
+      });
+      return this.#toEntity(full);
+    });
+  }
+
+  async buscarPorId(id) {
+    const model = await AsientoContableModel.findByPk(id, {
+      include: [{ model: LineaAsientoModel, as: 'lineas' }],
+    });
+    return model ? this.#toEntity(model) : null;
+  }
+
+  async listar(filtros = {}) {
+    const where = {};
+    if (filtros.periodo) where.periodo = filtros.periodo;
+    if (filtros.estado) where.estado = filtros.estado;
+
+    const rows = await AsientoContableModel.findAll({
+      where,
+      include: [{ model: LineaAsientoModel, as: 'lineas' }],
+      order: [['fecha', 'DESC'], ['id', 'DESC']],
+    });
+    return rows.map((r) => this.#toEntity(r));
+  }
+
+  async obtenerMovimientosPorCuenta(cuentaId) {
+    const rows = await LineaAsientoModel.findAll({
+      where: { cuentaId },
+      include: [
+        {
+          model: AsientoContableModel,
+          as: 'asiento',
+          where: { estado: 'confirmado' },
+          attributes: ['id', 'fecha', 'concepto', 'periodo'],
+        },
+      ],
+      order: [[{ model: AsientoContableModel, as: 'asiento' }, 'fecha', 'ASC'],
+      [{ model: AsientoContableModel, as: 'asiento' }, 'id', 'ASC']],
+    });
+
+    return rows.map((r) => ({
+      asientoId: r.asientoId,
+      fecha: r.asiento.fecha,
+      concepto: r.asiento.concepto,
+      periodo: r.asiento.periodo,
+      debe: parseFloat(r.debe) || 0,
+      haber: parseFloat(r.haber) || 0,
+    }));
+  }
+
+  async obtenerSaldosPorCuenta() {
+    const rows = await LineaAsientoModel.findAll({
+      attributes: [
+        'cuentaId',
+        [sequelize.fn('SUM', sequelize.col('LineaAsiento.debe')), 'sumaDebe'],
+        [sequelize.fn('SUM', sequelize.col('LineaAsiento.haber')), 'sumaHaber'],
+      ],
+      include: [
+        {
+          model: AsientoContableModel,
+          as: 'asiento',
+          where: { estado: 'confirmado' },
+          attributes: [],
+        },
+      ],
+      group: ['LineaAsiento.cuenta_id'],
+      raw: true,
+    });
+
+    return rows.map((r) => ({
+      cuentaId: r.cuentaId,
+      sumaDebe: parseFloat(r.sumaDebe) || 0,
+      sumaHaber: parseFloat(r.sumaHaber) || 0,
+    }));
+  }
+}

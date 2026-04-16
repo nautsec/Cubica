@@ -1,0 +1,143 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Libro Mayor</h1>
+                                <span class="page-header__subtitle">Movimientos agrupados por cuenta contable</span>
+                            </div>
+                        </div>
+
+                        <!-- Selector de cuenta -->
+                        <form method="GET" action="/contabilidad/libro-mayor" class="filtros-bar">
+                            <div class="form-group form-group--inline form-group--wide">
+                                <label class="form-label" for="cuentaId">Cuenta</label>
+                                <select class="input" id="cuentaId" name="cuentaId" required>
+                                    <option value="">— Seleccione una cuenta —</option>
+                                    <% cuentas.forEach(c=> { %>
+                                        <option value="<%= c.id %>" <%=cuentaIdSeleccionada==c.id ? 'selected' : '' %>>
+                                            <%= c.codigo %> — <%= c.nombre %>
+                                        </option>
+                                        <% }) %>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn--primary">Ver movimientos</button>
+                        </form>
+
+                        <% if (resultado) { %>
+                            <div class="libro-mayor">
+                                <div class="libro-mayor__header">
+                                    <div class="libro-mayor__cuenta-info">
+                                        <span class="libro-mayor__codigo">
+                                            <%= resultado.cuenta.codigo %>
+                                        </span>
+                                        <span class="libro-mayor__nombre">
+                                            <%= resultado.cuenta.nombre %>
+                                        </span>
+                                        <span class="badge badge--tipo badge--tipo-<%= resultado.cuenta.tipo %>">
+                                            <%= resultado.cuenta.tipo %>
+                                        </span>
+                                    </div>
+                                    <div class="libro-mayor__saldo-final">
+                                        Saldo: <strong>$<%= resultado.saldoFinal.toLocaleString('es-CL', {
+                                                minimumFractionDigits: 0 }) %></strong>
+                                    </div>
+                                </div>
+
+                                <% if (resultado.movimientos.length===0) { %>
+                                    <div class="empty-state">
+                                        <p class="empty-state__text">Esta cuenta no tiene movimientos confirmados.</p>
+                                    </div>
+                                    <% } else { %>
+                                        <div class="table-wrapper">
+                                            <table class="data-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="data-table__th">Asiento #</th>
+                                                        <th class="data-table__th">Fecha</th>
+                                                        <th class="data-table__th">Período</th>
+                                                        <th class="data-table__th">Concepto</th>
+                                                        <th class="data-table__th data-table__th--right">Debe</th>
+                                                        <th class="data-table__th data-table__th--right">Haber</th>
+                                                        <th class="data-table__th data-table__th--right">Saldo</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <% resultado.movimientos.forEach(m=> { %>
+                                                        <tr class="data-table__row">
+                                                            <td class="data-table__td data-table__td--mono">
+                                                                <%= m.asientoId %>
+                                                            </td>
+                                                            <td class="data-table__td">
+                                                                <%= new Date(m.fecha).toLocaleDateString('es-CL') %>
+                                                            </td>
+                                                            <td class="data-table__td data-table__td--mono">
+                                                                <%= m.periodo %>
+                                                            </td>
+                                                            <td class="data-table__td">
+                                                                <%= m.concepto %>
+                                                            </td>
+                                                            <td
+                                                                class="data-table__td data-table__td--right data-table__td--mono">
+                                                                <% if (m.debe> 0) { %>
+                                                                    $<%= m.debe.toLocaleString('es-CL', {
+                                                                        minimumFractionDigits: 0 }) %>
+                                                                        <% } %>
+                                                            </td>
+                                                            <td
+                                                                class="data-table__td data-table__td--right data-table__td--mono">
+                                                                <% if (m.haber> 0) { %>
+                                                                    $<%= m.haber.toLocaleString('es-CL', {
+                                                                        minimumFractionDigits: 0 }) %>
+                                                                        <% } %>
+                                                            </td>
+                                                            <td class="data-table__td data-table__td--right data-table__td--mono
+                                    <%= m.saldo < 0 ? 'data-table__td--negativo' : '' %>">
+                                                                $<%= m.saldo.toLocaleString('es-CL', {
+                                                                    minimumFractionDigits: 0 }) %>
+                                                            </td>
+                                                        </tr>
+                                                        <% }) %>
+                                                </tbody>
+                                                <tfoot>
+                                                    <tr class="data-table__totales">
+                                                        <td colspan="4"
+                                                            class="data-table__td data-table__td--total-label">Totales
+                                                        </td>
+                                                        <td
+                                                            class="data-table__td data-table__td--right data-table__td--mono data-table__td--bold">
+                                                            $<%= resultado.movimientos.reduce((s, m)=> s + m.debe,
+                                                                0).toLocaleString('es-CL', { minimumFractionDigits: 0 })
+                                                                %>
+                                                        </td>
+                                                        <td
+                                                            class="data-table__td data-table__td--right data-table__td--mono data-table__td--bold">
+                                                            $<%= resultado.movimientos.reduce((s, m)=> s + m.haber,
+                                                                0).toLocaleString('es-CL', { minimumFractionDigits: 0 })
+                                                                %>
+                                                        </td>
+                                                        <td
+                                                            class="data-table__td data-table__td--right data-table__td--mono data-table__td--bold">
+                                                            $<%= resultado.saldoFinal.toLocaleString('es-CL', {
+                                                                minimumFractionDigits: 0 }) %>
+                                                        </td>
+                                                    </tr>
+                                                </tfoot>
+                                            </table>
+                                        </div>
+                                        <% } %>
+                            </div>
+                            <% } else if (cuentaIdSeleccionada) { %>
+                                <div class="alert alert--error">Cuenta no encontrada.</div>
+                                <% } %>
+
+                    </main>
+            </div>
+    </body>
+
+    </html>

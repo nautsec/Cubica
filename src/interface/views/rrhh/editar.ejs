@@ -1,0 +1,159 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Editar empleado</h1>
+                                <span class="page-header__subtitle">
+                                    <%= empleado.nombre %>
+                                        <%= empleado.apellidoPaterno %>
+                                </span>
+                            </div>
+                            <a href="/rrhh/<%= empleado.id %>" class="btn btn--ghost">← Volver</a>
+                        </div>
+
+                        <% if (errores.length> 0) { %>
+                            <div class="alert alert--error">
+                                <% errores.forEach(err=> { %><p>
+                                        <%= err %>
+                                    </p>
+                                    <% }) %>
+                            </div>
+                            <% } %>
+
+                                <form action="/rrhh/<%= empleado.id %>/editar" method="POST" class="form-card">
+
+                                    <div class="form-card__section">
+                                        <h2 class="form-card__section-title">Identificación</h2>
+                                        <div class="form-grid form-grid--2">
+                                            <div class="form-group">
+                                                <label class="form-label" for="nombre">Nombre <span
+                                                        class="form-label__req">*</span></label>
+                                                <input type="text" id="nombre" name="nombre" class="input" required
+                                                    value="<%= empleado.nombre %>" />
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label" for="apellidoPaterno">Apellido paterno <span
+                                                        class="form-label__req">*</span></label>
+                                                <input type="text" id="apellidoPaterno" name="apellidoPaterno"
+                                                    class="input" required value="<%= empleado.apellidoPaterno %>" />
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label" for="apellidoMaterno">Apellido materno</label>
+                                                <input type="text" id="apellidoMaterno" name="apellidoMaterno"
+                                                    class="input" value="<%= empleado.apellidoMaterno || '' %>" />
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label" for="rut">RUT</label>
+                                                <input type="text" id="rut" name="rut" class="input"
+                                                    value="<%= empleado.rut || '' %>" maxlength="12" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-card__section">
+                                        <h2 class="form-card__section-title">Contacto</h2>
+                                        <div class="form-grid form-grid--2">
+                                            <div class="form-group">
+                                                <label class="form-label" for="email">Email <span
+                                                        class="form-label__req">*</span></label>
+                                                <input type="email" id="email" name="email" class="input" required
+                                                    value="<%= empleado.email %>" />
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label" for="telefono">Teléfono</label>
+                                                <input type="tel" id="telefono" name="telefono" class="input"
+                                                    value="<%= empleado.telefono || '' %>" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-card__section">
+                                        <h2 class="form-card__section-title">Cargo y contrato</h2>
+                                        <div class="form-grid form-grid--2">
+                                            <div class="form-group">
+                                                <label class="form-label" for="cargo">Cargo <span
+                                                        class="form-label__req">*</span></label>
+                                                <input type="text" id="cargo" name="cargo" class="input" required
+                                                    value="<%= empleado.cargo %>" />
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label" for="departamento">Departamento <span
+                                                        class="form-label__req">*</span></label>
+                                                <select id="departamento" name="departamento"
+                                                    class="input input--select" required>
+                                                    <% departamentos.forEach(dep=> { %>
+                                                        <option value="<%= dep %>" <%=empleado.departamento===dep
+                                                            ? 'selected' : '' %>><%= dep %>
+                                                        </option>
+                                                        <% }) %>
+                                                </select>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label" for="tipoContrato">Tipo de contrato <span
+                                                        class="form-label__req">*</span></label>
+                                                <select id="tipoContrato" name="tipoContrato"
+                                                    class="input input--select" required>
+                                                    <option value="indefinido" <%=empleado.tipoContrato==='indefinido'
+                                                        ? 'selected' : '' %>>Indefinido</option>
+                                                    <option value="plazo_fijo" <%=empleado.tipoContrato==='plazo_fijo'
+                                                        ? 'selected' : '' %>>Plazo fijo</option>
+                                                    <option value="honorarios" <%=empleado.tipoContrato==='honorarios'
+                                                        ? 'selected' : '' %>>Honorarios</option>
+                                                </select>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label" for="estado">Estado <span
+                                                        class="form-label__req">*</span></label>
+                                                <select id="estado" name="estado" class="input input--select" required>
+                                                    <option value="activo" <%=empleado.estado==='activo' ? 'selected'
+                                                        : '' %>>Activo</option>
+                                                    <option value="licencia" <%=empleado.estado==='licencia'
+                                                        ? 'selected' : '' %>>En licencia</option>
+                                                    <option value="inactivo" <%=empleado.estado==='inactivo'
+                                                        ? 'selected' : '' %>>Inactivo</option>
+                                                </select>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label" for="fechaIngreso">Fecha de ingreso <span
+                                                        class="form-label__req">*</span></label>
+                                                <input type="date" id="fechaIngreso" name="fechaIngreso" class="input"
+                                                    required
+                                                    value="<%= empleado.fechaIngreso ? new Date(empleado.fechaIngreso).toISOString().split('T')[0] : '' %>" />
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label" for="fechaSalida">Fecha de salida</label>
+                                                <input type="date" id="fechaSalida" name="fechaSalida" class="input"
+                                                    value="<%= empleado.fechaSalida ? new Date(empleado.fechaSalida).toISOString().split('T')[0] : '' %>" />
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label" for="sueldoBase">Sueldo base (CLP) <span
+                                                        class="form-label__req">*</span></label>
+                                                <input type="number" id="sueldoBase" name="sueldoBase" class="input"
+                                                    required min="0" step="1000" value="<%= empleado.sueldoBase %>" />
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label">Líquido estimado</label>
+                                                <div class="input input--readonly" id="liquidoEstimado">—</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-card__actions">
+                                        <a href="/rrhh/<%= empleado.id %>" class="btn btn--ghost">Cancelar</a>
+                                        <button type="submit" class="btn btn--primary">Guardar cambios</button>
+                                    </div>
+
+                                </form>
+
+                    </main>
+            </div>
+    </body>
+    <script type="module" src="/js/rrhh/crear.js"></script>
+
+    </html>

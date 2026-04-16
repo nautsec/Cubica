@@ -1,0 +1,161 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Proyectos</h1>
+                                <span class="page-header__subtitle">Gestión de proyectos y tareas</span>
+                            </div>
+                            <a href="/proyectos/nuevo" class="btn btn--primary">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16"
+                                    height="16">
+                                    <line x1="12" y1="5" x2="12" y2="19" />
+                                    <line x1="5" y1="12" x2="19" y2="12" />
+                                </svg>
+                                Nuevo proyecto
+                            </a>
+                        </div>
+
+                        <!-- Resumen de estados -->
+                        <div class="status-bar">
+                            <a href="/proyectos"
+                                class="status-bar__item <%= filtroEstado === '' ? 'status-bar__item--active' : '' %>">
+                                Todos <span class="badge">
+                                    <%= resumen.total %>
+                                </span>
+                            </a>
+                            <a href="/proyectos?estado=planificado"
+                                class="status-bar__item <%= filtroEstado === 'planificado' ? 'status-bar__item--active' : '' %>">
+                                Planificados <span class="badge badge--blue">
+                                    <%= resumen.planificado %>
+                                </span>
+                            </a>
+                            <a href="/proyectos?estado=activo"
+                                class="status-bar__item <%= filtroEstado === 'activo' ? 'status-bar__item--active' : '' %>">
+                                Activos <span class="badge badge--green">
+                                    <%= resumen.activo %>
+                                </span>
+                            </a>
+                            <a href="/proyectos?estado=en_pausa"
+                                class="status-bar__item <%= filtroEstado === 'en_pausa' ? 'status-bar__item--active' : '' %>">
+                                En pausa <span class="badge badge--yellow">
+                                    <%= resumen.en_pausa %>
+                                </span>
+                            </a>
+                            <a href="/proyectos?estado=completado"
+                                class="status-bar__item <%= filtroEstado === 'completado' ? 'status-bar__item--active' : '' %>">
+                                Completados <span class="badge badge--teal">
+                                    <%= resumen.completado %>
+                                </span>
+                            </a>
+                            <a href="/proyectos?estado=cancelado"
+                                class="status-bar__item <%= filtroEstado === 'cancelado' ? 'status-bar__item--active' : '' %>">
+                                Cancelados <span class="badge badge--red">
+                                    <%= resumen.cancelado %>
+                                </span>
+                            </a>
+                        </div>
+
+                        <!-- Tabla de proyectos -->
+                        <div class="table-card">
+                            <div class="table-card__toolbar">
+                                <input type="search" id="buscador" class="input input--search"
+                                    placeholder="Buscar por código, nombre, cliente…" />
+                                <span class="table-card__count">
+                                    <%= proyectos.length %> registros
+                                </span>
+                            </div>
+
+                            <div class="table-wrapper">
+                                <table class="data-table" id="tablaProyectos">
+                                    <thead>
+                                        <tr>
+                                            <th class="data-table__th data-table__th--sortable" data-col="codigo">Código
+                                            </th>
+                                            <th class="data-table__th data-table__th--sortable" data-col="nombre">Nombre
+                                            </th>
+                                            <th class="data-table__th data-table__th--sortable" data-col="cliente">
+                                                Cliente</th>
+                                            <th class="data-table__th data-table__th--right">Presupuesto</th>
+                                            <th class="data-table__th">Estado</th>
+                                            <th class="data-table__th">Fecha inicio</th>
+                                            <th class="data-table__th data-table__th--actions">Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% if (proyectos.length===0) { %>
+                                            <tr>
+                                                <td colspan="7" class="data-table__empty">No se encontraron proyectos.
+                                                </td>
+                                            </tr>
+                                            <% } %>
+                                                <% proyectos.forEach(p=> { %>
+                                                    <tr class="data-table__row"
+                                                        data-search="<%= p.codigo.toLowerCase() %> <%= p.nombre.toLowerCase() %> <%= (p.clienteNombre || '').toLowerCase() %>">
+                                                        <td class="data-table__td data-table__td--mono">
+                                                            <a href="/proyectos/<%= p.id %>" class="link">
+                                                                <%= p.codigo %>
+                                                            </a>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <%= p.nombre %>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <%= p.clienteNombre || '—' %>
+                                                        </td>
+                                                        <td
+                                                            class="data-table__td data-table__td--right data-table__td--mono">
+                                                            $<%= Number(p.presupuesto).toLocaleString('es-CL', {
+                                                                minimumFractionDigits: 0 }) %>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <span
+                                                                class="proyecto-badge proyecto-badge--<%= p.estado %>">
+                                                                <%= p.estado.replace('_', ' ' ) %>
+                                                            </span>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <%= p.fechaInicio ? new
+                                                                Date(p.fechaInicio).toLocaleDateString('es-CL') : '—' %>
+                                                        </td>
+                                                        <td class="data-table__td data-table__td--actions">
+                                                            <a href="/proyectos/<%= p.id %>" class="btn-icon"
+                                                                title="Ver detalle">
+                                                                <svg viewBox="0 0 24 24" fill="none"
+                                                                    stroke="currentColor" stroke-width="2" width="16"
+                                                                    height="16">
+                                                                    <path
+                                                                        d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                                                    <circle cx="12" cy="12" r="3" />
+                                                                </svg>
+                                                            </a>
+                                                            <a href="/proyectos/<%= p.id %>/editar" class="btn-icon"
+                                                                title="Editar">
+                                                                <svg viewBox="0 0 24 24" fill="none"
+                                                                    stroke="currentColor" stroke-width="2" width="16"
+                                                                    height="16">
+                                                                    <path
+                                                                        d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+                                                                    <path
+                                                                        d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                                                </svg>
+                                                            </a>
+                                                        </td>
+                                                    </tr>
+                                                    <% }) %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </main>
+            </div>
+    </body>
+    <script src="/js/proyectos/lista.js" defer></script>
+
+    </html>

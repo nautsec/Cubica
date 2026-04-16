@@ -1,0 +1,140 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Facturación</h1>
+                                <span class="page-header__subtitle">Gestión de facturas emitidas</span>
+                            </div>
+                            <a href="/facturacion/nueva" class="btn btn--primary">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16"
+                                    height="16">
+                                    <line x1="12" y1="5" x2="12" y2="19" />
+                                    <line x1="5" y1="12" x2="19" y2="12" />
+                                </svg>
+                                Nueva factura
+                            </a>
+                        </div>
+
+                        <!-- Resumen de estados -->
+                        <div class="status-bar">
+                            <a href="/facturacion"
+                                class="status-bar__item <%= filtroEstado === '' ? 'status-bar__item--active' : '' %>">
+                                Todas <span class="badge">
+                                    <%= resumen.total %>
+                                </span>
+                            </a>
+                            <a href="/facturacion?estado=pendiente"
+                                class="status-bar__item <%= filtroEstado === 'pendiente' ? 'status-bar__item--active' : '' %>">
+                                Pendientes <span class="badge badge--yellow">
+                                    <%= resumen.pendiente %>
+                                </span>
+                            </a>
+                            <a href="/facturacion?estado=pagado"
+                                class="status-bar__item <%= filtroEstado === 'pagado' ? 'status-bar__item--active' : '' %>">
+                                Pagadas <span class="badge badge--green">
+                                    <%= resumen.pagado %>
+                                </span>
+                            </a>
+                            <a href="/facturacion?estado=vencido"
+                                class="status-bar__item <%= filtroEstado === 'vencido' ? 'status-bar__item--active' : '' %>">
+                                Vencidas <span class="badge badge--red">
+                                    <%= resumen.vencido %>
+                                </span>
+                            </a>
+                        </div>
+
+                        <!-- Tabla de facturas -->
+                        <div class="table-card">
+                            <div class="table-card__toolbar">
+                                <input type="search" id="buscador" class="input input--search"
+                                    placeholder="Buscar por número, cliente…" />
+                                <span class="table-card__count">
+                                    <%= facturas.length %> registros
+                                </span>
+                            </div>
+
+                            <div class="table-wrapper">
+                                <table class="data-table" id="tablaFacturas">
+                                    <thead>
+                                        <tr>
+                                            <th class="data-table__th data-table__th--sortable" data-col="numero">Número
+                                            </th>
+                                            <th class="data-table__th data-table__th--sortable" data-col="cliente">
+                                                Cliente</th>
+                                            <th class="data-table__th data-table__th--sortable" data-col="emision">
+                                                Emisión</th>
+                                            <th class="data-table__th data-table__th--sortable" data-col="vencimiento">
+                                                Vencimiento</th>
+                                            <th class="data-table__th data-table__th--right">Total</th>
+                                            <th class="data-table__th">Estado</th>
+                                            <th class="data-table__th data-table__th--actions">Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% if (facturas.length===0) { %>
+                                            <tr>
+                                                <td colspan="7" class="data-table__empty">No se encontraron facturas.
+                                                </td>
+                                            </tr>
+                                            <% } %>
+                                                <% facturas.forEach(f=> {
+                                                    const total = f.calcularTotal();
+                                                    %>
+                                                    <tr class="data-table__row"
+                                                        data-search="<%= f.numero.toLowerCase() %> <%= f.clienteNombre.toLowerCase() %>">
+                                                        <td class="data-table__td data-table__td--mono">
+                                                            <a href="/facturacion/<%= f.id %>" class="link">
+                                                                <%= f.numero %>
+                                                            </a>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <%= f.clienteNombre %>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <%= new Date(f.fechaEmision).toLocaleDateString('es-CL') %>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <%= new Date(f.fechaVencimiento).toLocaleDateString('es-CL')
+                                                                %>
+                                                        </td>
+                                                        <td
+                                                            class="data-table__td data-table__td--right data-table__td--mono">
+                                                            $<%= total.toLocaleString('es-CL', { minimumFractionDigits:
+                                                                0 }) %>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <span class="status-badge status-badge--<%= f.estado %>">
+                                                                <%= f.estado %>
+                                                            </span>
+                                                        </td>
+                                                        <td class="data-table__td data-table__td--actions">
+                                                            <a href="/facturacion/<%= f.id %>" class="btn-icon"
+                                                                title="Ver detalle">
+                                                                <svg viewBox="0 0 24 24" fill="none"
+                                                                    stroke="currentColor" stroke-width="2" width="16"
+                                                                    height="16">
+                                                                    <path
+                                                                        d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                                                    <circle cx="12" cy="12" r="3" />
+                                                                </svg>
+                                                            </a>
+                                                        </td>
+                                                    </tr>
+                                                    <% }) %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </main>
+            </div>
+    </body>
+    <script type="module" src="/js/facturacion/lista.js" defer></script>
+
+    </html>

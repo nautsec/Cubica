@@ -1,0 +1,186 @@
+/* ========================================
+   RRHH — Recursos Humanos
+   Módulo: Empleados
+   ======================================== */
+
+/* Filtros */
+.rrhh-filtros {
+    margin-bottom: var(--space-4);
+}
+
+.rrhh-filtros__form {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+}
+
+/* Badge de tipo de contrato */
+.rrhh-contrato {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.rrhh-contrato--indefinido {
+    background: var(--color-primary-light, #e8f4fd);
+    color: var(--color-primary, #1a73e8);
+}
+
+.rrhh-contrato--plazo-fijo {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.rrhh-contrato--honorarios {
+    background: #f0e6ff;
+    color: #6f42c1;
+}
+
+/* Detalle */
+.rrhh-detalle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-5);
+    align-items: start;
+}
+
+@media (max-width: 768px) {
+    .rrhh-detalle {
+        grid-template-columns: 1fr;
+    }
+}
+
+.detail-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+}
+
+.detail-card__header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-bottom: var(--space-5);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.detail-card__name {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--color-text-primary);
+    margin: 0 0 4px;
+}
+
+.detail-card__sub {
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
+    margin: 0 0 8px;
+}
+
+.detail-card__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+}
+
+.detail-card__field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.detail-card__label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-text-secondary);
+}
+
+.detail-card__value {
+    font-size: 0.9rem;
+    color: var(--color-text-primary);
+}
+
+.detail-card__section-title {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0 0 var(--space-4);
+    color: var(--color-text-primary);
+}
+
+/* Avatar */
+.rrhh-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--color-primary, #1a73e8);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+/* Remuneraciones */
+.rrhh-remuneraciones {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.rrhh-rem-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.rrhh-rem-item:last-child {
+    border-bottom: none;
+}
+
+.rrhh-rem-item--total {
+    padding-top: var(--space-3);
+    font-weight: 700;
+}
+
+.rrhh-rem-item__label {
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+}
+
+.rrhh-rem-item--total .rrhh-rem-item__label {
+    color: var(--color-text-primary);
+    font-weight: 600;
+}
+
+.rrhh-rem-item__value--main {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--color-text-primary);
+}
+
+.rrhh-rem-item__value--deduccion {
+    color: var(--color-danger, #dc3545);
+}
+
+.rrhh-rem-item--total .rrhh-rem-item__value {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--color-success, #198754);
+}
+
+.rrhh-rem-item--nota .rrhh-rem-item__value {
+    font-size: 0.8rem;
+    color: var(--color-text-secondary);
+    font-style: italic;
+}

@@ -1,0 +1,140 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Nuevo Empleado</h1>
+                                <span class="page-header__subtitle">Ingrese los datos del nuevo trabajador</span>
+                            </div>
+                            <a href="/rrhh" class="btn btn--ghost">← Volver</a>
+                        </div>
+
+                        <% if (errores.length> 0) { %>
+                            <div class="alert alert--error">
+                                <% errores.forEach(err=> { %><p>
+                                        <%= err %>
+                                    </p>
+                                    <% }) %>
+                            </div>
+                            <% } %>
+
+                                <form action="/rrhh/nuevo" method="POST" class="form-card">
+
+                                    <div class="form-card__section">
+                                        <h2 class="form-card__section-title">Identificación</h2>
+                                        <div class="form-grid form-grid--2">
+                                            <div class="form-group">
+                                                <label class="form-label" for="nombre">Nombre <span
+                                                        class="form-label__req">*</span></label>
+                                                <input type="text" id="nombre" name="nombre" class="input" required
+                                                    placeholder="Ej: Juan" />
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label" for="apellidoPaterno">Apellido paterno <span
+                                                        class="form-label__req">*</span></label>
+                                                <input type="text" id="apellidoPaterno" name="apellidoPaterno"
+                                                    class="input" required placeholder="Ej: Pérez" />
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label" for="apellidoMaterno">Apellido materno</label>
+                                                <input type="text" id="apellidoMaterno" name="apellidoMaterno"
+                                                    class="input" placeholder="Ej: González" />
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label" for="rut">RUT</label>
+                                                <input type="text" id="rut" name="rut" class="input"
+                                                    placeholder="Ej: 12.345.678-9" maxlength="12" />
+                                                <span class="form-hint">Formato XX.XXX.XXX-X — Opcional para
+                                                    trabajadores extranjeros</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-card__section">
+                                        <h2 class="form-card__section-title">Contacto</h2>
+                                        <div class="form-grid form-grid--2">
+                                            <div class="form-group">
+                                                <label class="form-label" for="email">Email <span
+                                                        class="form-label__req">*</span></label>
+                                                <input type="email" id="email" name="email" class="input" required
+                                                    placeholder="juan@empresa.cl" />
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label" for="telefono">Teléfono</label>
+                                                <input type="tel" id="telefono" name="telefono" class="input"
+                                                    placeholder="+56 9 1234 5678" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-card__section">
+                                        <h2 class="form-card__section-title">Cargo y contrato</h2>
+                                        <div class="form-grid form-grid--2">
+                                            <div class="form-group">
+                                                <label class="form-label" for="cargo">Cargo <span
+                                                        class="form-label__req">*</span></label>
+                                                <input type="text" id="cargo" name="cargo" class="input" required
+                                                    placeholder="Ej: Analista Contable" />
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label" for="departamento">Departamento <span
+                                                        class="form-label__req">*</span></label>
+                                                <select id="departamento" name="departamento"
+                                                    class="input input--select" required>
+                                                    <option value="">Seleccione…</option>
+                                                    <% departamentos.forEach(dep=> { %>
+                                                        <option value="<%= dep %>">
+                                                            <%= dep %>
+                                                        </option>
+                                                        <% }) %>
+                                                </select>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label" for="tipoContrato">Tipo de contrato <span
+                                                        class="form-label__req">*</span></label>
+                                                <select id="tipoContrato" name="tipoContrato"
+                                                    class="input input--select" required>
+                                                    <option value="indefinido">Indefinido</option>
+                                                    <option value="plazo_fijo">Plazo fijo</option>
+                                                    <option value="honorarios">Honorarios</option>
+                                                </select>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label" for="fechaIngreso">Fecha de ingreso <span
+                                                        class="form-label__req">*</span></label>
+                                                <input type="date" id="fechaIngreso" name="fechaIngreso" class="input"
+                                                    required />
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label" for="sueldoBase">Sueldo base (CLP) <span
+                                                        class="form-label__req">*</span></label>
+                                                <input type="number" id="sueldoBase" name="sueldoBase" class="input"
+                                                    required min="0" step="1000" placeholder="Ej: 800000" />
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label">Líquido estimado</label>
+                                                <div class="input input--readonly" id="liquidoEstimado">—</div>
+                                                <span class="form-hint">Descuenta AFP 10% + Salud 7% (solo contratos de
+                                                    planta)</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-card__actions">
+                                        <a href="/rrhh" class="btn btn--ghost">Cancelar</a>
+                                        <button type="submit" class="btn btn--primary">Guardar empleado</button>
+                                    </div>
+
+                                </form>
+
+                    </main>
+            </div>
+    </body>
+    <script type="module" src="/js/rrhh/crear.js"></script>
+
+    </html>

@@ -1,0 +1,138 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Nueva Factura</h1>
+                                <span class="page-header__subtitle">Complete los datos del documento</span>
+                            </div>
+                            <a href="/facturacion" class="btn btn--ghost">← Cancelar</a>
+                        </div>
+
+                        <form action="/facturacion/nueva" method="POST" id="formFactura" novalidate>
+                            <div class="form-grid">
+
+                                <!-- Datos del documento -->
+                                <div class="card">
+                                    <h2 class="card__title">Datos del documento</h2>
+                                    <div class="form-group">
+                                        <label class="form-label" for="numero">Número de factura <span
+                                                class="form-label__req">*</span></label>
+                                        <input class="input" type="text" id="numero" name="numero"
+                                            placeholder="F-2026-XXX" required />
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="fechaVencimiento">Fecha de vencimiento <span
+                                                class="form-label__req">*</span></label>
+                                        <input class="input" type="date" id="fechaVencimiento" name="fechaVencimiento"
+                                            required />
+                                    </div>
+                                </div>
+
+                                <!-- Datos del cliente -->
+                                <div class="card">
+                                    <h2 class="card__title">Cliente</h2>
+                                    <div class="form-group">
+                                        <label class="form-label" for="clienteId">Seleccionar cliente <span
+                                                class="form-label__req">*</span></label>
+                                        <select class="input input--select" id="clienteId" name="clienteId" required
+                                            onchange="syncClienteNombre(this)">
+                                            <option value="">Seleccione un cliente…</option>
+                                            <% clientes.forEach(c=> { %>
+                                                <option value="<%= c.id %>" data-nombre="<%= c.nombre %>">
+                                                    <%= c.nombre %>
+                                                        <% if (c.rut) { %> — <%= c.rut %>
+                                                                <% } %>
+                                                </option>
+                                                <% }) %>
+                                        </select>
+                                        <input type="hidden" name="clienteNombre" id="clienteNombre" value="" />
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!-- Conceptos -->
+                            <div class="card card--full">
+                                <div class="card__header">
+                                    <h2 class="card__title">Conceptos</h2>
+                                    <button type="button" class="btn btn--ghost btn--sm" id="btnAgregarItem">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                            width="14" height="14">
+                                            <line x1="12" y1="5" x2="12" y2="19" />
+                                            <line x1="5" y1="12" x2="19" y2="12" />
+                                        </svg>
+                                        Agregar concepto
+                                    </button>
+                                </div>
+
+                                <div class="table-wrapper">
+                                    <table class="data-table" id="tablaItems">
+                                        <thead>
+                                            <tr>
+                                                <th class="data-table__th">Descripción</th>
+                                                <th class="data-table__th data-table__th--right" style="width:100px">
+                                                    Cantidad</th>
+                                                <th class="data-table__th data-table__th--right" style="width:140px">
+                                                    Precio unitario</th>
+                                                <th class="data-table__th data-table__th--right" style="width:120px">
+                                                    Importe</th>
+                                                <th class="data-table__th data-table__th--actions" style="width:50px">
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="itemsBody">
+                                            <!-- Las filas se insertan con JS -->
+                                        </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <td colspan="3" class="data-table__td data-table__td--right">
+                                                    <strong>Subtotal</strong>
+                                                </td>
+                                                <td class="data-table__td data-table__td--right data-table__td--mono"
+                                                    id="subtotalDisplay">$0</td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="3" class="data-table__td data-table__td--right">IVA (19%)
+                                                </td>
+                                                <td class="data-table__td data-table__td--right data-table__td--mono"
+                                                    id="ivaDisplay">$0</td>
+                                                <td></td>
+                                            </tr>
+                                            <tr class="data-table__row data-table__row--total">
+                                                <td colspan="3" class="data-table__td data-table__td--right">
+                                                    <strong>Total</strong>
+                                                </td>
+                                                <td class="data-table__td data-table__td--right data-table__td--mono data-table__td--total"
+                                                    id="totalDisplay">$0</td>
+                                                <td></td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="form-footer">
+                                <a href="/facturacion" class="btn btn--ghost">Cancelar</a>
+                                <button type="submit" class="btn btn--primary">Guardar factura</button>
+                            </div>
+                        </form>
+
+                    </main>
+            </div>
+    </body>
+    <script type="module" src="/js/facturacion/crear.js" defer></script>
+    <script>
+        function syncClienteNombre(select) {
+            const opt = select.options[select.selectedIndex];
+            document.getElementById('clienteNombre').value = opt.dataset.nombre ?? '';
+        }
+    </script>
+
+    </html>
