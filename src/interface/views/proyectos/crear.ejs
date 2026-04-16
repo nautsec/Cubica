@@ -21,10 +21,8 @@
                                 <div class="card">
                                     <h2 class="card__title">Identificación</h2>
                                     <div class="form-group">
-                                        <label class="form-label" for="codigo">Código <span
-                                                class="form-label__req">*</span></label>
-                                        <input class="input" type="text" id="codigo" name="codigo"
-                                            placeholder="PROY-2026-001" required />
+                                        <label class="form-label">Código</label>
+                                        <p class="form-hint">Se asignará automáticamente al guardar (PRY-000001)</p>
                                     </div>
                                     <div class="form-group">
                                         <label class="form-label" for="nombre">Nombre del proyecto <span
@@ -44,8 +42,7 @@
                                     <h2 class="card__title">Cliente y presupuesto</h2>
                                     <div class="form-group">
                                         <label class="form-label" for="clienteId">Cliente</label>
-                                        <select class="input input--select" id="clienteId" name="clienteId"
-                                            onchange="syncClienteNombre(this)">
+                                        <select class="input input--select" id="clienteId" name="clienteId">
                                             <option value="">Sin cliente asignado</option>
                                             <% clientes.forEach(c=> { %>
                                                 <option value="<%= c.id %>" data-nombre="<%= c.nombre %>">
@@ -74,9 +71,15 @@
                                         <input class="input" type="date" id="fechaFin" name="fechaFin" />
                                     </div>
                                     <div class="form-group">
-                                        <label class="form-label" for="cuentaContableId">ID cuenta contable</label>
-                                        <input class="input" type="number" id="cuentaContableId" name="cuentaContableId"
-                                            min="1" placeholder="Opcional" />
+                                        <label class="form-label" for="cuentaContableId">Cuenta contable</label>
+                                        <select class="input" id="cuentaContableId" name="cuentaContableId">
+                                            <option value="">Sin cuenta contable</option>
+                                            <% cuentas.forEach(c=> { %>
+                                                <option value="<%= c.id %>">
+                                                    <%= c.codigo %> — <%= c.nombre %>
+                                                </option>
+                                                <% }) %>
+                                        </select>
                                     </div>
                                 </div>
 
@@ -92,11 +95,15 @@
             </div>
     </body>
 
-    <script>
-        function syncClienteNombre(select) {
-            const opt = select.options[select.selectedIndex];
-            document.getElementById('clienteNombre').value = opt.dataset.nombre ?? '';
-        }
+    <script type="module">
+        (() => {
+            const selectCliente = document.getElementById('clienteId');
+            const inputNombre = document.getElementById('clienteNombre');
+            selectCliente?.addEventListener('change', () => {
+                const opt = selectCliente.options[selectCliente.selectedIndex];
+                if (inputNombre) inputNombre.value = opt.dataset.nombre ?? '';
+            });
+        })();
     </script>
 
     </html>

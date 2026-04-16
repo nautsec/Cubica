@@ -7,6 +7,16 @@ export class SequelizeProyectoRepository extends IProyectoRepository {
     return new Proyecto(model.toJSON());
   }
 
+  /** @returns {Promise<number>} */
+  async contarTotal() {
+    return ProyectoModel.count();
+  }
+
+  async #siguienteNumero() {
+    const maxId = (await ProyectoModel.max('id')) ?? 0;
+    return `PRY-${String(maxId + 1).padStart(6, '0')}`;
+  }
+
   async guardar(proyecto) {
     if (proyecto.id) {
       const [, [updated]] = await ProyectoModel.update(proyecto, {
@@ -15,7 +25,8 @@ export class SequelizeProyectoRepository extends IProyectoRepository {
       });
       return this.#toEntity(updated);
     }
-    const created = await ProyectoModel.create(proyecto);
+    const codigo = await this.#siguienteNumero();
+    const created = await ProyectoModel.create({ ...proyecto, codigo });
     return this.#toEntity(created);
   }
 

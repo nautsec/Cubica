@@ -14,4 +14,7 @@ export class IEmpleadoRepository {
 
   /** @param {string|number} id */
   async eliminar(id) { throw new Error('Not implemented'); }
+
+  /** @returns {Promise<number>} Cantidad total de registros (para generar siguiente código) */
+  async contarTotal() { throw new Error('Not implemented'); }
 }

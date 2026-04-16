@@ -30,232 +30,340 @@
                             </div>
                         </div>
 
-                        <div class="detail-grid">
-
-                            <!-- Datos generales -->
-                            <div class="card">
-                                <h2 class="card__title">Datos generales</h2>
-                                <dl class="info-list">
-                                    <div class="info-list__item">
-                                        <dt class="info-list__label">Número</dt>
-                                        <dd class="info-list__value info-list__value--mono">
-                                            <%= factura.numero %>
-                                        </dd>
-                                    </div>
-                                    <div class="info-list__item">
-                                        <dt class="info-list__label">Cliente</dt>
-                                        <dd class="info-list__value">
-                                            <%= factura.clienteNombre %>
-                                        </dd>
-                                    </div>
-                                    <div class="info-list__item">
-                                        <dt class="info-list__label">ID Cliente</dt>
-                                        <dd class="info-list__value info-list__value--mono">
-                                            <%= factura.clienteId %>
-                                        </dd>
-                                    </div>
-                                    <div class="info-list__item">
-                                        <dt class="info-list__label">Fecha de emisión</dt>
-                                        <dd class="info-list__value">
-                                            <%= new Date(factura.fechaEmision).toLocaleDateString('es-CL', {
-                                                dateStyle: 'long' }) %>
-                                        </dd>
-                                    </div>
-                                    <div class="info-list__item">
-                                        <dt class="info-list__label">Fecha de vencimiento</dt>
-                                        <dd
-                                            class="info-list__value <%= factura.estaVencida() ? 'info-list__value--danger' : '' %>">
-                                            <%= new Date(factura.fechaVencimiento).toLocaleDateString('es-CL', {
-                                                dateStyle: 'long' }) %>
-                                                <% if (factura.estaVencida()) { %><span
-                                                        class="tag tag--red">Vencida</span>
-                                                    <% } %>
-                                        </dd>
-                                    </div>
-                                </dl>
+                        <!-- Alertas generales de acción -->
+                        <% if (locals.query && query.error && query.error !=='token_no_configurado' ) { %>
+                            <div class="alert alert--danger" style="margin-bottom:1rem">
+                                <strong>Error:</strong>
+                                <%= decodeURIComponent(query.error) %>
                             </div>
-
-                            <!-- Totales -->
-                            <div class="card">
-                                <h2 class="card__title">Resumen financiero</h2>
-                                <dl class="info-list">
-                                    <div class="info-list__item">
-                                        <dt class="info-list__label">Subtotal</dt>
-                                        <dd class="info-list__value info-list__value--mono">$<%=
-                                                factura.calcularSubtotal().toLocaleString('es-CL', {
-                                                minimumFractionDigits: 0 }) %>
-                                        </dd>
-                                    </div>
-                                    <div class="info-list__item">
-                                        <dt class="info-list__label">IVA (19%)</dt>
-                                        <dd class="info-list__value info-list__value--mono">$<%=
-                                                factura.calcularIva().toLocaleString('es-CL', { minimumFractionDigits: 0
-                                                }) %>
-                                        </dd>
-                                    </div>
-                                    <div class="info-list__item info-list__item--total">
-                                        <dt class="info-list__label">Total</dt>
-                                        <dd class="info-list__value info-list__value--total info-list__value--mono">$<%=
-                                                factura.calcularTotal().toLocaleString('es-CL', { minimumFractionDigits:
-                                                0 }) %>
-                                        </dd>
-                                    </div>
-                                </dl>
-                            </div>
-
-                        </div>
-
-                        <!-- Panel DTE SII Chile -->
-                        <div class="card card--full">
-                            <div class="card__header">
-                                <h2 class="card__title">Estado DTE — SII Chile</h2>
-                                <% if (!tokenConfigurado) { %>
-                                    <span class="tag tag--yellow"
-                                        title="Configure SII_TOKEN y SII_RUT_EMISOR en las variables de entorno">
-                                        Token no configurado
-                                    </span>
-                                    <% } else if (factura.estadoDte) { %>
-                                        <% const estadoOk=['DOK'].includes(factura.estadoDte); %>
-                                            <% const
-                                                estadoWarn=['DNK','TMD','TMC','MMD','MMC'].includes(factura.estadoDte);
-                                                %>
-                                                <span
-                                                    class="status-badge <%= estadoOk ? 'status-badge--pagado' : estadoWarn ? 'status-badge--pendiente' : 'status-badge--anulado' %>">
-                                                    <%= factura.estadoDte %>
-                                                </span>
-                                                <% } %>
-                            </div>
-
-                            <dl class="info-list">
-                                <div class="info-list__item">
-                                    <dt class="info-list__label">Tipo DTE</dt>
-                                    <dd class="info-list__value">
-                                        <span class="info-list__value--mono">
-                                            <%= factura.tipoDte %>
-                                        </span>
-                                        —
-                                        <%= factura.tipoDteNombre %>
-                                    </dd>
-                                </div>
-                                <div class="info-list__item">
-                                    <dt class="info-list__label">Folio DTE</dt>
-                                    <dd class="info-list__value info-list__value--mono">
-                                        <%= factura.folioDte ?? '— Sin folio asignado' %>
-                                    </dd>
-                                </div>
-                                <% if (factura.rutReceptor) { %>
-                                    <div class="info-list__item">
-                                        <dt class="info-list__label">RUT Receptor</dt>
-                                        <dd class="info-list__value info-list__value--mono">
-                                            <%= factura.rutReceptor %>-<%= factura.dvReceptor %>
-                                        </dd>
+                            <% } %>
+                                <% if (locals.query && query.ok==='pagada' ) { %>
+                                    <div class="alert alert--success" style="margin-bottom:1rem">
+                                        La factura fue marcada como <strong>pagada</strong> y se generó el asiento
+                                        contable.
                                     </div>
                                     <% } %>
-                                        <div class="info-list__item">
-                                            <dt class="info-list__label">Estado en SII</dt>
-                                            <dd class="info-list__value">
-                                                <% if (factura.estadoDte) { %>
-                                                    <strong>
-                                                        <%= factura.estadoDte %>
-                                                    </strong>
-                                                    <% if (factura.glosaEstadoDte) { %>
-                                                        — <%= factura.glosaEstadoDte %>
-                                                            <% } %>
-                                                                <% } else { %>
-                                                                    <span class="text-muted">Sin consulta
-                                                                        realizada</span>
-                                                                    <% } %>
-                                            </dd>
-                                        </div>
-                                        <% if (factura.fechaConsultaDte) { %>
-                                            <div class="info-list__item">
-                                                <dt class="info-list__label">Última consulta</dt>
-                                                <dd class="info-list__value">
-                                                    <%= new Date(factura.fechaConsultaDte).toLocaleString('es-CL') %>
-                                                </dd>
+                                        <% if (locals.query && query.ok==='anulada' ) { %>
+                                            <div class="alert alert--warning" style="margin-bottom:1rem">
+                                                La factura ha sido <strong>anulada</strong> correctamente.
                                             </div>
                                             <% } %>
-                            </dl>
 
-                            <% if (locals.query && query.error) { %>
-                                <div class="alert alert--warning" style="margin-top:1rem">
-                                    <strong>Error al consultar SII:</strong>
-                                    <%= decodeURIComponent(query.error) %>
-                                </div>
-                                <% } %>
-                                    <% if (locals.query && query.ok==='dte_consultado' ) { %>
-                                        <div class="alert alert--success" style="margin-top:1rem">
-                                            Estado DTE actualizado correctamente desde el SII.
-                                        </div>
-                                        <% } %>
+                                                <div class="detail-grid">
 
-                                            <% if (tokenConfigurado && factura.folioDte) { %>
-                                                <form action="/facturacion/<%= factura.id %>/consultar-dte"
-                                                    method="POST" style="margin-top:1.25rem">
-                                                    <button type="submit" class="btn btn--primary">
-                                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                                            stroke-width="2" width="16" height="16">
-                                                            <path
-                                                                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                                                        </svg>
-                                                        Consultar estado en SII
-                                                    </button>
-                                                </form>
-                                                <% } else if (tokenConfigurado && !factura.folioDte) { %>
-                                                    <p class="text-muted" style="margin-top:1rem;font-size:.85rem">
-                                                        Asigne un folio DTE a esta factura para poder consultar su
-                                                        estado en el SII.
-                                                    </p>
-                                                    <% } else { %>
-                                                        <p class="text-muted" style="margin-top:1rem;font-size:.85rem">
-                                                            Para habilitar la consulta, configure las variables de
-                                                            entorno
-                                                            <code>SII_TOKEN</code>, <code>SII_RUT_EMISOR</code> y
-                                                            <code>SII_DV_EMISOR</code>.
-                                                        </p>
+                                                    <!-- Datos generales -->
+                                                    <div class="card">
+                                                        <h2 class="card__title">Datos generales</h2>
+                                                        <dl class="info-list">
+                                                            <div class="info-list__item">
+                                                                <dt class="info-list__label">Número</dt>
+                                                                <dd class="info-list__value info-list__value--mono">
+                                                                    <%= factura.numero %>
+                                                                </dd>
+                                                            </div>
+                                                            <div class="info-list__item">
+                                                                <dt class="info-list__label">Cliente</dt>
+                                                                <dd class="info-list__value">
+                                                                    <%= factura.clienteNombre %>
+                                                                </dd>
+                                                            </div>
+                                                            <div class="info-list__item">
+                                                                <dt class="info-list__label">ID Cliente</dt>
+                                                                <dd class="info-list__value info-list__value--mono">
+                                                                    <%= factura.clienteId %>
+                                                                </dd>
+                                                            </div>
+                                                            <div class="info-list__item">
+                                                                <dt class="info-list__label">Fecha de emisión</dt>
+                                                                <dd class="info-list__value">
+                                                                    <%= new
+                                                                        Date(factura.fechaEmision).toLocaleDateString('es-CL',
+                                                                        { dateStyle: 'long' }) %>
+                                                                </dd>
+                                                            </div>
+                                                            <div class="info-list__item">
+                                                                <dt class="info-list__label">Fecha de vencimiento</dt>
+                                                                <dd
+                                                                    class="info-list__value <%= factura.estaVencida() ? 'info-list__value--danger' : '' %>">
+                                                                    <%= new
+                                                                        Date(factura.fechaVencimiento).toLocaleDateString('es-CL',
+                                                                        { dateStyle: 'long' }) %>
+                                                                        <% if (factura.estaVencida()) { %><span
+                                                                                class="tag tag--red">Vencida</span>
+                                                                            <% } %>
+                                                                </dd>
+                                                            </div>
+                                                        </dl>
+                                                    </div>
+
+                                                    <!-- Totales -->
+                                                    <div class="card">
+                                                        <h2 class="card__title">Resumen financiero</h2>
+                                                        <dl class="info-list">
+                                                            <div class="info-list__item">
+                                                                <dt class="info-list__label">Subtotal</dt>
+                                                                <dd class="info-list__value info-list__value--mono">$<%=
+                                                                        factura.calcularSubtotal().toLocaleString('es-CL',
+                                                                        { minimumFractionDigits: 0 }) %>
+                                                                </dd>
+                                                            </div>
+                                                            <div class="info-list__item">
+                                                                <dt class="info-list__label">IVA (19%)</dt>
+                                                                <dd class="info-list__value info-list__value--mono">$<%=
+                                                                        factura.calcularIva().toLocaleString('es-CL', {
+                                                                        minimumFractionDigits: 0 }) %>
+                                                                </dd>
+                                                            </div>
+                                                            <div class="info-list__item info-list__item--total">
+                                                                <dt class="info-list__label">Total</dt>
+                                                                <dd
+                                                                    class="info-list__value info-list__value--total info-list__value--mono">
+                                                                    $<%= factura.calcularTotal().toLocaleString('es-CL',
+                                                                        { minimumFractionDigits: 0 }) %>
+                                                                </dd>
+                                                            </div>
+                                                        </dl>
+                                                    </div>
+
+                                                </div>
+
+                                                <!-- Panel DTE SII Chile -->
+                                                <div class="card card--full">
+                                                    <div class="card__header">
+                                                        <h2 class="card__title">Estado DTE — SII Chile</h2>
+                                                        <% if (!tokenConfigurado) { %>
+                                                            <span class="tag tag--yellow"
+                                                                title="Configure SII_TOKEN y SII_RUT_EMISOR en las variables de entorno">
+                                                                Token no configurado
+                                                            </span>
+                                                            <% } else if (factura.estadoDte) { %>
+                                                                <% const estadoOk=['DOK'].includes(factura.estadoDte);
+                                                                    %>
+                                                                    <% const
+                                                                        estadoWarn=['DNK','TMD','TMC','MMD','MMC'].includes(factura.estadoDte);
+                                                                        %>
+                                                                        <span
+                                                                            class="status-badge <%= estadoOk ? 'status-badge--pagado' : estadoWarn ? 'status-badge--pendiente' : 'status-badge--anulado' %>">
+                                                                            <%= factura.estadoDte %>
+                                                                        </span>
+                                                                        <% } %>
+                                                    </div>
+
+                                                    <dl class="info-list">
+                                                        <div class="info-list__item">
+                                                            <dt class="info-list__label">Tipo DTE</dt>
+                                                            <dd class="info-list__value">
+                                                                <span class="info-list__value--mono">
+                                                                    <%= factura.tipoDte %>
+                                                                </span>
+                                                                —
+                                                                <%= factura.tipoDteNombre %>
+                                                            </dd>
+                                                        </div>
+                                                        <div class="info-list__item">
+                                                            <dt class="info-list__label">Folio DTE</dt>
+                                                            <dd class="info-list__value info-list__value--mono">
+                                                                <%= factura.folioDte ?? '— Sin folio asignado' %>
+                                                            </dd>
+                                                        </div>
+                                                        <% if (factura.rutReceptor) { %>
+                                                            <div class="info-list__item">
+                                                                <dt class="info-list__label">RUT Receptor</dt>
+                                                                <dd class="info-list__value info-list__value--mono">
+                                                                    <%= factura.rutReceptor %>-<%= factura.dvReceptor %>
+                                                                </dd>
+                                                            </div>
+                                                            <% } %>
+                                                                <div class="info-list__item">
+                                                                    <dt class="info-list__label">Estado en SII</dt>
+                                                                    <dd class="info-list__value">
+                                                                        <% if (factura.estadoDte) { %>
+                                                                            <strong>
+                                                                                <%= factura.estadoDte %>
+                                                                            </strong>
+                                                                            <% if (factura.glosaEstadoDte) { %>
+                                                                                — <%= factura.glosaEstadoDte %>
+                                                                                    <% } %>
+                                                                                        <% } else { %>
+                                                                                            <span class="text-muted">Sin
+                                                                                                consulta
+                                                                                                realizada</span>
+                                                                                            <% } %>
+                                                                    </dd>
+                                                                </div>
+                                                                <% if (factura.fechaConsultaDte) { %>
+                                                                    <div class="info-list__item">
+                                                                        <dt class="info-list__label">Última consulta
+                                                                        </dt>
+                                                                        <dd class="info-list__value">
+                                                                            <%= new
+                                                                                Date(factura.fechaConsultaDte).toLocaleString('es-CL')
+                                                                                %>
+                                                                        </dd>
+                                                                    </div>
+                                                                    <% } %>
+                                                    </dl>
+
+                                                    <% if (locals.query && query.error) { %>
+                                                        <div class="alert alert--warning" style="margin-top:1rem">
+                                                            <strong>Error al consultar SII:</strong>
+                                                            <%= decodeURIComponent(query.error) %>
+                                                        </div>
                                                         <% } %>
-                        </div>
+                                                            <% if (locals.query && query.ok==='dte_consultado' ) { %>
+                                                                <div class="alert alert--success"
+                                                                    style="margin-top:1rem">
+                                                                    Estado DTE actualizado correctamente desde el SII.
+                                                                </div>
+                                                                <% } %>
 
-                        <!-- Detalle de conceptos -->
-                        <div class="card card--full">
-                            <h2 class="card__title">Conceptos</h2>
-                            <div class="table-wrapper">
-                                <table class="data-table">
-                                    <thead>
-                                        <tr>
-                                            <th class="data-table__th">#</th>
-                                            <th class="data-table__th">Descripción</th>
-                                            <th class="data-table__th data-table__th--right">Cantidad</th>
-                                            <th class="data-table__th data-table__th--right">Precio unitario</th>
-                                            <th class="data-table__th data-table__th--right">Importe</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <% factura.items.forEach((item, i)=> { %>
-                                            <tr class="data-table__row">
-                                                <td class="data-table__td data-table__td--mono">
-                                                    <%= i + 1 %>
-                                                </td>
-                                                <td class="data-table__td">
-                                                    <%= item.descripcion %>
-                                                </td>
-                                                <td class="data-table__td data-table__td--right">
-                                                    <%= item.cantidad %>
-                                                </td>
-                                                <td class="data-table__td data-table__td--right data-table__td--mono">$
-                                                    <%= Number(item.precioUnitario).toLocaleString('es-CL', {
-                                                        minimumFractionDigits: 0 }) %>
-                                                </td>
-                                                <td class="data-table__td data-table__td--right data-table__td--mono">$
-                                                    <%= (item.cantidad * item.precioUnitario).toLocaleString('es-CL', {
-                                                        minimumFractionDigits: 0 }) %>
-                                                </td>
-                                            </tr>
-                                            <% }) %>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
+                                                                    <% if (tokenConfigurado && factura.folioDte) { %>
+                                                                        <form
+                                                                            action="/facturacion/<%= factura.id %>/consultar-dte"
+                                                                            method="POST" style="margin-top:1.25rem">
+                                                                            <button type="submit"
+                                                                                class="btn btn--primary">
+                                                                                <svg viewBox="0 0 24 24" fill="none"
+                                                                                    stroke="currentColor"
+                                                                                    stroke-width="2" width="16"
+                                                                                    height="16">
+                                                                                    <path
+                                                                                        d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                                                                </svg>
+                                                                                Consultar estado en SII
+                                                                            </button>
+                                                                        </form>
+                                                                        <% } else if (tokenConfigurado &&
+                                                                            !factura.folioDte) { %>
+                                                                            <p class="text-muted"
+                                                                                style="margin-top:1rem;font-size:.85rem">
+                                                                                Asigne un folio DTE a esta factura para
+                                                                                poder consultar su
+                                                                                estado en el SII.
+                                                                            </p>
+                                                                            <% } else { %>
+                                                                                <p class="text-muted"
+                                                                                    style="margin-top:1rem;font-size:.85rem">
+                                                                                    Para habilitar la consulta,
+                                                                                    configure las variables de
+                                                                                    entorno
+                                                                                    <code>SII_TOKEN</code>,
+                                                                                    <code>SII_RUT_EMISOR</code> y
+                                                                                    <code>SII_DV_EMISOR</code>.
+                                                                                </p>
+                                                                                <% } %>
+                                                </div>
+
+                                                <!-- Detalle de conceptos -->
+                                                <div class="card card--full">
+                                                    <h2 class="card__title">Conceptos</h2>
+                                                    <div class="table-wrapper">
+                                                        <table class="data-table">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th class="data-table__th">#</th>
+                                                                    <th class="data-table__th">Descripción</th>
+                                                                    <th class="data-table__th data-table__th--right">
+                                                                        Cantidad</th>
+                                                                    <th class="data-table__th data-table__th--right">
+                                                                        Precio unitario</th>
+                                                                    <th class="data-table__th data-table__th--right">
+                                                                        Importe</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <% factura.items.forEach((item, i)=> { %>
+                                                                    <tr class="data-table__row">
+                                                                        <td class="data-table__td data-table__td--mono">
+                                                                            <%= i + 1 %>
+                                                                        </td>
+                                                                        <td class="data-table__td">
+                                                                            <%= item.descripcion %>
+                                                                        </td>
+                                                                        <td
+                                                                            class="data-table__td data-table__td--right">
+                                                                            <%= item.cantidad %>
+                                                                        </td>
+                                                                        <td
+                                                                            class="data-table__td data-table__td--right data-table__td--mono">
+                                                                            $
+                                                                            <%= Number(item.precioUnitario).toLocaleString('es-CL',
+                                                                                { minimumFractionDigits: 0 }) %>
+                                                                        </td>
+                                                                        <td
+                                                                            class="data-table__td data-table__td--right data-table__td--mono">
+                                                                            $
+                                                                            <%= (item.cantidad *
+                                                                                item.precioUnitario).toLocaleString('es-CL',
+                                                                                { minimumFractionDigits: 0 }) %>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <% }) %>
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Panel de acciones según estado -->
+                                                <% if (factura.estado !=='anulado' ) { %>
+                                                    <div class="card card--full">
+                                                        <h2 class="card__title">Acciones</h2>
+                                                        <div class="card__actions"
+                                                            style="display:flex;gap:.75rem;flex-wrap:wrap;padding:1rem 0 0">
+
+                                                            <% if (factura.estado==='pendiente' ||
+                                                                factura.estado==='vencido' ) { %>
+                                                                <form action="/facturacion/<%= factura.id %>/pagar"
+                                                                    method="POST">
+                                                                    <button type="submit" class="btn btn--success"
+                                                                        onclick="return confirm('¿Confirmar pago de la factura <%= factura.numero %>? Se generará un asiento contable automáticamente.')">
+                                                                        <svg viewBox="0 0 24 24" fill="none"
+                                                                            stroke="currentColor" stroke-width="2"
+                                                                            width="16" height="16">
+                                                                            <polyline points="20 6 9 17 4 12" />
+                                                                        </svg>
+                                                                        Marcar como Pagada
+                                                                    </button>
+                                                                </form>
+                                                                <% } %>
+
+                                                                    <% if (factura.estado==='pagado' ) { %>
+                                                                        <span
+                                                                            class="status-badge status-badge--pagado status-badge--lg">✓
+                                                                            Pagada</span>
+                                                                        <% } %>
+
+                                                                            <form
+                                                                                action="/facturacion/<%= factura.id %>/anular"
+                                                                                method="POST">
+                                                                                <button type="submit"
+                                                                                    class="btn btn--danger"
+                                                                                    onclick="return confirm('¿Anular la factura <%= factura.numero %>? Esta acción no se puede deshacer.')">
+                                                                                    <svg viewBox="0 0 24 24" fill="none"
+                                                                                        stroke="currentColor"
+                                                                                        stroke-width="2" width="16"
+                                                                                        height="16">
+                                                                                        <line x1="18" y1="6" x2="6"
+                                                                                            y2="18" />
+                                                                                        <line x1="6" y1="6" x2="18"
+                                                                                            y2="18" />
+                                                                                    </svg>
+                                                                                    Anular Factura
+                                                                                </button>
+                                                                            </form>
+
+                                                        </div>
+                                                    </div>
+                                                    <% } else { %>
+                                                        <div class="card card--full">
+                                                            <h2 class="card__title">Acciones</h2>
+                                                            <div style="padding:1rem 0 0">
+                                                                <span
+                                                                    class="status-badge status-badge--anulado status-badge--lg">✗
+                                                                    Anulada — Sin acciones disponibles</span>
+                                                            </div>
+                                                        </div>
+                                                        <% } %>
 
                     </main>
             </div>

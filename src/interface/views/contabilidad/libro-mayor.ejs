@@ -111,15 +111,13 @@
                                                         </td>
                                                         <td
                                                             class="data-table__td data-table__td--right data-table__td--mono data-table__td--bold">
-                                                            $<%= resultado.movimientos.reduce((s, m)=> s + m.debe,
-                                                                0).toLocaleString('es-CL', { minimumFractionDigits: 0 })
-                                                                %>
+                                                            $<%= resultado.totalDebe.toLocaleString('es-CL', {
+                                                                minimumFractionDigits: 0 }) %>
                                                         </td>
                                                         <td
                                                             class="data-table__td data-table__td--right data-table__td--mono data-table__td--bold">
-                                                            $<%= resultado.movimientos.reduce((s, m)=> s + m.haber,
-                                                                0).toLocaleString('es-CL', { minimumFractionDigits: 0 })
-                                                                %>
+                                                            $<%= resultado.totalHaber.toLocaleString('es-CL', {
+                                                                minimumFractionDigits: 0 }) %>
                                                         </td>
                                                         <td
                                                             class="data-table__td data-table__td--right data-table__td--mono data-table__td--bold">

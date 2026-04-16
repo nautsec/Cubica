@@ -8,6 +8,7 @@ import {
   actualizar,
   eliminar,
   cambiarEstado,
+  vincularFactura,
   crearTareaAction,
   actualizarTareaAction,
   eliminarTareaAction,
@@ -23,6 +24,7 @@ router.get('/:id/editar', formularioEditar);
 router.post('/:id/editar', actualizar);
 router.post('/:id/eliminar', eliminar);
 router.post('/:id/estado', cambiarEstado);
+router.post('/:id/facturas', vincularFactura);
 router.post('/:id/tareas', crearTareaAction);
 router.post('/:id/tareas/:tareaId/editar', actualizarTareaAction);
 router.post('/:id/tareas/:tareaId/eliminar', eliminarTareaAction);

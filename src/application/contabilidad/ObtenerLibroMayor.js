@@ -26,6 +26,9 @@ export class ObtenerLibroMayor {
       return { ...m, saldo: saldoAcumulado };
     });
 
-    return { cuenta, movimientos: movimientosConSaldo, saldoFinal: saldoAcumulado };
+    const totalDebe = movimientosConSaldo.reduce((s, m) => s + m.debe, 0);
+    const totalHaber = movimientosConSaldo.reduce((s, m) => s + m.haber, 0);
+
+    return { cuenta, movimientos: movimientosConSaldo, saldoFinal: saldoAcumulado, totalDebe, totalHaber };
   }
 }

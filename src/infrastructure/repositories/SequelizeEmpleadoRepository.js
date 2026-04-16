@@ -7,6 +7,11 @@ export class SequelizeEmpleadoRepository extends IEmpleadoRepository {
     return new Empleado(model.toJSON());
   }
 
+  /** @returns {Promise<number>} */
+  async contarTotal() {
+    return EmpleadoModel.count();
+  }
+
   async guardar(empleado) {
     if (empleado.id) {
       const [, [updated]] = await EmpleadoModel.update(
@@ -44,7 +49,10 @@ export class SequelizeEmpleadoRepository extends IEmpleadoRepository {
       tipoContrato: empleado.tipoContrato,
       sueldoBase: empleado.sueldoBase,
     });
-    return this.#toEntity(created);
+    // Generar código correlativo con el ID asignado por la BD (sin race condition)
+    const codigo = `EMP-${String(created.id).padStart(6, '0')}`;
+    await EmpleadoModel.update({ codigo }, { where: { id: created.id } });
+    return this.#toEntity(await EmpleadoModel.findByPk(created.id));
   }
 
   async buscarPorId(id) {

@@ -125,3 +125,5 @@ Usar el skill [`@release-flow`](.github/release-flow/SKILL.md) cuando el usuario
 | [`@Integración ERP`](.github/agents/integracion.agent.md) | Auditar y corregir inconsistencias entre módulos: referencias cruzadas, estándar SII Chile, contratos de dominio |
 | [`@RRHH ERP`](.github/agents/rrhh.agent.md) | Diseñar e implementar el módulo de RRHH (empleados, contratos, nómina, licencias, vacaciones, liquidación de sueldo) |
 | [`@Facturación ERP`](.github/agents/facturacion.agent.md) | Diseñar e implementar el módulo de facturación (facturas, estados, IVA SII Chile, vinculación con clientes y proyectos) |
+| [`@Gastos ERP`](.github/agents/gastos.agent.md) | Diseñar e implementar el módulo de gastos/compras (importación RCV SII, CSV, autenticación xmldsig, categorías, vinculación con proyectos y contabilidad) |
+| [`@Capacitador ERP`](.github/agents/capacitador.agent.md) | Explicar cómo funcionan los módulos del ERP con diagramas ASCII, flujos paso a paso y ejemplos concretos con datos chilenos (RUT, CLP, SII) |

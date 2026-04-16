@@ -7,6 +7,16 @@ export class SequelizeFacturaRepository extends IFacturaRepository {
     return new Factura(model.toJSON());
   }
 
+  /** Genera el siguiente número correlativo en formato FAC-000001 */
+  async contarTotal() {
+    return FacturaModel.count();
+  }
+
+  async #siguienteNumero() {
+    const maxId = (await FacturaModel.max('id')) ?? 0;
+    return `FAC-${String(maxId + 1).padStart(6, '0')}`;
+  }
+
   async guardar(factura) {
     if (factura.id) {
       const [, [updated]] = await FacturaModel.update(factura, {
@@ -15,7 +25,8 @@ export class SequelizeFacturaRepository extends IFacturaRepository {
       });
       return this.#toEntity(updated);
     }
-    const created = await FacturaModel.create(factura);
+    const numero = await this.#siguienteNumero();
+    const created = await FacturaModel.create({ ...factura, numero });
     return this.#toEntity(created);
   }
 

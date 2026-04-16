@@ -3,6 +3,7 @@ import sequelize from '../connection.js';
 
 const EmpleadoModel = sequelize.define('Empleado', {
   id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
+  codigo: { type: DataTypes.STRING(20), allowNull: true, unique: true },
   rut: { type: DataTypes.STRING(12), allowNull: true, unique: true },
   nombre: { type: DataTypes.STRING(100), allowNull: false },
   apellidoPaterno: { type: DataTypes.STRING(100), allowNull: false },

@@ -25,17 +25,17 @@
         const data = await res.json();
 
         if (data.ok) {
-          estadoMsg.style.display = 'block';
+          estadoMsg.hidden = false;
           estadoMsg.className = 'estado-msg estado-msg--ok';
           estadoMsg.textContent = `Estado actualizado: ${data.estado.replace('_', ' ')}`;
           setTimeout(() => window.location.reload(), 900);
         } else {
-          estadoMsg.style.display = 'block';
+          estadoMsg.hidden = false;
           estadoMsg.className = 'estado-msg estado-msg--error';
           estadoMsg.textContent = data.error ?? 'Error al cambiar estado.';
         }
       } catch {
-        estadoMsg.style.display = 'block';
+        estadoMsg.hidden = false;
         estadoMsg.className = 'estado-msg estado-msg--error';
         estadoMsg.textContent = 'Error de conexión.';
       }
@@ -58,7 +58,7 @@
   const proyectoIdBase = window.location.pathname.split('/')[2];
 
   const cerrarModal = () => {
-    if (modal) modal.style.display = 'none';
+    modal?.classList.remove('modal-overlay--visible');
   };
 
   document.getElementById('modalCerrar')?.addEventListener('click', cerrarModal);
@@ -91,7 +91,7 @@
       setVal('eHorasEstimadas', horasEstimadas);
       setVal('eHorasReales', horasReales);
 
-      if (modal) modal.style.display = 'flex';
+      if (modal) modal.classList.add('modal-overlay--visible');
     });
   });
 

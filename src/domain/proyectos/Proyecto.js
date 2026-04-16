@@ -6,7 +6,7 @@ export class Proyecto {
   constructor({
     id, codigo, nombre, descripcion,
     clienteId, clienteNombre,
-    estado, presupuesto,
+    estado, presupuesto, costoReal,
     fechaInicio, fechaFin,
     cuentaContableId, facturaIds,
   }) {
@@ -18,6 +18,7 @@ export class Proyecto {
     this.clienteNombre = clienteNombre ?? '';
     this.estado = estado ?? 'planificado'; // planificado | activo | en_pausa | completado | cancelado
     this.presupuesto = Number(presupuesto ?? 0);
+    this.costoReal = Number(costoReal ?? 0);
     this.fechaInicio = fechaInicio ?? null;
     this.fechaFin = fechaFin ?? null;
     this.cuentaContableId = cuentaContableId ?? null;
@@ -49,5 +50,20 @@ export class Proyecto {
   /** @param {number} id */
   vincularFactura(id) {
     if (!this.facturaIds.includes(id)) this.facturaIds.push(id);
+  }
+
+  /**
+   * Calcula el saldo disponible del presupuesto.
+   * @param {number} montoFacturado - Total facturado y vinculado al proyecto (CLP)
+   * @param {number} costoManoObra  - Costo acumulado de mano de obra por tareas (CLP)
+   * @returns {{ saldo: number, desviacion: number, pctEjecucion: number }}
+   */
+  calcularSaldo(montoFacturado = 0, costoManoObra = 0) {
+    const gastado = this.costoReal + costoManoObra;
+    const saldo = this.presupuesto - montoFacturado - gastado;
+    const pctEjecucion = this.presupuesto > 0
+      ? Math.round(((montoFacturado + gastado) / this.presupuesto) * 100)
+      : 0;
+    return { saldo, desviacion: -saldo, pctEjecucion };
   }
 }

@@ -83,6 +83,7 @@
                                 <table class="data-table" id="tablaEmpleados">
                                     <thead>
                                         <tr>
+                                            <th class="data-table__th">Código</th>
                                             <th class="data-table__th">RUT</th>
                                             <th class="data-table__th data-table__th--sortable">Nombre</th>
                                             <th class="data-table__th">Cargo</th>
@@ -96,13 +97,16 @@
                                     <tbody>
                                         <% if (empleados.length===0) { %>
                                             <tr>
-                                                <td colspan="8" class="data-table__empty">No hay empleados registrados.
+                                                <td colspan="9" class="data-table__empty">No hay empleados registrados.
                                                 </td>
                                             </tr>
                                             <% } else { %>
                                                 <% empleados.forEach(e=> { %>
                                                     <tr class="data-table__row"
                                                         data-search="<%= e.nombre.toLowerCase() %> <%= e.apellidoPaterno.toLowerCase() %> <%= e.cargo.toLowerCase() %> <%= (e.rut || '').toLowerCase() %>">
+                                                        <td class="data-table__td data-table__td--mono">
+                                                            <%= e.codigo || '—' %>
+                                                        </td>
                                                         <td class="data-table__td">
                                                             <%= e.rut || '—' %>
                                                         </td>

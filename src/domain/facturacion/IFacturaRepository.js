@@ -14,4 +14,7 @@ export class IFacturaRepository {
 
   /** @param {string|number} id @returns {Promise<void>} */
   async eliminar(id) { throw new Error('No implementado'); }
+
+  /** @returns {Promise<number>} Cantidad total de registros (para generar siguiente código) */
+  async contarTotal() { throw new Error('No implementado'); }
 }

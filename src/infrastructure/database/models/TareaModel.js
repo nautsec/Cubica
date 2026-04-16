@@ -15,6 +15,8 @@ const TareaModel = sequelize.define('Tarea', {
   responsable: { type: DataTypes.STRING(150), allowNull: true },
   horasEstimadas: { type: DataTypes.DECIMAL(8, 2), allowNull: false, defaultValue: 0 },
   horasReales: { type: DataTypes.DECIMAL(8, 2), allowNull: false, defaultValue: 0 },
+  empleadoId: { type: DataTypes.INTEGER, allowNull: true },
+  costoHora: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
 }, {
   tableName: 'tareas',
   timestamps: true,

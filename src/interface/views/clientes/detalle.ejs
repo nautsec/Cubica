@@ -146,12 +146,8 @@
                                                         </td>
                                                         <td
                                                             class="data-table__td data-table__td--right data-table__td--mono">
-                                                            <% const subtotal=(f.items || []).reduce((s, i)=> s +
-                                                                i.cantidad * i.precioUnitario, 0);
-                                                                const total = subtotal * 1.19;
-                                                                %>
-                                                                $<%= total.toLocaleString('es-CL', {
-                                                                    minimumFractionDigits: 0 }) %>
+                                                            $<%= f.totalCLP.toLocaleString('es-CL', {
+                                                                minimumFractionDigits: 0 }) %>
                                                         </td>
                                                         <td class="data-table__td">
                                                             <span class="status-badge status-badge--<%= f.estado %>">

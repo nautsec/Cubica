@@ -2,8 +2,11 @@ import { CrearFactura } from '../../../application/facturacion/CrearFactura.js';
 import { ListarFacturas } from '../../../application/facturacion/ListarFacturas.js';
 import { ObtenerFactura } from '../../../application/facturacion/ObtenerFactura.js';
 import { ConsultarEstadoDte } from '../../../application/facturacion/ConsultarEstadoDte.js';
+import { CambiarEstadoFactura } from '../../../application/facturacion/CambiarEstadoFactura.js';
 import { SequelizeFacturaRepository } from '../../../infrastructure/repositories/SequelizeFacturaRepository.js';
 import { SequelizeClienteRepository } from '../../../infrastructure/repositories/SequelizeClienteRepository.js';
+import { SequelizeCuentaRepository } from '../../../infrastructure/repositories/SequelizeCuentaRepository.js';
+import { SequelizeAsientoRepository } from '../../../infrastructure/repositories/SequelizeAsientoRepository.js';
 import { ListarClientes } from '../../../application/clientes/ListarClientes.js';
 
 const repo = new SequelizeFacturaRepository();
@@ -54,7 +57,7 @@ export const formularioCrear = async (_req, res) => {
 };
 
 export const crear = async (req, res) => {
-  const { numero, clienteId, clienteNombre, fechaVencimiento, items } = req.body;
+  const { clienteId, clienteNombre, fechaVencimiento, items } = req.body;
 
   // Parsear items enviados como campos indexados: items[0][descripcion], etc.
   const itemsArray = Array.isArray(items)
@@ -66,7 +69,6 @@ export const crear = async (req, res) => {
     }));
 
   const dto = {
-    numero,
     clienteId: Number(clienteId),
     clienteNombre,
     fechaVencimiento: new Date(fechaVencimiento),
@@ -91,6 +93,34 @@ export const detalle = async (req, res) => {
     tokenConfigurado,
     query: req.query,
   });
+};
+
+export const pagar = async (req, res) => {
+  try {
+    const facturaRepo = new SequelizeFacturaRepository();
+    const cuentaRepo = new SequelizeCuentaRepository();
+    const asientoRepo = new SequelizeAsientoRepository();
+    const uc = new CambiarEstadoFactura(facturaRepo, cuentaRepo, asientoRepo);
+    await uc.ejecutar({ facturaId: req.params.id, accion: 'pagar' });
+    res.redirect(`/facturacion/${req.params.id}?ok=pagada`);
+  } catch (err) {
+    console.error('[pagar]', err.message);
+    res.redirect(`/facturacion/${req.params.id}?error=${encodeURIComponent(err.message)}`);
+  }
+};
+
+export const anular = async (req, res) => {
+  try {
+    const facturaRepo = new SequelizeFacturaRepository();
+    const cuentaRepo = new SequelizeCuentaRepository();
+    const asientoRepo = new SequelizeAsientoRepository();
+    const uc = new CambiarEstadoFactura(facturaRepo, cuentaRepo, asientoRepo);
+    await uc.ejecutar({ facturaId: req.params.id, accion: 'anular' });
+    res.redirect(`/facturacion/${req.params.id}?ok=anulada`);
+  } catch (err) {
+    console.error('[anular]', err.message);
+    res.redirect(`/facturacion/${req.params.id}?error=${encodeURIComponent(err.message)}`);
+  }
 };
 
 export const consultarDte = async (req, res) => {

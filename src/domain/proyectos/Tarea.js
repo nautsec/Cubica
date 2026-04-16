@@ -7,6 +7,7 @@ export class Tarea {
     id, proyectoId, titulo, descripcion,
     estado, fechaVencimiento, responsable,
     horasEstimadas, horasReales,
+    empleadoId, costoHora,
   }) {
     this.id = id ?? null;
     this.proyectoId = proyectoId;
@@ -17,6 +18,8 @@ export class Tarea {
     this.responsable = responsable ?? '';
     this.horasEstimadas = Number(horasEstimadas ?? 0);
     this.horasReales = Number(horasReales ?? 0);
+    this.empleadoId = empleadoId ?? null;
+    this.costoHora = Number(costoHora ?? 0); // CLP por hora, sin decimales
   }
 
   iniciar() {
@@ -33,5 +36,10 @@ export class Tarea {
   porcentajeHoras() {
     if (!this.horasEstimadas) return 0;
     return Math.min(100, Math.round((this.horasReales / this.horasEstimadas) * 100));
+  }
+
+  /** @returns {number} Costo total de mano de obra en CLP (horasReales × costoHora) */
+  costoTotal() {
+    return Math.round(this.horasReales * this.costoHora);
   }
 }

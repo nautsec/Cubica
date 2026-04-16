@@ -20,12 +20,12 @@
    * @param {number} n
    * @returns {string}
    */
-  function formatCLP(n) {
+  const formatCLP = (n) => {
     return '$' + n.toLocaleString('es-CL', { minimumFractionDigits: 0 });
   }
 
   /** Recalcula totales y actualiza el panel de cuadre. */
-  function recalcular() {
+  const recalcular = () => {
     let debe = 0;
     let haber = 0;
 
@@ -69,7 +69,7 @@
    * Crea una nueva fila de línea de asiento usando el template.
    * Usa cloneNode para evitar manipulación directa de innerHTML.
    */
-  function agregarLinea() {
+  const agregarLinea = () => {
     const clone = tmpl.content.cloneNode(true);
     const fila = clone.querySelector('tr');
 

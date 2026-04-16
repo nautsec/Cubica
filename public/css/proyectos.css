@@ -3,6 +3,15 @@
    Cúbica ERP · BEM · Custom Properties heredadas de base.css
    ============================================================ */
 
+/* ---- Modal overlay ---- */
+.modal-overlay {
+    display: none;
+}
+
+.modal-overlay--visible {
+    display: flex;
+}
+
 /* ---- Badges de estado de proyecto ---- */
 .proyecto-badge {
     display: inline-flex;

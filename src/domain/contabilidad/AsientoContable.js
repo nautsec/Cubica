@@ -7,11 +7,12 @@ import { LineaAsiento } from './LineaAsiento.js';
  */
 export class AsientoContable {
   /**
-   * @param {{ id?: number|null, fecha?: Date|string, concepto: string,
+   * @param {{ id?: number|null, numero?: string|null, fecha?: Date|string, concepto: string,
    *           lineas?: object[], estado?: 'borrador'|'confirmado', periodo: string }} props
    */
-  constructor({ id, fecha, concepto, lineas, estado, periodo }) {
+  constructor({ id, numero, fecha, concepto, lineas, estado, periodo }) {
     this.id = id ?? null;
+    this.numero = numero ?? null;
     this.fecha = fecha ? new Date(fecha) : new Date();
     this.concepto = concepto;
     this.lineas = (lineas ?? []).map((l) =>
