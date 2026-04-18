@@ -17,4 +17,11 @@ export class ICuentaRepository {
 
   /** @param {import('./CuentaContable.js').CuentaContable[]} cuentas @returns {Promise<void>} */
   async guardarVarias(cuentas) { throw new Error('No implementado'); }
+
+  /**
+   * Retorna las cuentas hijas directas de un código padre.
+   * @param {string} codigoPadre
+   * @returns {Promise<import('./CuentaContable.js').CuentaContable[]>}
+   */
+  async listarPorPadre(codigoPadre) { throw new Error('No implementado'); }
 }

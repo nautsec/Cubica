@@ -33,6 +33,7 @@ export class SequelizeGastoRepository extends IGastoRepository {
     if (filtros.proyectoId) where.proyectoId = filtros.proyectoId;
     if (filtros.tipoDte) where.tipoDte = filtros.tipoDte;
     if (filtros.origen) where.origen = filtros.origen;
+    if (filtros.estadoRcv) where.estadoRcv = filtros.estadoRcv;
 
     const rows = await GastoModel.findAll({ where, order: [['fechaEmision', 'DESC']] });
     return rows.map((r) => this.#toEntity(r));

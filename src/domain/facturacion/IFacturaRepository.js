@@ -15,6 +15,14 @@ export class IFacturaRepository {
   /** @param {string|number} id @returns {Promise<void>} */
   async eliminar(id) { throw new Error('No implementado'); }
 
+  /**
+   * Actualiza campos editables de una factura existente.
+   * @param {string|number} id
+   * @param {Partial<import('./Factura.js').Factura>} datos
+   * @returns {Promise<import('./Factura.js').Factura>}
+   */
+  async actualizar(id, datos) { throw new Error('No implementado'); }
+
   /** @returns {Promise<number>} Cantidad total de registros (para generar siguiente código) */
   async contarTotal() { throw new Error('No implementado'); }
 }

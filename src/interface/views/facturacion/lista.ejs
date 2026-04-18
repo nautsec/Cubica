@@ -85,9 +85,7 @@
                                                 </td>
                                             </tr>
                                             <% } %>
-                                                <% facturas.forEach(f=> {
-                                                    const total = f.calcularTotal();
-                                                    %>
+                                                <% facturas.forEach(f=> { %>
                                                     <tr class="data-table__row"
                                                         data-search="<%= f.numero.toLowerCase() %> <%= f.clienteNombre.toLowerCase() %>">
                                                         <td class="data-table__td data-table__td--mono">
@@ -107,8 +105,7 @@
                                                         </td>
                                                         <td
                                                             class="data-table__td data-table__td--right data-table__td--mono">
-                                                            $<%= total.toLocaleString('es-CL', { minimumFractionDigits:
-                                                                0 }) %>
+                                                            $<%= f.totalFormateado %>
                                                         </td>
                                                         <td class="data-table__td">
                                                             <span class="status-badge status-badge--<%= f.estado %>">

@@ -1,0 +1,120 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Cuentas por Pagar</h1>
+                                <span class="page-header__subtitle">Gastos y compras pendientes de pago a
+                                    proveedores</span>
+                            </div>
+                        </div>
+
+                        <!-- KPIs -->
+                        <div class="kpi-row">
+                            <div class="kpi-card">
+                                <span class="kpi-card__label">Deuda Total</span>
+                                <span class="kpi-card__valor">
+                                    <%= cxp.totalDeuda.toLocaleString('es-CL', { style: 'currency' , currency: 'CLP' ,
+                                        maximumFractionDigits: 0 }) %>
+                                </span>
+                            </div>
+                            <div class="kpi-card kpi-card--alerta">
+                                <span class="kpi-card__label">Vencidas</span>
+                                <span class="kpi-card__valor">
+                                    <%= cxp.totalVencido.toLocaleString('es-CL', { style: 'currency' , currency: 'CLP' ,
+                                        maximumFractionDigits: 0 }) %>
+                                </span>
+                            </div>
+                            <div class="kpi-card">
+                                <span class="kpi-card__label">Por Vencer</span>
+                                <span class="kpi-card__valor">
+                                    <%= cxp.totalPorVencer.toLocaleString('es-CL', { style: 'currency' , currency: 'CLP'
+                                        , maximumFractionDigits: 0 }) %>
+                                </span>
+                            </div>
+                        </div>
+
+                        <% if (cxp.gastos.length===0) { %>
+                            <div class="empty-state">
+                                <p class="empty-state__text">No hay gastos pendientes de pago.</p>
+                            </div>
+                            <% } else { %>
+                                <div class="table-card">
+                                    <div class="table-wrapper">
+                                        <table class="data-table">
+                                            <thead>
+                                                <tr>
+                                                    <th class="data-table__th">Proveedor</th>
+                                                    <th class="data-table__th">RUT</th>
+                                                    <th class="data-table__th">Folio</th>
+                                                    <th class="data-table__th">Emisión</th>
+                                                    <th class="data-table__th">Venc. Est.</th>
+                                                    <th class="data-table__th">Días</th>
+                                                    <th class="data-table__th data-table__th--right">Total</th>
+                                                    <th class="data-table__th">Estado</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <% cxp.gastos.forEach(g=> { %>
+                                                    <tr class="data-table__row">
+                                                        <td class="data-table__td">
+                                                            <%= g.nombreProveedor %>
+                                                        </td>
+                                                        <td class="data-table__td data-table__td--mono">
+                                                            <%= g.rutProveedor %>
+                                                        </td>
+                                                        <td class="data-table__td data-table__td--mono">
+                                                            <%= g.folio %>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <%= new Date(g.fechaEmision).toLocaleDateString('es-CL') %>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <%= g.fechaVencimientoEstimada.toLocaleDateString('es-CL')
+                                                                %>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <% if (g.estaVencido) { %>
+                                                                <span class="badge badge--vencida">
+                                                                    <%= Math.abs(g.diasRestantes) %> días vencida
+                                                                </span>
+                                                                <% } else if (g.diasRestantes <=7) { %>
+                                                                    <span class="badge badge--urgente">
+                                                                        <%= g.diasRestantes %> días
+                                                                    </span>
+                                                                    <% } else { %>
+                                                                        <span class="badge badge--ok">
+                                                                            <%= g.diasRestantes %> días
+                                                                        </span>
+                                                                        <% } %>
+                                                        </td>
+                                                        <td
+                                                            class="data-table__td data-table__td--right data-table__td--mono">
+                                                            <%= (g.montoTotal ?? 0).toLocaleString('es-CL', {
+                                                                style: 'currency' , currency: 'CLP' ,
+                                                                maximumFractionDigits: 0 }) %>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <span
+                                                                class="badge badge--estado-<%= (g.estadoRcv ?? '').toLowerCase() %>">
+                                                                <%= g.estadoRcv %>
+                                                            </span>
+                                                        </td>
+                                                    </tr>
+                                                    <% }) %>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <% } %>
+
+                    </main>
+            </div>
+    </body>
+
+    </html>

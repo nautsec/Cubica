@@ -1,0 +1,125 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Cuentas por Cobrar</h1>
+                                <span class="page-header__subtitle">Facturas pendientes de pago por cliente</span>
+                            </div>
+                        </div>
+
+                        <!-- KPIs -->
+                        <div class="kpi-row">
+                            <div class="kpi-card">
+                                <span class="kpi-card__label">Deuda Total</span>
+                                <span class="kpi-card__valor">
+                                    <%= cxc.totalDeuda.toLocaleString('es-CL', { style: 'currency' , currency: 'CLP' ,
+                                        maximumFractionDigits: 0 }) %>
+                                </span>
+                            </div>
+                            <div class="kpi-card kpi-card--alerta">
+                                <span class="kpi-card__label">Vencidas</span>
+                                <span class="kpi-card__valor">
+                                    <%= cxc.totalVencido.toLocaleString('es-CL', { style: 'currency' , currency: 'CLP' ,
+                                        maximumFractionDigits: 0 }) %>
+                                </span>
+                                <span class="kpi-card__hint">
+                                    <%= cxc.cantidadVencida %> factura(s)
+                                </span>
+                            </div>
+                            <div class="kpi-card">
+                                <span class="kpi-card__label">Por Cobrar</span>
+                                <span class="kpi-card__valor">
+                                    <%= cxc.totalPendiente.toLocaleString('es-CL', { style: 'currency' , currency: 'CLP'
+                                        , maximumFractionDigits: 0 }) %>
+                                </span>
+                                <span class="kpi-card__hint">
+                                    <%= cxc.cantidadPendiente %> factura(s)
+                                </span>
+                            </div>
+                        </div>
+
+                        <% if (cxc.facturas.length===0) { %>
+                            <div class="empty-state">
+                                <p class="empty-state__text">No hay facturas pendientes de cobro.</p>
+                            </div>
+                            <% } else { %>
+                                <div class="table-card">
+                                    <div class="table-wrapper">
+                                        <table class="data-table">
+                                            <thead>
+                                                <tr>
+                                                    <th class="data-table__th">N° Factura</th>
+                                                    <th class="data-table__th">Cliente</th>
+                                                    <th class="data-table__th">Emisión</th>
+                                                    <th class="data-table__th">Vencimiento</th>
+                                                    <th class="data-table__th">Días</th>
+                                                    <th class="data-table__th data-table__th--right">Total</th>
+                                                    <th class="data-table__th">Estado</th>
+                                                    <th class="data-table__th">Acciones</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <% cxc.facturas.forEach(f=> { %>
+                                                    <tr class="data-table__row">
+                                                        <td class="data-table__td data-table__td--mono">
+                                                            <%= f.numero %>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <%= f.clienteNombre %>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <%= new Date(f.fechaEmision).toLocaleDateString('es-CL') %>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <%= new Date(f.fechaVencimiento).toLocaleDateString('es-CL')
+                                                                %>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <% if (f.diasRestantes < 0) { %>
+                                                                <span class="badge badge--vencida">
+                                                                    <%= Math.abs(f.diasRestantes) %> días vencida
+                                                                </span>
+                                                                <% } else if (f.diasRestantes <=7) { %>
+                                                                    <span class="badge badge--urgente">
+                                                                        <%= f.diasRestantes %> días
+                                                                    </span>
+                                                                    <% } else { %>
+                                                                        <span class="badge badge--ok">
+                                                                            <%= f.diasRestantes %> días
+                                                                        </span>
+                                                                        <% } %>
+                                                        </td>
+                                                        <td
+                                                            class="data-table__td data-table__td--right data-table__td--mono">
+                                                            <%= (typeof f.calcularTotal==='function' ? f.calcularTotal()
+                                                                : 0).toLocaleString('es-CL', { style: 'currency' ,
+                                                                currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <span class="badge badge--estado-<%= f.estado %>">
+                                                                <%= f.estado %>
+                                                            </span>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <a href="/facturacion/<%= f.id %>"
+                                                                class="btn btn--ghost btn--sm">Ver</a>
+                                                        </td>
+                                                    </tr>
+                                                    <% }) %>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <% } %>
+
+                    </main>
+            </div>
+    </body>
+
+    </html>

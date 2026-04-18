@@ -1,0 +1,143 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Balance General</h1>
+                                <span class="page-header__subtitle">Estado patrimonial acumulado — Activos = Pasivos +
+                                    Patrimonio</span>
+                            </div>
+                        </div>
+
+                        <% if (!balance.activos.length && !balance.pasivos.length && !balance.patrimonio.length) { %>
+                            <div class="empty-state">
+                                <p class="empty-state__text">No hay cuentas con saldo registrado.</p>
+                                <p class="empty-state__hint">Confirme asientos contables para visualizar el balance.</p>
+                            </div>
+                            <% } else { %>
+
+                                <!-- Cuadre -->
+                                <div
+                                    class="balance-cuadre <%= balance.cuadra ? 'balance-cuadre--ok' : 'balance-cuadre--error' %>">
+                                    <% if (balance.cuadra) { %>
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                            width="18" height="18">
+                                            <polyline points="20 6 9 17 4 12" />
+                                        </svg>
+                                        Balance cuadrado correctamente
+                                        <% } else { %>
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                                width="18" height="18">
+                                                <circle cx="12" cy="12" r="10" />
+                                                <line x1="12" y1="8" x2="12" y2="12" />
+                                                <line x1="12" y1="16" x2="12.01" y2="16" />
+                                            </svg>
+                                            Advertencia: el balance no cuadra. Revise asientos pendientes.
+                                            <% } %>
+                                </div>
+
+                                <div class="balance-grid">
+
+                                    <!-- ACTIVOS -->
+                                    <div class="balance-col">
+                                        <h2 class="balance-col__titulo balance-col__titulo--activo">ACTIVOS</h2>
+                                        <% balance.activos.forEach(f=> { %>
+                                            <div class="balance-fila">
+                                                <span class="balance-fila__codigo">
+                                                    <%= f.cuenta.codigo %>
+                                                </span>
+                                                <span class="balance-fila__nombre">
+                                                    <%= f.cuenta.nombre %>
+                                                </span>
+                                                <span class="balance-fila__monto">
+                                                    <%= f.saldo.toLocaleString('es-CL', { style: 'currency' ,
+                                                        currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                                </span>
+                                            </div>
+                                            <% }) %>
+                                                <div class="balance-total">
+                                                    <span>Total Activos</span>
+                                                    <span class="balance-total__monto">
+                                                        <%= balance.totalActivos.toLocaleString('es-CL', {
+                                                            style: 'currency' , currency: 'CLP' , maximumFractionDigits:
+                                                            0 }) %>
+                                                    </span>
+                                                </div>
+                                    </div>
+
+                                    <!-- PASIVOS Y PATRIMONIO -->
+                                    <div class="balance-col">
+                                        <h2 class="balance-col__titulo balance-col__titulo--pasivo">PASIVOS</h2>
+                                        <% balance.pasivos.forEach(f=> { %>
+                                            <div class="balance-fila">
+                                                <span class="balance-fila__codigo">
+                                                    <%= f.cuenta.codigo %>
+                                                </span>
+                                                <span class="balance-fila__nombre">
+                                                    <%= f.cuenta.nombre %>
+                                                </span>
+                                                <span class="balance-fila__monto">
+                                                    <%= f.saldo.toLocaleString('es-CL', { style: 'currency' ,
+                                                        currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                                </span>
+                                            </div>
+                                            <% }) %>
+                                                <div class="balance-subtotal">
+                                                    <span>Total Pasivos</span>
+                                                    <span>
+                                                        <%= balance.totalPasivos.toLocaleString('es-CL', {
+                                                            style: 'currency' , currency: 'CLP' , maximumFractionDigits:
+                                                            0 }) %>
+                                                    </span>
+                                                </div>
+
+                                                <h2 class="balance-col__titulo balance-col__titulo--patrimonio"
+                                                    style="margin-top:1.5rem">PATRIMONIO</h2>
+                                                <% balance.patrimonio.forEach(f=> { %>
+                                                    <div class="balance-fila">
+                                                        <span class="balance-fila__codigo">
+                                                            <%= f.cuenta.codigo %>
+                                                        </span>
+                                                        <span class="balance-fila__nombre">
+                                                            <%= f.cuenta.nombre %>
+                                                        </span>
+                                                        <span class="balance-fila__monto">
+                                                            <%= f.saldo.toLocaleString('es-CL', { style: 'currency' ,
+                                                                currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                                        </span>
+                                                    </div>
+                                                    <% }) %>
+                                                        <div class="balance-subtotal">
+                                                            <span>Total Patrimonio</span>
+                                                            <span>
+                                                                <%= balance.totalPatrimonio.toLocaleString('es-CL', {
+                                                                    style: 'currency' , currency: 'CLP' ,
+                                                                    maximumFractionDigits: 0 }) %>
+                                                            </span>
+                                                        </div>
+
+                                                        <div class="balance-total">
+                                                            <span>Total Pasivos + Patrimonio</span>
+                                                            <span class="balance-total__monto">
+                                                                <%= (balance.totalPasivos +
+                                                                    balance.totalPatrimonio).toLocaleString('es-CL', {
+                                                                    style: 'currency' , currency: 'CLP' ,
+                                                                    maximumFractionDigits: 0 }) %>
+                                                            </span>
+                                                        </div>
+                                    </div>
+
+                                </div><!-- /balance-grid -->
+
+                                <% } %>
+
+                    </main>
+            </div>
+    </body>
+
+    </html>

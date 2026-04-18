@@ -1,3 +1,4 @@
+import { Op } from 'sequelize';
 import { IClienteRepository } from '../../domain/clientes/IClienteRepository.js';
 import { Cliente } from '../../domain/clientes/Cliente.js';
 import ClienteModel from '../database/models/ClienteModel.js';
@@ -33,6 +34,15 @@ export class SequelizeClienteRepository extends IClienteRepository {
     const where = {};
     if (filtros.estado) where.estado = filtros.estado;
     if (filtros.tipo) where.tipo = filtros.tipo;
+    if (filtros.busqueda) {
+      const like = { [Op.iLike]: `%${filtros.busqueda}%` };
+      where[Op.or] = [
+        { nombre: like },
+        { rut: like },
+        { email: like },
+        { codigo: like },
+      ];
+    }
     const rows = await ClienteModel.findAll({ where, order: [['createdAt', 'DESC']] });
     return rows.map((r) => this.#toEntity(r));
   }

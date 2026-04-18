@@ -1,0 +1,120 @@
+<%- include('../../partials/head') %>
+
+    <body class="app">
+        <%- include('../../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Proveedores</h1>
+                                <span class="page-header__subtitle">Directorio de proveedores registrados</span>
+                            </div>
+                            <div class="page-header__actions">
+                                <a href="/proveedores/nuevo" class="btn btn--primary">+ Nuevo Proveedor</a>
+                            </div>
+                        </div>
+
+                        <!-- Filtros -->
+                        <form method="get" action="/proveedores" class="filtros-form"
+                            style="margin-bottom: var(--space-4);">
+                            <div class="filtros-form__grid">
+                                <div class="form-group">
+                                    <label class="form-label">Buscar</label>
+                                    <input type="text" name="busqueda" class="form-input"
+                                        placeholder="RUT, razón social o nombre fantasía"
+                                        value="<%= filtros.busqueda ?? '' %>">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Estado</label>
+                                    <select name="activo" class="form-select">
+                                        <option value="">Todos</option>
+                                        <option value="true" <%=filtros.activo==='true' ? 'selected' : '' %>>Activos
+                                        </option>
+                                        <option value="false" <%=filtros.activo==='false' ? 'selected' : '' %>>Inactivos
+                                        </option>
+                                    </select>
+                                </div>
+                                <div class="form-group form-group--action">
+                                    <button type="submit" class="btn btn--secondary">Filtrar</button>
+                                    <a href="/proveedores" class="btn btn--ghost">Limpiar</a>
+                                </div>
+                            </div>
+                        </form>
+
+                        <!-- Tabla -->
+                        <% if (proveedores.length===0) { %>
+                            <div class="empty-state">
+                                <p>No hay proveedores registrados con los filtros aplicados.</p>
+                                <a href="/proveedores/nuevo" class="btn btn--primary">Agregar primer proveedor</a>
+                            </div>
+                            <% } else { %>
+                                <div class="table-wrapper">
+                                    <table class="table">
+                                        <thead>
+                                            <tr>
+                                                <th>RUT</th>
+                                                <th>Razón Social</th>
+                                                <th>Giro</th>
+                                                <th>Contacto</th>
+                                                <th>Condición Pago</th>
+                                                <th>Estado</th>
+                                                <th>Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <% proveedores.forEach(p=> { %>
+                                                <tr>
+                                                    <td><code><%= p.rut %></code></td>
+                                                    <td>
+                                                        <strong>
+                                                            <%= p.razonSocial %>
+                                                        </strong>
+                                                        <% if (p.nombreFantasia) { %>
+                                                            <br><small class="text-muted">
+                                                                <%= p.nombreFantasia %>
+                                                            </small>
+                                                            <% } %>
+                                                    </td>
+                                                    <td>
+                                                        <%= p.giro ?? '—' %>
+                                                    </td>
+                                                    <td>
+                                                        <% if (p.email) { %>
+                                                            <div>
+                                                                <%= p.email %>
+                                                            </div>
+                                                            <% } %>
+                                                                <% if (p.telefono) { %>
+                                                                    <div>
+                                                                        <%= p.telefono %>
+                                                                    </div>
+                                                                    <% } %>
+                                                                        <% if (!p.email && !p.telefono) { %>—<% } %>
+                                                    </td>
+                                                    <td>
+                                                        <%= p.condicionPago %> días
+                                                    </td>
+                                                    <td>
+                                                        <span
+                                                            class="badge badge--<%= p.activo ? 'success' : 'error' %>">
+                                                            <%= p.activo ? 'Activo' : 'Inactivo' %>
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        <a href="/proveedores/<%= p.id %>"
+                                                            class="btn btn--sm btn--ghost">Ver</a>
+                                                    </td>
+                                                </tr>
+                                                <% }) %>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <% } %>
+
+                    </main>
+            </div>
+    </body>
+
+    </html>

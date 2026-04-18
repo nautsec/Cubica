@@ -7,14 +7,16 @@ export class CuentaContable {
   /**
    * @param {{ id?: number|null, codigo: string, nombre: string,
    *           tipo: 'activo'|'pasivo'|'patrimonio'|'ingreso'|'costo'|'gasto',
+   *           naturaleza?: 'deudora'|'acreedora'|null,
    *           nivel?: number, codigoPadre?: string|null,
    *           esDetalle?: boolean, activa?: boolean }} props
    */
-  constructor({ id, codigo, nombre, tipo, nivel, codigoPadre, esDetalle, activa }) {
+  constructor({ id, codigo, nombre, tipo, naturaleza, nivel, codigoPadre, esDetalle, activa }) {
     this.id = id ?? null;
     this.codigo = codigo;
     this.nombre = nombre;
     this.tipo = tipo;
+    this.naturaleza = naturaleza ?? CuentaContable.naturalezaPorTipo(tipo);
     this.nivel = nivel ?? 1;
     this.codigoPadre = codigoPadre ?? null;
     this.esDetalle = esDetalle ?? true;
@@ -26,8 +28,12 @@ export class CuentaContable {
     return this.esDetalle && this.activa;
   }
 
-  /** @returns {'deudor'|'acreedor'} */
-  naturaleza() {
-    return ['activo', 'costo', 'gasto'].includes(this.tipo) ? 'deudor' : 'acreedor';
+  /**
+   * Infiere la naturaleza contable según el tipo de cuenta SII Chile.
+   * @param {string} tipo
+   * @returns {'deudora'|'acreedora'}
+   */
+  static naturalezaPorTipo(tipo) {
+    return ['activo', 'costo', 'gasto'].includes(tipo) ? 'deudora' : 'acreedora';
   }
 }

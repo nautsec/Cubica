@@ -1,0 +1,92 @@
+<%- include('../../partials/head') %>
+
+    <body class="app">
+        <%- include('../../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Asistencia</h1>
+                                <span class="page-header__subtitle">
+                                    <%= empleado.nombre %>
+                                        <%= empleado.apellidoPaterno %>
+                                </span>
+                            </div>
+                            <a href="/rrhh/<%= empleado.id %>/asistencia/registrar" class="btn btn--primary">
+                                + Registrar asistencia
+                            </a>
+                        </div>
+
+                        <!-- Filtro por período -->
+                        <form method="GET" action="/rrhh/<%= empleado.id %>/asistencia" class="filtros-form">
+                            <div class="filtros-form__grid">
+                                <div class="form-group">
+                                    <label class="form-label" for="periodo">Período (AAAAMM)</label>
+                                    <input type="text" id="periodo" name="periodo" class="form-input"
+                                        placeholder="Ej: 202506" maxlength="6" value="<%= filtroPeriodo %>">
+                                </div>
+                                <div class="form-group" style="align-self:flex-end;">
+                                    <button type="submit" class="btn btn--primary">Filtrar</button>
+                                    <a href="/rrhh/<%= empleado.id %>/asistencia" class="btn btn--ghost">Limpiar</a>
+                                </div>
+                            </div>
+                        </form>
+
+                        <% if (registros.length===0) { %>
+                            <div class="empty-state">
+                                <p>No hay registros de asistencia para este período.</p>
+                                <a href="/rrhh/<%= empleado.id %>/asistencia/registrar" class="btn btn--primary">
+                                    Registrar asistencia
+                                </a>
+                            </div>
+                            <% } else { %>
+                                <div class="table-wrapper">
+                                    <table class="table">
+                                        <thead>
+                                            <tr>
+                                                <th>Fecha</th>
+                                                <th>Tipo</th>
+                                                <th>Horas Extra</th>
+                                                <th>Observaciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <% registros.forEach(r=> { %>
+                                                <% const badgeMap={ presente: 'badge--success' , ausente: 'badge--error'
+                                                    , licencia_medica: 'badge--warning' , vacaciones: 'badge--info' ,
+                                                    feriado: 'badge--neutral' , permiso: 'badge--warning' }; %>
+                                                    <tr>
+                                                        <td>
+                                                            <%= r.fecha %>
+                                                        </td>
+                                                        <td>
+                                                            <span
+                                                                class="badge <%= badgeMap[r.tipo] ?? 'badge--neutral' %>">
+                                                                <%= r.tipo.replace('_', ' ' ) %>
+                                                            </span>
+                                                        </td>
+                                                        <td>
+                                                            <%= r.horasExtra> 0 ? r.horasExtra + ' hrs' : '—' %>
+                                                        </td>
+                                                        <td>
+                                                            <%= r.observaciones || '—' %>
+                                                        </td>
+                                                    </tr>
+                                                    <% }); %>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <% } %>
+
+                                    <div style="margin-top:1.5rem;">
+                                        <a href="/rrhh/<%= empleado.id %>" class="btn btn--ghost">← Volver al
+                                            empleado</a>
+                                    </div>
+
+                    </main>
+            </div>
+    </body>
+
+    </html>

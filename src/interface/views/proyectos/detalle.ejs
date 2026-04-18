@@ -125,8 +125,7 @@
                                                                 <%= f.estado %>
                                                             </td>
                                                             <td class="data-table__td data-table__td--right">
-                                                                $<%= f.calcularTotal().toLocaleString('es-CL', {
-                                                                    minimumFractionDigits: 0 }) %>
+                                                                $<%= f.totalFormateado %>
                                                             </td>
                                                         </tr>
                                                         <% }) %>
@@ -150,8 +149,7 @@
                                                                 <% facturasDisponibles.forEach(f=> { %>
                                                                     <option value="<%= f.id %>">
                                                                         <%= f.numero %> — <%= f.clienteNombre %> ($<%=
-                                                                                    f.calcularTotal().toLocaleString('es-CL',
-                                                                                    { minimumFractionDigits: 0 }) %>)
+                                                                                    f.totalFormateado %>)
                                                                     </option>
                                                                     <% }) %>
                                                             </select>
@@ -169,13 +167,11 @@
                                 <h2 class="card__title">Avance de horas</h2>
                                 <div class="horas-progress">
                                     <div class="horas-progress__bar">
-                                        <div class="horas-progress__fill"
-                                            style="width: <%= Math.min(100, Math.round((totalHorasReales / totalHorasEstimadas) * 100)) %>%">
+                                        <div class="horas-progress__fill" style="width: <%= pctAvanceHoras %>%">
                                         </div>
                                     </div>
                                     <span class="horas-progress__pct">
-                                        <%= Math.min(100, Math.round((totalHorasReales / totalHorasEstimadas) * 100)) %>
-                                            %
+                                        <%= pctAvanceHoras %>%
                                             (<%= totalHorasReales %> / <%= totalHorasEstimadas %> h)
                                     </span>
                                 </div>

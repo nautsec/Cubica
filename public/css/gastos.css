@@ -7,74 +7,74 @@
 .gasto-dte {
     display: inline-block;
     padding: 2px 6px;
-    border-radius: var(--radius-sm, 4px);
-    background-color: var(--color-surface-alt, #f1f5f9);
-    font-size: var(--text-xs, 0.75rem);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-border-light);
+    font-size: var(--font-size-xs);
     font-weight: 600;
-    color: var(--color-text-muted, #64748b);
+    color: var(--color-text-muted);
 }
 
 /* Badges de origen */
 .gasto-origen {
     display: inline-block;
     padding: 2px 8px;
-    border-radius: 9999px;
-    font-size: var(--text-xs, 0.75rem);
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-xs);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.04em;
 }
 
 .gasto-origen--manual {
-    background-color: #e0f2fe;
-    color: #0369a1;
+    background-color: var(--color-info-bg);
+    color: var(--color-info);
 }
 
 .gasto-origen--sii_rcv {
-    background-color: #dcfce7;
-    color: #15803d;
+    background-color: var(--color-success-bg);
+    color: var(--color-success);
 }
 
 .gasto-origen--csv {
-    background-color: #fef9c3;
-    color: #a16207;
+    background-color: var(--color-warning-bg);
+    color: var(--color-warning);
 }
 
 /* Badges de estado RCV */
 .gasto-estado {
     display: inline-block;
     padding: 2px 8px;
-    border-radius: 9999px;
-    font-size: var(--text-xs, 0.75rem);
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-xs);
     font-weight: 600;
 }
 
 .gasto-estado--registro {
-    background-color: #dcfce7;
-    color: #15803d;
+    background-color: var(--color-success-bg);
+    color: var(--color-success);
 }
 
 .gasto-estado--pendiente {
-    background-color: #fef9c3;
-    color: #a16207;
+    background-color: var(--color-warning-bg);
+    color: var(--color-warning);
 }
 
 .gasto-estado--no_incluir {
-    background-color: #fee2e2;
-    color: #b91c1c;
+    background-color: var(--color-danger-bg);
+    color: var(--color-danger);
 }
 
 /* Categoría en tabla */
 .gasto-categoria {
-    font-size: var(--text-xs, 0.75rem);
-    color: var(--color-text-muted, #64748b);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
     text-transform: capitalize;
 }
 
 /* Alertas */
 .alert {
-    padding: var(--space-3, 0.75rem) var(--space-4, 1rem);
-    border-radius: var(--radius, 8px);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
     border-left: 4px solid currentColor;
 }
 
@@ -105,7 +105,7 @@
 /* Hint de campo */
 .form-hint {
     display: block;
-    margin-top: 4px;
-    font-size: var(--text-xs, 0.75rem);
-    color: var(--color-text-muted, #64748b);
+    margin-top: var(--space-1);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
 }

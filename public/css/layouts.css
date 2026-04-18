@@ -89,6 +89,60 @@
     pointer-events: none;
 }
 
+/* ---- Grupo colapsable (padre + hijos) ---- */
+.sidebar__group {}
+
+.sidebar__group-children {
+    overflow: hidden;
+    max-height: 0;
+    transition: max-height 0.2s ease-out;
+}
+
+.sidebar__group--open>.sidebar__group-children {
+    max-height: 300px;
+}
+
+/* Enlace padre con indicador de flecha */
+.sidebar__link--parent {
+    justify-content: flex-start;
+}
+
+.sidebar__link--parent::after {
+    content: '';
+    display: block;
+    width: 6px;
+    height: 6px;
+    border-right: 1.5px solid var(--color-sidebar-text-dim);
+    border-bottom: 1.5px solid var(--color-sidebar-text-dim);
+    transform: rotate(45deg);
+    margin-left: auto;
+    margin-right: 2px;
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+}
+
+.sidebar__group--open>.sidebar__link--parent::after {
+    transform: rotate(-135deg);
+}
+
+/* Sub-enlace indentado */
+.sidebar__link--sub {
+    padding-left: calc(var(--space-5) + 1.25rem);
+    font-size: var(--font-size-xs);
+    color: var(--color-sidebar-text-dim);
+    border-left: 3px solid transparent;
+}
+
+.sidebar__link--sub:hover {
+    color: #ffffff;
+}
+
+.sidebar__link--sub.sidebar__link--active {
+    color: #ffffff;
+    border-left-color: var(--color-sidebar-active);
+    background-color: var(--color-sidebar-hover);
+}
+
 .sidebar__icon {
     width: 16px;
     height: 16px;
@@ -258,6 +312,43 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     gap: var(--space-5);
+}
+
+.form-grid--2 {
+    grid-template-columns: 1fr 1fr;
+}
+
+.form-grid--3 {
+    grid-template-columns: 1fr 1fr 1fr;
+}
+
+.form-grid__col--2 {
+    grid-column: span 2;
+}
+
+@media (max-width: 640px) {
+
+    .form-grid--2,
+    .form-grid--3 {
+        grid-template-columns: 1fr;
+    }
+
+    .form-grid__col--2 {
+        grid-column: span 1;
+    }
+}
+
+/* ---- Text utilities ---- */
+.text-right {
+    text-align: right;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.text-left {
+    text-align: left;
 }
 
 .form-footer {

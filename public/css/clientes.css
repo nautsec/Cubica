@@ -78,6 +78,269 @@
     border-top: 1px solid var(--color-border-light);
 }
 
+/* ---- Validación de RUT ---- */
+.cliente-form__rut-status {
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    margin-top: var(--space-1);
+    min-height: 1.2em;
+    display: block;
+}
+
+.cliente-form__rut-status--valido {
+    color: #16a34a;
+}
+
+.cliente-form__rut-status--invalido {
+    color: #dc2626;
+}
+
+.input--valido {
+    border-color: #16a34a;
+}
+
+.input--invalido {
+    border-color: #dc2626;
+}
+
+/* ---- Badge cliente_badge (alias BEM requerido) ---- */
+.cliente-badge--natural {
+    background-color: rgba(59, 130, 246, 0.12);
+    color: #3b82f6;
+    display: inline-flex;
+    align-items: center;
+    padding: 2px var(--space-2);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+}
+
+.cliente-badge--juridica {
+    background-color: rgba(139, 92, 246, 0.12);
+    color: #8b5cf6;
+    display: inline-flex;
+    align-items: center;
+    padding: 2px var(--space-2);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+}
+
+/* ---- Fila inactivo ---- */
+.cliente-tabla__fila--inactivo {
+    opacity: 0.55;
+}
+
+/* ---- Tabs del detalle de cliente ---- */
+.cliente-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.cliente-tabs__nav {
+    display: flex;
+    gap: 0;
+    border-bottom: 2px solid var(--color-border-light);
+    margin-bottom: var(--space-4);
+}
+
+.cliente-tabs__tab {
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+}
+
+.cliente-tabs__tab:hover {
+    color: var(--color-text-primary);
+}
+
+.cliente-tabs__tab--activo {
+    color: var(--color-primary);
+    border-bottom-color: var(--color-primary);
+}
+
+.cliente-tabs__panel {
+    animation: fadeIn 0.15s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ---- Oportunidades ---- */
+.oportunidad-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px var(--space-2);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.oportunidad-badge--prospecto {
+    background: rgba(107, 114, 128, .12);
+    color: #6b7280;
+}
+
+.oportunidad-badge--calificacion {
+    background: rgba(59, 130, 246, .12);
+    color: #3b82f6;
+}
+
+.oportunidad-badge--propuesta {
+    background: rgba(245, 158, 11, .12);
+    color: #d97706;
+}
+
+.oportunidad-badge--negociacion {
+    background: rgba(139, 92, 246, .12);
+    color: #7c3aed;
+}
+
+.oportunidad-badge--cerrada_ganada {
+    background: rgba(34, 197, 94, .12);
+    color: #16a34a;
+}
+
+.oportunidad-badge--cerrada_perdida {
+    background: rgba(239, 68, 68, .12);
+    color: #dc2626;
+}
+
+.oportunidad-prob {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--font-size-xs);
+}
+
+.oportunidad-prob__bar {
+    height: 6px;
+    background: var(--color-primary);
+    border-radius: 999px;
+    min-width: 2px;
+    max-width: 80px;
+}
+
+.oportunidad-resumen {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-3) var(--space-4);
+}
+
+.oportunidad-resumen__label {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+}
+
+.oportunidad-resumen__valor {
+    font-size: var(--font-size-lg);
+    color: var(--color-text-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---- Cotizaciones ---- */
+.cotizacion-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px var(--space-2);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.cotizacion-badge--borrador {
+    background: rgba(107, 114, 128, .12);
+    color: #6b7280;
+}
+
+.cotizacion-badge--enviada {
+    background: rgba(59, 130, 246, .12);
+    color: #3b82f6;
+}
+
+.cotizacion-badge--aceptada {
+    background: rgba(34, 197, 94, .12);
+    color: #16a34a;
+}
+
+.cotizacion-badge--rechazada {
+    background: rgba(239, 68, 68, .12);
+    color: #dc2626;
+}
+
+.cotizacion-lineas__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-3);
+}
+
+.cotizacion-totales {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-1);
+    margin-top: var(--space-4);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border-light);
+}
+
+.cotizacion-totales__fila {
+    display: flex;
+    gap: var(--space-6);
+    justify-content: flex-end;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    min-width: 320px;
+}
+
+.cotizacion-totales__fila strong {
+    min-width: 140px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.cotizacion-totales__fila--total {
+    font-size: var(--font-size-base);
+    font-weight: 700;
+    color: var(--color-text-primary);
+    padding-top: var(--space-2);
+    border-top: 2px solid var(--color-border-light);
+}
+
+.input--sm {
+    padding: var(--space-1) var(--space-2);
+    font-size: var(--font-size-sm);
+}
+
+.input--num {
+    text-align: right;
+    width: 100px;
+}
+
+
 /* ---- Título de secciones en detalle ---- */
 .cliente-section__title {
     display: flex;

@@ -1,0 +1,112 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Nuevo Activo Fijo</h1>
+                                <span class="page-header__subtitle">Registre un bien depreciable de la empresa</span>
+                            </div>
+                        </div>
+
+                        <% if (errores.length> 0) { %>
+                            <div class="alert alert--error">
+                                <% errores.forEach(e=> { %><p>
+                                        <%= e %>
+                                    </p>
+                                    <% }) %>
+                            </div>
+                            <% } %>
+
+                                <form method="POST" action="/contabilidad/activos-fijos" class="form-card"
+                                    id="form-activo-fijo" novalidate>
+
+                                    <div class="form-grid form-grid--2">
+                                        <div class="form-group">
+                                            <label class="form-label" for="nombre">Nombre del activo *</label>
+                                            <input class="input" type="text" id="nombre" name="nombre" required
+                                                maxlength="200" placeholder="Ej: Computador Dell OptiPlex" />
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label" for="categoria">Categoría</label>
+                                            <input class="input" type="text" id="categoria" name="categoria"
+                                                maxlength="100" placeholder="Ej: Equipo computacional"
+                                                list="categorias-list" />
+                                            <datalist id="categorias-list">
+                                                <option value="Equipo computacional">
+                                                <option value="Maquinaria">
+                                                <option value="Vehículo">
+                                                <option value="Mobiliario">
+                                                <option value="Inmueble">
+                                                <option value="Herramientas">
+                                                <option value="Software">
+                                            </datalist>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label" for="descripcion">Descripción</label>
+                                        <textarea class="input" id="descripcion" name="descripcion" rows="2"
+                                            placeholder="Descripción opcional del activo..."></textarea>
+                                    </div>
+
+                                    <div class="form-grid form-grid--3">
+                                        <div class="form-group">
+                                            <label class="form-label" for="valorCompra">Valor de Compra (CLP) *</label>
+                                            <input class="input" type="number" id="valorCompra" name="valorCompra"
+                                                required min="1" placeholder="0" />
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label" for="valorResidual">Valor Residual (CLP)</label>
+                                            <input class="input" type="number" id="valorResidual" name="valorResidual"
+                                                min="0" value="0" placeholder="0" />
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label" for="fechaAdquisicion">Fecha de Adquisición
+                                                *</label>
+                                            <input class="input" type="date" id="fechaAdquisicion"
+                                                name="fechaAdquisicion" required value="<%= hoy %>" max="<%= hoy %>" />
+                                        </div>
+                                    </div>
+
+                                    <div class="form-grid form-grid--2">
+                                        <div class="form-group">
+                                            <label class="form-label" for="vidaUtilMeses">Vida Útil (meses) *</label>
+                                            <input class="input" type="number" id="vidaUtilMeses" name="vidaUtilMeses"
+                                                required min="1" max="600" placeholder="Ej: 60" />
+                                            <span class="form-hint" id="vida-util-hint"></span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label" for="metodoDepreciacion">Método de Depreciación
+                                                *</label>
+                                            <select class="input" id="metodoDepreciacion" name="metodoDepreciacion">
+                                                <option value="lineal">Lineal (cuota fija mensual)</option>
+                                                <option value="acelerada">Acelerada (doble saldo decreciente)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <!-- Preview cuota mensual -->
+                                    <div class="activo-preview" id="activo-preview" hidden>
+                                        <span class="activo-preview__label">Cuota mensual estimada:</span>
+                                        <span class="activo-preview__monto" id="preview-cuota">—</span>
+                                    </div>
+
+                                    <div class="form-actions">
+                                        <a href="/contabilidad/activos-fijos" class="btn btn--ghost">Cancelar</a>
+                                        <button type="submit" class="btn btn--primary">Registrar Activo</button>
+                                    </div>
+
+                                </form>
+
+                                <script type="module" src="/js/contabilidad/crear-activo-fijo.js"></script>
+
+                    </main>
+            </div>
+    </body>
+
+    </html>

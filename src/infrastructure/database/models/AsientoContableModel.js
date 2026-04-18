@@ -11,6 +11,11 @@ const AsientoContableModel = sequelize.define('AsientoContable', {
     allowNull: false,
     defaultValue: 'borrador',
   },
+  tipo: {
+    type: DataTypes.ENUM('diario', 'ajuste', 'apertura', 'cierre'),
+    allowNull: false,
+    defaultValue: 'diario',
+  },
   periodo: { type: DataTypes.STRING(7), allowNull: false, comment: 'Formato YYYY-MM' },
 }, {
   tableName: 'asientos_contables',

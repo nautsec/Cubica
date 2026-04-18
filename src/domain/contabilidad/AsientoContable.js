@@ -1,4 +1,5 @@
 import { LineaAsiento } from './LineaAsiento.js';
+import { AsientoInvalidoError } from './errors/AsientoInvalidoError.js';
 
 /**
  * Entidad de dominio: AsientoContable (Póliza / Libro Diario)
@@ -7,14 +8,17 @@ import { LineaAsiento } from './LineaAsiento.js';
  */
 export class AsientoContable {
   /**
-   * @param {{ id?: number|null, numero?: string|null, fecha?: Date|string, concepto: string,
-   *           lineas?: object[], estado?: 'borrador'|'confirmado', periodo: string }} props
+   * @param {{ id?: number|null, numero?: string|null, fecha?: Date|string,
+   *           concepto: string, lineas?: object[], estado?: 'borrador'|'confirmado',
+   *           tipo?: 'diario'|'ajuste'|'apertura'|'cierre',
+   *           periodo: string }} props
    */
-  constructor({ id, numero, fecha, concepto, lineas, estado, periodo }) {
+  constructor({ id, numero, fecha, concepto, lineas, estado, tipo, periodo }) {
     this.id = id ?? null;
     this.numero = numero ?? null;
     this.fecha = fecha ? new Date(fecha) : new Date();
     this.concepto = concepto;
+    this.tipo = tipo ?? 'diario';
     this.lineas = (lineas ?? []).map((l) =>
       l instanceof LineaAsiento ? l : new LineaAsiento(l)
     );
@@ -32,32 +36,68 @@ export class AsientoContable {
     return this.lineas.reduce((s, l) => s + l.haber, 0);
   }
 
+  /** @returns {boolean} */
+  get estaCuadrado() {
+    return this.totalDebe === this.totalHaber && this.lineas.length >= 2;
+  }
+
   /**
-   * Valida que el asiento cuadre (partida doble).
-   * @throws {Error} si no cuadra o tiene menos de 2 líneas.
+   * Formatea un monto CLP para mensajes de error.
+   * @param {number} monto
+   * @returns {string}
    */
-  validarPartidaDoble() {
+  #formatCLP(monto) {
+    return new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 }).format(monto);
+  }
+
+  /**
+   * Valida las reglas de negocio de partida doble.
+   * @throws {AsientoInvalidoError} si el asiento no es válido.
+   */
+  validar() {
     if (this.lineas.length < 2) {
-      throw new Error('El asiento debe tener al menos dos líneas contables.');
-    }
-    const diferencia = Math.abs(this.totalDebe - this.totalHaber);
-    if (diferencia > 0.01) {
-      throw new Error(
-        `El asiento no cuadra: Debe $${this.totalDebe.toFixed(2)} ≠ Haber $${this.totalHaber.toFixed(2)}.`
+      throw new AsientoInvalidoError(
+        'El asiento debe tener al menos dos líneas contables (una deudora y una acreedora).'
       );
     }
+
+    // Verificar cuentas repetidas
+    const cuentaIds = this.lineas.map((l) => l.cuentaId);
+    const idsUnicos = new Set(cuentaIds);
+    if (idsUnicos.size !== cuentaIds.length) {
+      throw new AsientoInvalidoError(
+        'El asiento contiene cuentas repetidas. Cada cuenta puede aparecer solo una vez por asiento.'
+      );
+    }
+
+    if (this.totalDebe !== this.totalHaber) {
+      throw new AsientoInvalidoError(
+        `Desbalance: Debe ${this.#formatCLP(this.totalDebe)} ≠ Haber ${this.#formatCLP(this.totalHaber)}. Diferencia: ${this.#formatCLP(Math.abs(this.totalDebe - this.totalHaber))}.`,
+        { debe: this.totalDebe, haber: this.totalHaber }
+      );
+    }
+
     return true;
   }
 
   /**
+   * Valida que el asiento cuadre (partida doble) — alias para compatibilidad.
+   * @throws {AsientoInvalidoError} si no cuadra o tiene menos de 2 líneas.
+   */
+  validarPartidaDoble() {
+    return this.validar();
+  }
+
+  /**
    * Confirma el asiento después de validar partida doble.
-   * @throws {Error} si ya está confirmado o no cuadra.
+   * @throws {AsientoInvalidoError} si no cuadra.
+   * @throws {Error} si ya está confirmado.
    */
   confirmar() {
     if (this.estado === 'confirmado') {
       throw new Error('El asiento ya está confirmado.');
     }
-    this.validarPartidaDoble();
+    this.validar();
     this.estado = 'confirmado';
   }
 }

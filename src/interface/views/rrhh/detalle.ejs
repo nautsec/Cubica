@@ -111,23 +111,29 @@
                                     </div>
                                     <% if (empleado.tipoContrato !=='honorarios' ) { %>
                                         <div class="rrhh-rem-item">
-                                            <span class="rrhh-rem-item__label">Descuento AFP (10%)</span>
+                                            <span class="rrhh-rem-item__label">
+                                                AFP (<%= empleado.afp || 'AFP' %>
+                                                    <%= ((empleado.tasaAfp || 0.10) * 100).toFixed(1) %>%)
+                                            </span>
                                             <span class="rrhh-rem-item__value rrhh-rem-item__value--deduccion">
-                                                − <%= Math.round(empleado.sueldoBase * 0.10).toLocaleString('es-CL', {
-                                                    style: 'currency' , currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                                − <%= empleado.montoAfp.toLocaleString('es-CL', { style: 'currency' ,
+                                                    currency: 'CLP' , maximumFractionDigits: 0 }) %>
                                             </span>
                                         </div>
                                         <div class="rrhh-rem-item">
-                                            <span class="rrhh-rem-item__label">Descuento salud (7%)</span>
+                                            <span class="rrhh-rem-item__label">
+                                                Salud (<%= empleado.previsionSalud || 'Fonasa' %>
+                                                    <%= ((empleado.tasaSalud || 0.07) * 100).toFixed(1) %>%)
+                                            </span>
                                             <span class="rrhh-rem-item__value rrhh-rem-item__value--deduccion">
-                                                − <%= Math.round(empleado.sueldoBase * 0.07).toLocaleString('es-CL', {
-                                                    style: 'currency' , currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                                − <%= empleado.montoSalud.toLocaleString('es-CL', { style: 'currency' ,
+                                                    currency: 'CLP' , maximumFractionDigits: 0 }) %>
                                             </span>
                                         </div>
                                         <div class="rrhh-rem-item rrhh-rem-item--total">
                                             <span class="rrhh-rem-item__label">Líquido estimado</span>
                                             <span class="rrhh-rem-item__value">
-                                                <%= Math.round(empleado.sueldoBase * 0.83).toLocaleString('es-CL', {
+                                                <%= empleado.sueldoLiquidoEstimado.toLocaleString('es-CL', {
                                                     style: 'currency' , currency: 'CLP' , maximumFractionDigits: 0 }) %>
                                             </span>
                                         </div>
@@ -140,6 +146,143 @@
                                             <% } %>
                                 </div>
                             </div>
+
+                            <!-- Previsión y datos de pago -->
+                            <% if (empleado.tipoContrato !=='honorarios' ) { %>
+                                <div class="detail-card">
+                                    <h2 class="detail-card__section-title">Previsión</h2>
+                                    <div class="detail-card__grid">
+                                        <div class="detail-card__field">
+                                            <span class="detail-card__label">AFP</span>
+                                            <span class="detail-card__value">
+                                                <%= empleado.afp || '—' %>
+                                            </span>
+                                        </div>
+                                        <div class="detail-card__field">
+                                            <span class="detail-card__label">Tasa AFP</span>
+                                            <span class="detail-card__value">
+                                                <%= ((empleado.tasaAfp || 0.10) * 100).toFixed(2) %>%
+                                            </span>
+                                        </div>
+                                        <div class="detail-card__field">
+                                            <span class="detail-card__label">Previsión de salud</span>
+                                            <span class="detail-card__value">
+                                                <%= empleado.previsionSalud || 'Fonasa' %>
+                                            </span>
+                                        </div>
+                                        <div class="detail-card__field">
+                                            <span class="detail-card__label">Tasa salud</span>
+                                            <span class="detail-card__value">
+                                                <%= ((empleado.tasaSalud || 0.07) * 100).toFixed(2) %>%
+                                            </span>
+                                        </div>
+                                        <% if (empleado.banco) { %>
+                                            <div class="detail-card__field">
+                                                <span class="detail-card__label">Banco</span>
+                                                <span class="detail-card__value">
+                                                    <%= empleado.banco %>
+                                                </span>
+                                            </div>
+                                            <div class="detail-card__field">
+                                                <span class="detail-card__label">Tipo de cuenta</span>
+                                                <span class="detail-card__value">
+                                                    <%= empleado.tipoCuenta || '—' %>
+                                                </span>
+                                            </div>
+                                            <% } %>
+                                    </div>
+                                </div>
+                                <% } %>
+
+                                    <!-- Datos personales adicionales -->
+                                    <% if (empleado.fechaNacimiento || empleado.direccion || empleado.comunaResidencia)
+                                        { %>
+                                        <div class="detail-card">
+                                            <h2 class="detail-card__section-title">Datos Personales</h2>
+                                            <div class="detail-card__grid">
+                                                <% if (empleado.fechaNacimiento) { %>
+                                                    <div class="detail-card__field">
+                                                        <span class="detail-card__label">Fecha de nacimiento</span>
+                                                        <span class="detail-card__value">
+                                                            <%= new
+                                                                Date(empleado.fechaNacimiento).toLocaleDateString('es-CL')
+                                                                %>
+                                                        </span>
+                                                    </div>
+                                                    <% } %>
+                                                        <% if (empleado.genero) { %>
+                                                            <div class="detail-card__field">
+                                                                <span class="detail-card__label">Género</span>
+                                                                <span class="detail-card__value">
+                                                                    <%= empleado.genero %>
+                                                                </span>
+                                                            </div>
+                                                            <% } %>
+                                                                <% if (empleado.direccion) { %>
+                                                                    <div class="detail-card__field">
+                                                                        <span
+                                                                            class="detail-card__label">Dirección</span>
+                                                                        <span class="detail-card__value">
+                                                                            <%= empleado.direccion %>
+                                                                        </span>
+                                                                    </div>
+                                                                    <% } %>
+                                                                        <% if (empleado.comunaResidencia) { %>
+                                                                            <div class="detail-card__field">
+                                                                                <span
+                                                                                    class="detail-card__label">Comuna</span>
+                                                                                <span class="detail-card__value">
+                                                                                    <%= empleado.comunaResidencia %>
+                                                                                </span>
+                                                                            </div>
+                                                                            <% } %>
+                                            </div>
+                                        </div>
+                                        <% } %>
+
+                                            <!-- Contacto de emergencia -->
+                                            <% if (empleado.nombreContactoEmergencia) { %>
+                                                <div class="detail-card">
+                                                    <h2 class="detail-card__section-title">Contacto de Emergencia</h2>
+                                                    <div class="detail-card__grid">
+                                                        <div class="detail-card__field">
+                                                            <span class="detail-card__label">Nombre</span>
+                                                            <span class="detail-card__value">
+                                                                <%= empleado.nombreContactoEmergencia %>
+                                                            </span>
+                                                        </div>
+                                                        <% if (empleado.telefonoContactoEmergencia) { %>
+                                                            <div class="detail-card__field">
+                                                                <span class="detail-card__label">Teléfono</span>
+                                                                <span class="detail-card__value">
+                                                                    <%= empleado.telefonoContactoEmergencia %>
+                                                                </span>
+                                                            </div>
+                                                            <% } %>
+                                                    </div>
+                                                </div>
+                                                <% } %>
+
+                                                    <!-- Acciones rápidas -->
+                                                    <div class="detail-card">
+                                                        <h2 class="detail-card__section-title">Módulos del empleado</h2>
+                                                        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+                                                            <a href="/rrhh/<%= empleado.id %>/asistencia"
+                                                                class="btn btn--ghost">
+                                                                Control de asistencia
+                                                            </a>
+                                                            <a href="/rrhh/<%= empleado.id %>/liquidaciones"
+                                                                class="btn btn--ghost">
+                                                                Liquidaciones de sueldo
+                                                            </a>
+                                                            <% if (empleado.tipoContrato !=='honorarios' ) { %>
+                                                                <a href="/rrhh/<%= empleado.id %>/liquidaciones/generar"
+                                                                    class="btn btn--primary">
+                                                                    Generar liquidación
+                                                                </a>
+                                                                <% } %>
+                                                        </div>
+                                                    </div>
 
                         </div>
 

@@ -14,15 +14,14 @@ const FacturaModel = sequelize.define('Factura', {
   },
   fechaEmision: { type: DataTypes.DATEONLY, allowNull: false, defaultValue: DataTypes.NOW },
   fechaVencimiento: { type: DataTypes.DATEONLY, allowNull: false },
-  // Campos DTE SII Chile (OI2004_CEDTE_MDE_1.10)
+  // Campos DTE — SimpleFactura
   tipoDte: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 33 },
   folioDte: { type: DataTypes.INTEGER, allowNull: true },
   rutReceptor: { type: DataTypes.STRING(8), allowNull: true },
   dvReceptor: { type: DataTypes.STRING(1), allowNull: true },
-  estadoDte: { type: DataTypes.STRING(3), allowNull: true },
-  glosaEstadoDte: { type: DataTypes.STRING(238), allowNull: true },
-  errCodeDte: { type: DataTypes.INTEGER, allowNull: true },
   fechaConsultaDte: { type: DataTypes.DATE, allowNull: true },
+  sfTrackId: { type: DataTypes.STRING(50), allowNull: true },
+  notas: { type: DataTypes.TEXT, allowNull: true },
 }, {
   tableName: 'facturas',
   timestamps: true,

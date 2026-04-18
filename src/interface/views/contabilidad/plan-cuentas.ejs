@@ -9,7 +9,8 @@
                         <div class="page-header">
                             <div>
                                 <h1 class="page-header__title">Plan de Cuentas</h1>
-                                <span class="page-header__subtitle">Plan de Cuentas SII Chile — PYMES</span>
+                                <span class="page-header__subtitle">Plan de Cuentas SII Chile — Estructura jerárquica 4
+                                    niveles</span>
                             </div>
                             <div class="page-header__actions">
                                 <a href="/contabilidad/cuentas/nueva" class="btn btn--primary">
@@ -20,19 +21,18 @@
                                     </svg>
                                     Nueva cuenta
                                 </a>
-                                <% if (cuentas.length===0 && locals.usuario?.rol==='administracion' ) { %>
-                                    <form action="/contabilidad/seed" method="POST" style="display:inline;">
-                                        <button type="submit" class="btn btn--ghost">
-                                            Inicializar Plan SII
-                                        </button>
-                                    </form>
-                                    <% } %>
+                                <form action="/contabilidad/seed" method="POST" style="display:inline;">
+                                    <button type="submit" class="btn btn--ghost">
+                                        Inicializar Plan SII
+                                    </button>
+                                </form>
                             </div>
                         </div>
 
                         <% if (query && query.seeded) { %>
                             <div class="alert alert--success">
-                                Plan de Cuentas SII inicializado con <%= query.seeded %> cuentas.
+                                Plan de Cuentas SII procesado: <%= query.seeded %> cuentas en el plan (<%= query.total
+                                        %> total en BD).
                             </div>
                             <% } %>
                                 <% if (query && query.seedError) { %>
@@ -53,9 +53,19 @@
                                                         <input type="search" id="buscadorCuentas"
                                                             class="input input--search"
                                                             placeholder="Buscar por código o nombre…" />
-                                                        <span class="table-card__count">
+                                                        <span class="table-card__count" id="contadorCuentas">
                                                             <%= cuentas.length %> cuentas
                                                         </span>
+                                                    </div>
+
+                                                    <!-- Cabecera de columnas -->
+                                                    <div class="plan-cuentas__cabecera">
+                                                        <span></span>
+                                                        <span>Código</span>
+                                                        <span>Nombre</span>
+                                                        <span>Tipo</span>
+                                                        <span>Naturaleza</span>
+                                                        <span>Detalle</span>
                                                     </div>
 
                                                     <div class="cuentas-tree" id="arbolCuentas">
@@ -63,10 +73,11 @@
                                                             patrimonio: 'Patrimonio' , ingreso: 'Ingreso' ,
                                                             costo: 'Costo' , gasto: 'Gasto' }; %>
                                                             <% cuentas.forEach(c=> { %>
-                                                                <div class="cuentas-tree__fila cuentas-tree__fila--nivel-<%= c.nivel %>"
+                                                                <div class="cuentas-tree__fila cuentas-tree__fila--nivel-<%= c.nivel %> plan-cuentas__nivel--<%= c.nivel %>"
                                                                     data-codigo="<%= c.codigo %>"
                                                                     data-padre="<%= c.codigoPadre ?? '' %>"
                                                                     data-search="<%= c.codigo.toLowerCase() %> <%= c.nombre.toLowerCase() %>">
+
                                                                     <span class="cuentas-tree__toggle"
                                                                         aria-label="Expandir/Colapsar">
                                                                         <% if (!c.esDetalle) { %>
@@ -78,23 +89,37 @@
                                                                             </svg>
                                                                             <% } %>
                                                                     </span>
+
                                                                     <span class="cuentas-tree__codigo">
                                                                         <%= c.codigo %>
                                                                     </span>
+
                                                                     <span
                                                                         class="cuentas-tree__nombre <%= c.esDetalle ? '' : 'cuentas-tree__nombre--grupo' %>">
                                                                         <%= c.nombre %>
                                                                     </span>
+
                                                                     <span
                                                                         class="badge badge--tipo badge--tipo-<%= c.tipo %>">
                                                                         <%= TIPO_LABEL[c.tipo] ?? c.tipo %>
                                                                     </span>
-                                                                    <% if (!c.activa) { %>
-                                                                        <span class="badge badge--red">Inactiva</span>
-                                                                        <% } %>
-                                                                            <% if (!c.esDetalle) { %>
-                                                                                <span class="badge">Grupo</span>
-                                                                                <% } %>
+
+                                                                    <% if (c.naturaleza) { %>
+                                                                        <span
+                                                                            class="badge plan-cuentas__naturaleza--<%= c.naturaleza %>">
+                                                                            <%= c.naturaleza %>
+                                                                        </span>
+                                                                        <% } else { %>
+                                                                            <span></span>
+                                                                            <% } %>
+
+                                                                                <% if (c.esDetalle) { %>
+                                                                                    <span
+                                                                                        class="badge badge--green">Detalle</span>
+                                                                                    <% } else { %>
+                                                                                        <span class="badge">Grupo</span>
+                                                                                        <% } %>
+
                                                                 </div>
                                                                 <% }) %>
                                                     </div>

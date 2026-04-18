@@ -16,6 +16,7 @@ const ClienteModel = sequelize.define('Cliente', {
   telefono: { type: DataTypes.STRING(20), allowNull: true },
   direccion: { type: DataTypes.TEXT, allowNull: true },
   comuna: { type: DataTypes.STRING(100), allowNull: true },
+  region: { type: DataTypes.STRING(100), allowNull: true },
   contacto: { type: DataTypes.STRING(150), allowNull: true },
   estado: {
     type: DataTypes.ENUM('activo', 'inactivo'),

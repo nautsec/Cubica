@@ -8,6 +8,12 @@ import CuentaContableModel from './CuentaContableModel.js';
 import ProyectoModel from './ProyectoModel.js';
 import TareaModel from './TareaModel.js';
 import GastoModel from './GastoModel.js';
+import ProveedorModel from './ProveedorModel.js';
+import OrdenCompraModel from './OrdenCompraModel.js';
+import LineaOrdenCompraModel from './LineaOrdenCompraModel.js';
+import EmpleadoModel from './EmpleadoModel.js';
+import AsistenciaModel from './AsistenciaModel.js';
+import LiquidacionModel from './LiquidacionModel.js';
 
 AsientoContableModel.hasMany(LineaAsientoModel, {
   foreignKey: 'asientoId',
@@ -55,3 +61,64 @@ GastoModel.belongsTo(CuentaContableModel, {
   as: 'cuentaContable',
   constraints: false,
 });
+
+// ── Gasto → Proveedor ───────────────────────────────────────────────────────
+GastoModel.belongsTo(ProveedorModel, {
+  foreignKey: 'proveedorId',
+  as: 'proveedor',
+  constraints: false,
+});
+
+ProveedorModel.hasMany(GastoModel, {
+  foreignKey: 'proveedorId',
+  as: 'gastos',
+});
+
+// ── Proveedor → OrdenCompra ─────────────────────────────────────────────────
+ProveedorModel.hasMany(OrdenCompraModel, {
+  foreignKey: 'proveedorId',
+  as: 'ordenesCompra',
+  onDelete: 'RESTRICT',
+});
+
+OrdenCompraModel.belongsTo(ProveedorModel, {
+  foreignKey: 'proveedorId',
+  as: 'proveedor',
+});
+
+// ── OrdenCompra → LineaOrdenCompra ──────────────────────────────────────────
+OrdenCompraModel.hasMany(LineaOrdenCompraModel, {
+  foreignKey: 'ordenCompraId',
+  as: 'lineas',
+  onDelete: 'CASCADE',
+});
+
+LineaOrdenCompraModel.belongsTo(OrdenCompraModel, {
+  foreignKey: 'ordenCompraId',
+  as: 'orden',
+});
+
+// ── Empleado → Asistencia ───────────────────────────────────────────────────
+EmpleadoModel.hasMany(AsistenciaModel, {
+  foreignKey: 'empleadoId',
+  as: 'asistencias',
+  onDelete: 'CASCADE',
+});
+
+AsistenciaModel.belongsTo(EmpleadoModel, {
+  foreignKey: 'empleadoId',
+  as: 'empleado',
+});
+
+// ── Empleado → Liquidacion ──────────────────────────────────────────────────
+EmpleadoModel.hasMany(LiquidacionModel, {
+  foreignKey: 'empleadoId',
+  as: 'liquidaciones',
+  onDelete: 'RESTRICT',
+});
+
+LiquidacionModel.belongsTo(EmpleadoModel, {
+  foreignKey: 'empleadoId',
+  as: 'empleado',
+});
+

@@ -1,0 +1,139 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Nueva Cotización</h1>
+                                <span class="page-header__subtitle">IVA 19% calculado automáticamente</span>
+                            </div>
+                            <a href="/clientes/cotizaciones" class="btn btn--ghost">← Cancelar</a>
+                        </div>
+
+                        <% if (errores && errores.length> 0) { %>
+                            <div class="alert alert--error">
+                                <% errores.forEach(e=> { %><p>
+                                        <%= e %>
+                                    </p>
+                                    <% }) %>
+                            </div>
+                            <% } %>
+
+                                <form action="/clientes/cotizaciones" method="POST" id="formCotizacion" novalidate>
+
+                                    <!-- Datos generales -->
+                                    <div class="card card--full">
+                                        <h2 class="card__title">Datos generales</h2>
+                                        <div class="form-grid">
+                                            <div class="form-group">
+                                                <label class="form-label" for="clienteId">Cliente <span
+                                                        class="form-label__req">*</span></label>
+                                                <select class="input" id="clienteId" name="clienteId" required>
+                                                    <option value="">— Seleccionar cliente —</option>
+                                                    <% clientes.forEach(c=> { %>
+                                                        <option value="<%= c.id %>">
+                                                            <%= c.nombre %> (<%= c.rut || 'sin RUT' %>)
+                                                        </option>
+                                                        <% }) %>
+                                                </select>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="form-label" for="oportunidadId">Oportunidad
+                                                    (opcional)</label>
+                                                <select class="input" id="oportunidadId" name="oportunidadId">
+                                                    <option value="">— Sin oportunidad —</option>
+                                                    <% oportunidades.forEach(o=> { %>
+                                                        <option value="<%= o.id %>">
+                                                            <%= o.titulo %>
+                                                        </option>
+                                                        <% }) %>
+                                                </select>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="form-label" for="fecha">Fecha <span
+                                                        class="form-label__req">*</span></label>
+                                                <input class="input" type="date" id="fecha" name="fecha" required
+                                                    value="<%= new Date().toISOString().slice(0,10) %>" />
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="form-label" for="fechaVencimiento">Fecha
+                                                    vencimiento</label>
+                                                <input class="input" type="date" id="fechaVencimiento"
+                                                    name="fechaVencimiento" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Líneas de cotización -->
+                                    <div class="card card--full">
+                                        <div class="cotizacion-lineas__header">
+                                            <h2 class="card__title">Líneas de cotización</h2>
+                                            <button type="button" class="btn btn--ghost btn--sm" id="btnAgregarLinea">+
+                                                Agregar línea</button>
+                                        </div>
+
+                                        <div class="table-wrapper">
+                                            <table class="data-table" id="tablaLineas">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="data-table__th">Descripción</th>
+                                                        <th class="data-table__th data-table__th--right">Cantidad</th>
+                                                        <th class="data-table__th data-table__th--right">Precio Unitario
+                                                        </th>
+                                                        <th class="data-table__th data-table__th--right">Descuento %
+                                                        </th>
+                                                        <th class="data-table__th data-table__th--right">Subtotal</th>
+                                                        <th class="data-table__th data-table__th--actions"></th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="cuerpoLineas">
+                                                    <!-- Las líneas se agregan dinámicamente via JS -->
+                                                </tbody>
+                                            </table>
+                                        </div>
+
+                                        <!-- Totales -->
+                                        <div class="cotizacion-totales">
+                                            <div class="cotizacion-totales__fila">
+                                                <span>Subtotal</span>
+                                                <strong id="resSubtotal">$ 0</strong>
+                                            </div>
+                                            <div class="cotizacion-totales__fila">
+                                                <span>IVA (19%)</span>
+                                                <strong id="resIva">$ 0</strong>
+                                            </div>
+                                            <div class="cotizacion-totales__fila cotizacion-totales__fila--total">
+                                                <span>Total</span>
+                                                <strong id="resTotal">$ 0</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Notas -->
+                                    <div class="card card--full">
+                                        <h2 class="card__title">Notas</h2>
+                                        <div class="form-group">
+                                            <textarea class="input" id="notas" name="notas" rows="3"
+                                                placeholder="Condiciones comerciales, plazos de entrega…"></textarea>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-actions">
+                                        <button type="submit" class="btn btn--primary">Guardar cotización</button>
+                                        <a href="/clientes/cotizaciones" class="btn btn--ghost">Cancelar</a>
+                                    </div>
+                                </form>
+
+                    </main>
+            </div>
+    </body>
+    <script type="module" src="/js/clientes/cotizacion.js" defer></script>
+
+    </html>

@@ -1,0 +1,151 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Estado de Resultados</h1>
+                                <span class="page-header__subtitle">
+                                    <%= resultado.periodo==='Acumulado' ? 'Todos los periodos' : 'Periodo ' +
+                                        resultado.periodo %>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Filtro de periodo -->
+                        <form method="GET" action="/contabilidad/estado-resultados" class="filtros-bar">
+                            <div class="form-group form-group--inline">
+                                <label class="form-label" for="filtro-periodo">Período</label>
+                                <input class="input" type="month" id="filtro-periodo" name="periodo"
+                                    value="<%= filtroPeriodo %>" />
+                            </div>
+                            <button type="submit" class="btn btn--ghost">Filtrar</button>
+                            <a href="/contabilidad/estado-resultados" class="btn btn--ghost">Acumulado</a>
+                        </form>
+
+                        <div class="eer-layout">
+
+                            <!-- Ingresos -->
+                            <section class="eer-seccion">
+                                <h2 class="eer-seccion__titulo eer-seccion__titulo--ingreso">Ingresos</h2>
+                                <% if (resultado.ingresos.length===0) { %>
+                                    <p class="eer-seccion__vacio">Sin movimientos de ingresos.</p>
+                                    <% } else { %>
+                                        <% resultado.ingresos.forEach(f=> { %>
+                                            <div class="eer-fila">
+                                                <span class="eer-fila__codigo">
+                                                    <%= f.cuenta.codigo %>
+                                                </span>
+                                                <span class="eer-fila__nombre">
+                                                    <%= f.cuenta.nombre %>
+                                                </span>
+                                                <span class="eer-fila__monto">
+                                                    <%= f.saldo.toLocaleString('es-CL', { style: 'currency' ,
+                                                        currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                                </span>
+                                            </div>
+                                            <% }) %>
+                                                <% } %>
+                                                    <div class="eer-subtotal">
+                                                        <span>Total Ingresos</span>
+                                                        <span class="eer-subtotal__monto">
+                                                            <%= resultado.totalIngresos.toLocaleString('es-CL', {
+                                                                style: 'currency' , currency: 'CLP' ,
+                                                                maximumFractionDigits: 0 }) %>
+                                                        </span>
+                                                    </div>
+                            </section>
+
+                            <!-- Costos -->
+                            <section class="eer-seccion">
+                                <h2 class="eer-seccion__titulo eer-seccion__titulo--costo">Costo de Ventas</h2>
+                                <% if (resultado.costos.length===0) { %>
+                                    <p class="eer-seccion__vacio">Sin movimientos de costos.</p>
+                                    <% } else { %>
+                                        <% resultado.costos.forEach(f=> { %>
+                                            <div class="eer-fila">
+                                                <span class="eer-fila__codigo">
+                                                    <%= f.cuenta.codigo %>
+                                                </span>
+                                                <span class="eer-fila__nombre">
+                                                    <%= f.cuenta.nombre %>
+                                                </span>
+                                                <span class="eer-fila__monto eer-fila__monto--negativo">
+                                                    <%= f.saldo.toLocaleString('es-CL', { style: 'currency' ,
+                                                        currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                                </span>
+                                            </div>
+                                            <% }) %>
+                                                <% } %>
+                                                    <div class="eer-subtotal">
+                                                        <span>Total Costos</span>
+                                                        <span class="eer-subtotal__monto eer-subtotal__monto--negativo">
+                                                            <%= resultado.totalCostos.toLocaleString('es-CL', {
+                                                                style: 'currency' , currency: 'CLP' ,
+                                                                maximumFractionDigits: 0 }) %>
+                                                        </span>
+                                                    </div>
+                            </section>
+
+                            <!-- Utilidad Bruta -->
+                            <div class="eer-resultado eer-resultado--bruta">
+                                <span>Utilidad Bruta</span>
+                                <span
+                                    class="eer-resultado__monto <%= resultado.utilidadBruta >= 0 ? 'eer-resultado__monto--positivo' : 'eer-resultado__monto--negativo' %>">
+                                    <%= resultado.utilidadBruta.toLocaleString('es-CL', { style: 'currency' ,
+                                        currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                </span>
+                            </div>
+
+                            <!-- Gastos Operacionales -->
+                            <section class="eer-seccion">
+                                <h2 class="eer-seccion__titulo eer-seccion__titulo--gasto">Gastos Operacionales</h2>
+                                <% if (resultado.gastos.length===0) { %>
+                                    <p class="eer-seccion__vacio">Sin movimientos de gastos.</p>
+                                    <% } else { %>
+                                        <% resultado.gastos.forEach(f=> { %>
+                                            <div class="eer-fila">
+                                                <span class="eer-fila__codigo">
+                                                    <%= f.cuenta.codigo %>
+                                                </span>
+                                                <span class="eer-fila__nombre">
+                                                    <%= f.cuenta.nombre %>
+                                                </span>
+                                                <span class="eer-fila__monto eer-fila__monto--negativo">
+                                                    <%= f.saldo.toLocaleString('es-CL', { style: 'currency' ,
+                                                        currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                                </span>
+                                            </div>
+                                            <% }) %>
+                                                <% } %>
+                                                    <div class="eer-subtotal">
+                                                        <span>Total Gastos</span>
+                                                        <span class="eer-subtotal__monto eer-subtotal__monto--negativo">
+                                                            <%= resultado.totalGastos.toLocaleString('es-CL', {
+                                                                style: 'currency' , currency: 'CLP' ,
+                                                                maximumFractionDigits: 0 }) %>
+                                                        </span>
+                                                    </div>
+                            </section>
+
+                            <!-- Utilidad Neta -->
+                            <div class="eer-resultado eer-resultado--neta">
+                                <span>Utilidad / Pérdida del Ejercicio</span>
+                                <span
+                                    class="eer-resultado__monto <%= resultado.utilidadNeta >= 0 ? 'eer-resultado__monto--positivo' : 'eer-resultado__monto--negativo' %>">
+                                    <%= resultado.utilidadNeta.toLocaleString('es-CL', { style: 'currency' ,
+                                        currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                </span>
+                            </div>
+
+                        </div><!-- /eer-layout -->
+
+                    </main>
+            </div>
+    </body>
+
+    </html>

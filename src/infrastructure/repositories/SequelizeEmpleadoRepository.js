@@ -13,28 +13,7 @@ export class SequelizeEmpleadoRepository extends IEmpleadoRepository {
   }
 
   async guardar(empleado) {
-    if (empleado.id) {
-      const [, [updated]] = await EmpleadoModel.update(
-        {
-          rut: empleado.rut,
-          nombre: empleado.nombre,
-          apellidoPaterno: empleado.apellidoPaterno,
-          apellidoMaterno: empleado.apellidoMaterno,
-          email: empleado.email,
-          telefono: empleado.telefono,
-          cargo: empleado.cargo,
-          departamento: empleado.departamento,
-          fechaIngreso: empleado.fechaIngreso,
-          fechaSalida: empleado.fechaSalida,
-          estado: empleado.estado,
-          tipoContrato: empleado.tipoContrato,
-          sueldoBase: empleado.sueldoBase,
-        },
-        { where: { id: empleado.id }, returning: true },
-      );
-      return this.#toEntity(updated);
-    }
-    const created = await EmpleadoModel.create({
+    const campos = {
       rut: empleado.rut,
       nombre: empleado.nombre,
       apellidoPaterno: empleado.apellidoPaterno,
@@ -48,7 +27,33 @@ export class SequelizeEmpleadoRepository extends IEmpleadoRepository {
       estado: empleado.estado,
       tipoContrato: empleado.tipoContrato,
       sueldoBase: empleado.sueldoBase,
-    });
+      // Datos personales
+      fechaNacimiento: empleado.fechaNacimiento ?? null,
+      genero: empleado.genero ?? null,
+      direccion: empleado.direccion ?? null,
+      comunaResidencia: empleado.comunaResidencia ?? null,
+      // Previsión
+      afp: empleado.afp ?? null,
+      tasaAfp: empleado.tasaAfp ?? 0.1,
+      previsionSalud: empleado.previsionSalud ?? 'Fonasa',
+      tasaSalud: empleado.tasaSalud ?? 0.07,
+      // Datos de pago
+      banco: empleado.banco ?? null,
+      tipoCuenta: empleado.tipoCuenta ?? null,
+      numeroCuenta: empleado.numeroCuenta ?? null,
+      // Contacto de emergencia
+      nombreContactoEmergencia: empleado.nombreContactoEmergencia ?? null,
+      telefonoContactoEmergencia: empleado.telefonoContactoEmergencia ?? null,
+    };
+
+    if (empleado.id) {
+      const [, [updated]] = await EmpleadoModel.update(
+        campos,
+        { where: { id: empleado.id }, returning: true },
+      );
+      return this.#toEntity(updated);
+    }
+    const created = await EmpleadoModel.create(campos);
     // Generar código correlativo con el ID asignado por la BD (sin race condition)
     const codigo = `EMP-${String(created.id).padStart(6, '0')}`;
     await EmpleadoModel.update({ codigo }, { where: { id: created.id } });

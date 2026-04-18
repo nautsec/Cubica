@@ -1,0 +1,128 @@
+<%- include('../partials/head', { extraCss: ['/css/admin.css'] }) %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Configuración Global</h1>
+                                <span class="page-header__subtitle">Parámetros del sistema que afectan todos los
+                                    módulos</span>
+                            </div>
+                        </div>
+
+                        <% if (exito) { %>
+                            <div class="alert alert--success">Configuración guardada correctamente.</div>
+                            <% } %>
+
+                                <form class="admin-form" action="/admin/configuracion" method="POST"
+                                    id="formConfiguracion" novalidate>
+
+                                    <div class="admin-form__section">
+                                        <h2 class="admin-form__section-title">Prefijos de documentos</h2>
+
+                                        <% claves.forEach(function(c) { %>
+                                            <% if
+                                                (['PREFIJO_FACTURA','PREFIJO_OC','PREFIJO_COTIZACION'].includes(c.clave))
+                                                { %>
+                                                <div class="admin-form__row">
+                                                    <div class="admin-form__field">
+                                                        <label class="label" for="cfg_<%= c.clave %>">
+                                                            <%= c.descripcion || c.clave %>
+                                                        </label>
+                                                        <input class="input" type="text" id="cfg_<%= c.clave %>"
+                                                            name="<%= c.clave %>" value="<%= c.valor %>" maxlength="20"
+                                                            placeholder="ej. F-" />
+                                                        <% if (c.descripcion) { %>
+                                                            <span class="field-hint">
+                                                                <%= c.descripcion %>
+                                                            </span>
+                                                            <% } %>
+                                                    </div>
+                                                </div>
+                                                <% } %>
+                                                    <% }) %>
+                                    </div>
+
+                                    <div class="admin-form__section">
+                                        <h2 class="admin-form__section-title">Numeración de documentos</h2>
+
+                                        <% claves.forEach(function(c) { %>
+                                            <% if
+                                                (['factura_prefijo','factura_siguiente_numero','nota_venta_prefijo','presupuesto_prefijo'].includes(c.clave))
+                                                { %>
+                                                <div class="admin-form__row">
+                                                    <div class="admin-form__field">
+                                                        <label class="label" for="cfg_<%= c.clave %>">
+                                                            <%= c.clave.replace(/_/g, ' ' ).replace(/\b\w/g, l=>
+                                                                l.toUpperCase()) %>
+                                                        </label>
+                                                        <input class="input" type="text" id="cfg_<%= c.clave %>"
+                                                            name="<%= c.clave %>" value="<%= c.valor %>"
+                                                            maxlength="20" />
+                                                    </div>
+                                                </div>
+                                                <% } %>
+                                                    <% }) %>
+                                    </div>
+
+                                    <div class="admin-form__section">
+                                        <h2 class="admin-form__section-title">Facturación y pagos</h2>
+
+                                        <% claves.forEach(function(c) { %>
+                                            <% if (c.clave==='dias_vencimiento_default' ) { %>
+                                                <div class="admin-form__row">
+                                                    <div class="admin-form__field">
+                                                        <label class="label" for="cfg_<%= c.clave %>">Días de
+                                                            vencimiento por defecto</label>
+                                                        <input class="input" type="number" id="cfg_<%= c.clave %>"
+                                                            name="<%= c.clave %>" value="<%= c.valor %>" min="1"
+                                                            max="365" />
+                                                    </div>
+                                                </div>
+                                                <% } %>
+                                                    <% }) %>
+                                    </div>
+
+                                    <div class="admin-form__section">
+                                        <h2 class="admin-form__section-title">Tributario SII Chile (solo lectura)</h2>
+
+                                        <% claves.forEach(function(c) { %>
+                                            <% if (['iva_tasa','moneda'].includes(c.clave)) { %>
+                                                <div class="admin-form__row">
+                                                    <div class="admin-form__field">
+                                                        <label class="label" for="cfg_ro_<%= c.clave %>">
+                                                            <%= c.clave==='iva_tasa' ? 'Tasa IVA (SII Chile)' : 'Moneda'
+                                                                %>
+                                                        </label>
+                                                        <input class="input input--readonly" type="text"
+                                                            id="cfg_ro_<%= c.clave %>" value="<%= c.valor %>" readonly
+                                                            tabindex="-1" />
+                                                        <span class="field-hint">
+                                                            <%= c.clave==='iva_tasa'
+                                                                ? 'Fijado por normativa SII. No modificable.'
+                                                                : 'Moneda oficial chilena.' %>
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <% } %>
+                                                    <% }) %>
+                                    </div>
+
+                                    <div class="admin-form__actions">
+                                        <button class="btn btn--primary" type="submit" id="btnGuardarConfig">
+                                            Guardar configuración
+                                        </button>
+                                    </div>
+
+                                </form>
+
+                    </main>
+            </div>
+    </body>
+    <script type="module" src="/js/admin/configuracion.js" defer></script>
+
+    </html>

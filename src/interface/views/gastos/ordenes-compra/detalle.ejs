@@ -1,0 +1,172 @@
+<%- include('../../partials/head') %>
+
+    <body class="app">
+        <%- include('../../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../../partials/topbar') %>
+                    <main class="app__content">
+
+                        <% const etiquetaEstado={ borrador: 'Borrador' , enviada: 'Enviada' ,
+                            recibida_parcial: 'Recibida Parcial' , recibida: 'Recibida' , anulada: 'Anulada' }; const
+                            claseEstado={ borrador: 'neutral' , enviada: 'info' , recibida_parcial: 'warning' ,
+                            recibida: 'success' , anulada: 'error' }; %>
+
+                            <div class="page-header">
+                                <div>
+                                    <h1 class="page-header__title">OC-<%= String(orden.numero).padStart(4, '0' ) %>
+                                    </h1>
+                                    <span class="page-header__subtitle">
+                                        <span class="badge badge--<%= claseEstado[orden.estado] %>">
+                                            <%= etiquetaEstado[orden.estado] %>
+                                        </span>
+                                        &nbsp;·&nbsp;
+                                        <%= orden.proveedor?.razonSocial ?? `Proveedor ID ${orden.proveedorId}` %>
+                                    </span>
+                                </div>
+                                <div class="page-header__actions">
+                                    <a href="/ordenes-compra" class="btn btn--ghost">← Volver</a>
+                                </div>
+                            </div>
+
+                            <% if (typeof error !=='undefined' && error) { %>
+                                <div class="alert alert--error" style="margin-bottom: var(--space-4);">
+                                    <%= error %>
+                                </div>
+                                <% } %>
+
+                                    <!-- Resumen -->
+                                    <div class="proyecto-resumen" style="margin-bottom: var(--space-4);">
+                                        <div class="proyecto-resumen__card">
+                                            <span class="proyecto-resumen__label">Fecha Emisión</span>
+                                            <span class="proyecto-resumen__value">
+                                                <%= new Date(orden.fechaEmision).toLocaleDateString('es-CL') %>
+                                            </span>
+                                        </div>
+                                        <div class="proyecto-resumen__card">
+                                            <span class="proyecto-resumen__label">Entrega Esperada</span>
+                                            <span class="proyecto-resumen__value">
+                                                <% if (orden.fechaEntregaEsperada) { %>
+                                                    <%= new Date(orden.fechaEntregaEsperada).toLocaleDateString('es-CL')
+                                                        %>
+                                                        <% } else { %>—<% } %>
+                                            </span>
+                                        </div>
+                                        <div class="proyecto-resumen__card">
+                                            <span class="proyecto-resumen__label">Neto</span>
+                                            <span class="proyecto-resumen__value">
+                                                $<%= orden.montoNeto.toLocaleString('es-CL') %>
+                                            </span>
+                                        </div>
+                                        <div class="proyecto-resumen__card">
+                                            <span class="proyecto-resumen__label">Total con IVA</span>
+                                            <span class="proyecto-resumen__value"
+                                                style="color: var(--color-primary); font-size: var(--text-lg);">
+                                                $<%= orden.montoTotal.toLocaleString('es-CL') %>
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Ítems -->
+                                    <div class="form-card" style="margin-bottom: var(--space-4);">
+                                        <h3 class="form-section-title">Ítems de la Orden</h3>
+                                        <div class="table-wrapper">
+                                            <table class="table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Descripción</th>
+                                                        <th class="text-right">Cantidad</th>
+                                                        <th class="text-right">Precio Unitario</th>
+                                                        <th class="text-right">Subtotal Neto</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <% orden.lineas.forEach((l, i)=> { %>
+                                                        <tr>
+                                                            <td>
+                                                                <%= i + 1 %>
+                                                            </td>
+                                                            <td>
+                                                                <%= l.descripcion %>
+                                                            </td>
+                                                            <td class="text-right">
+                                                                <%= Number(l.cantidad).toLocaleString('es-CL') %>
+                                                            </td>
+                                                            <td class="text-right">$<%=
+                                                                    l.precioUnitario.toLocaleString('es-CL') %>
+                                                            </td>
+                                                            <td class="text-right">$<%=
+                                                                    l.montoNeto.toLocaleString('es-CL') %>
+                                                            </td>
+                                                        </tr>
+                                                        <% }) %>
+                                                </tbody>
+                                                <tfoot>
+                                                    <tr>
+                                                        <td colspan="4" class="text-right"><strong>Neto:</strong></td>
+                                                        <td class="text-right">$<%=
+                                                                orden.montoNeto.toLocaleString('es-CL') %>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td colspan="4" class="text-right"><strong>IVA (19%):</strong>
+                                                        </td>
+                                                        <td class="text-right">$<%=
+                                                                orden.montoIva.toLocaleString('es-CL') %>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td colspan="4" class="text-right"><strong>Total:</strong></td>
+                                                        <td class="text-right"
+                                                            style="color: var(--color-primary); font-weight:bold;">
+                                                            $<%= orden.montoTotal.toLocaleString('es-CL') %>
+                                                        </td>
+                                                    </tr>
+                                                </tfoot>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                    <!-- Información adicional -->
+                                    <% if (orden.descripcion || orden.notas) { %>
+                                        <div class="form-card" style="margin-bottom: var(--space-4);">
+                                            <% if (orden.descripcion) { %>
+                                                <div class="form-group">
+                                                    <label class="form-label">Descripción</label>
+                                                    <p>
+                                                        <%= orden.descripcion %>
+                                                    </p>
+                                                </div>
+                                                <% } %>
+                                                    <% if (orden.notas) { %>
+                                                        <div class="form-group">
+                                                            <label class="form-label">Notas</label>
+                                                            <p>
+                                                                <%= orden.notas %>
+                                                            </p>
+                                                        </div>
+                                                        <% } %>
+                                        </div>
+                                        <% } %>
+
+                                            <!-- Cambio de estado -->
+                                            <% if (orden.transicionesValidas.length> 0) { %>
+                                                <div class="form-card">
+                                                    <h3 class="form-section-title">Cambiar Estado</h3>
+                                                    <form method="post" action="/ordenes-compra/<%= orden.id %>/estado"
+                                                        style="display:flex; gap: var(--space-2); align-items:center; flex-wrap:wrap;">
+                                                        <% orden.transicionesValidas.forEach(estado=> { %>
+                                                            <button type="submit" name="nuevoEstado"
+                                                                value="<%= estado %>" class="btn btn--secondary">
+                                                                → <%= etiquetaEstado[estado] %>
+                                                            </button>
+                                                            <% }) %>
+                                                    </form>
+                                                </div>
+                                                <% } %>
+
+                    </main>
+            </div>
+    </body>
+
+    </html>

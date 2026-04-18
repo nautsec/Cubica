@@ -1,0 +1,107 @@
+<%- include('../../partials/head') %>
+
+    <body class="app">
+        <%- include('../../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Asistencia</h1>
+                                <span class="page-header__subtitle">Registros de asistencia del personal</span>
+                            </div>
+                        </div>
+
+                        <!-- Filtros -->
+                        <form method="GET" action="/rrhh/asistencia" class="filtros-form">
+                            <div class="filtros-form__grid">
+                                <div class="form-group">
+                                    <label class="form-label" for="periodo">Período (AAAAMM)</label>
+                                    <input type="text" id="periodo" name="periodo" class="form-input"
+                                        placeholder="Ej: 202506" maxlength="6" value="<%= filtroPeriodo %>">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="tipo">Tipo</label>
+                                    <select id="tipo" name="tipo" class="form-input">
+                                        <option value="">Todos</option>
+                                        <%
+                                            ['presente','ausente','licencia_medica','vacaciones','feriado','permiso'].forEach(op=>
+                                            { %>
+                                            <option value="<%= op %>" <%=filtroTipo===op ? 'selected' : '' %>>
+                                                <%= op.replace('_', ' ' ) %>
+                                            </option>
+                                            <% }) %>
+                                    </select>
+                                </div>
+                                <div class="form-group" style="align-self:flex-end;">
+                                    <button type="submit" class="btn btn--primary">Filtrar</button>
+                                    <a href="/rrhh/asistencia" class="btn btn--ghost">Limpiar</a>
+                                </div>
+                            </div>
+                        </form>
+
+                        <% if (registros.length===0) { %>
+                            <div class="empty-state">
+                                <p>No hay registros de asistencia para los filtros seleccionados.</p>
+                            </div>
+                            <% } else { %>
+                                <div class="table-wrapper">
+                                    <table class="table">
+                                        <thead>
+                                            <tr>
+                                                <th>Fecha</th>
+                                                <th>Empleado</th>
+                                                <th>Tipo</th>
+                                                <th>Horas Extra</th>
+                                                <th>Observaciones</th>
+                                                <th></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <% const badgeMap={ presente: 'badge--success' , ausente: 'badge--error' ,
+                                                licencia_medica: 'badge--warning' , vacaciones: 'badge--info' ,
+                                                feriado: 'badge--neutral' , permiso: 'badge--warning' , }; %>
+                                                <% registros.forEach(r=> { %>
+                                                    <tr>
+                                                        <td>
+                                                            <%= r.fecha %>
+                                                        </td>
+                                                        <td>
+                                                            <% if (r.empleado) { %>
+                                                                <a href="/rrhh/<%= r.empleadoId %>">
+                                                                    <%= r.empleado.nombre %>
+                                                                        <%= r.empleado.apellidoPaterno %>
+                                                                </a>
+                                                                <% } else { %>
+                                                                    #<%= r.empleadoId %>
+                                                                        <% } %>
+                                                        </td>
+                                                        <td>
+                                                            <span
+                                                                class="badge <%= badgeMap[r.tipo] ?? 'badge--neutral' %>">
+                                                                <%= r.tipo.replace('_', ' ' ) %>
+                                                            </span>
+                                                        </td>
+                                                        <td>
+                                                            <%= r.horasExtra> 0 ? r.horasExtra + ' hrs' : '—' %>
+                                                        </td>
+                                                        <td>
+                                                            <%= r.observaciones || '—' %>
+                                                        </td>
+                                                        <td>
+                                                            <a href="/rrhh/<%= r.empleadoId %>/asistencia"
+                                                                class="btn btn--ghost btn--sm">Ver</a>
+                                                        </td>
+                                                    </tr>
+                                                    <% }) %>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <% } %>
+
+                    </main>
+            </div>
+    </body>
+
+    </html>

@@ -53,6 +53,18 @@
                                                 <input class="input" type="text" id="concepto" name="concepto"
                                                     placeholder="Descripción del asiento" required />
                                             </div>
+
+                                            <div class="form-group">
+                                                <label class="form-label" for="tipo">
+                                                    Tipo de asiento <span class="form-label__req">*</span>
+                                                </label>
+                                                <select class="input" id="tipo" name="tipo" required>
+                                                    <option value="diario">Diario (operación normal)</option>
+                                                    <option value="ajuste">Ajuste</option>
+                                                    <option value="apertura">Apertura del ejercicio</option>
+                                                    <option value="cierre">Cierre del ejercicio</option>
+                                                </select>
+                                            </div>
                                         </div>
 
                                         <!-- Panel de cuadre en tiempo real -->

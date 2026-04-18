@@ -1,0 +1,80 @@
+<%- include('../../partials/head') %>
+
+    <body class="app">
+        <%- include('../../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Registrar Asistencia</h1>
+                                <span class="page-header__subtitle">
+                                    <%= empleado.nombre %>
+                                        <%= empleado.apellidoPaterno %>
+                                </span>
+                            </div>
+                        </div>
+
+                        <% if (errores.length> 0) { %>
+                            <div class="alert alert--error">
+                                <ul>
+                                    <% errores.forEach(e=> { %>
+                                        <li>
+                                            <%= e %>
+                                        </li>
+                                        <% }); %>
+                                </ul>
+                            </div>
+                            <% } %>
+
+                                <form method="POST" action="/rrhh/<%= empleado.id %>/asistencia/registrar"
+                                    class="form-card">
+
+                                    <div class="form-grid form-grid--2">
+                                        <div class="form-group">
+                                            <label class="form-label form-label--required" for="fecha">Fecha</label>
+                                            <input type="date" id="fecha" name="fecha" class="form-input" required
+                                                value="<%= new Date().toISOString().slice(0,10) %>">
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label form-label--required" for="tipo">Tipo de
+                                                asistencia</label>
+                                            <select id="tipo" name="tipo" class="form-select" required>
+                                                <option value="presente">Presente</option>
+                                                <option value="ausente">Ausente</option>
+                                                <option value="licencia_medica">Licencia médica</option>
+                                                <option value="vacaciones">Vacaciones</option>
+                                                <option value="feriado">Feriado</option>
+                                                <option value="permiso">Permiso</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label" for="horasExtra">Horas extra</label>
+                                            <input type="number" id="horasExtra" name="horasExtra" class="form-input"
+                                                min="0" max="24" value="0">
+                                            <span class="form-hint">Horas extra trabajadas ese día (recargo 50% CT art.
+                                                32)</span>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label" for="observaciones">Observaciones</label>
+                                            <textarea id="observaciones" name="observaciones" class="form-textarea"
+                                                rows="3" maxlength="500"></textarea>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-actions">
+                                        <a href="/rrhh/<%= empleado.id %>/asistencia"
+                                            class="btn btn--ghost">Cancelar</a>
+                                        <button type="submit" class="btn btn--primary">Guardar registro</button>
+                                    </div>
+                                </form>
+
+                    </main>
+            </div>
+    </body>
+
+    </html>

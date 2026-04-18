@@ -32,11 +32,8 @@
                                         <label class="form-label" for="rut">RUT</label>
                                         <input class="input" type="text" id="rut" name="rut" placeholder="76.354.771-K"
                                             maxlength="12" />
-                                    </div>
-
-                                    <div class="form-group">
-                                        <label class="form-label" for="tipo">Tipo de persona <span
-                                                class="form-label__req">*</span></label>
+                                        <span id="rutStatus" class="cliente-form__rut-status" aria-live="polite"></span>
+                                        class="form-label__req">*</span></label>
                                         <select class="input" id="tipo" name="tipo" required>
                                             <option value="persona_juridica">Persona Jurídica</option>
                                             <option value="persona_natural">Persona Natural</option>
@@ -79,30 +76,31 @@
                                     </div>
 
                                     <div class="form-group">
-                                        <label class="form-label" for="direccion">Dirección fiscal</label>
-                                        <textarea class="input" id="direccion" name="direccion" rows="3"
-                                            placeholder="Calle, número, ciudad"></textarea>
+                                        <label class="form-label" for="region">Región</label>
+                                        <input class="input" type="text" id="region" name="region"
+                                            placeholder="Región Metropolitana" />
                                     </div>
                                 </div>
-
                             </div>
 
-                            <!-- Notas -->
-                            <div class="card card--full">
-                                <h2 class="card__title">Notas internas</h2>
-                                <div class="form-group">
-                                    <textarea class="input" id="notas" name="notas" rows="3"
-                                        placeholder="Observaciones internas del cliente…"></textarea>
-                                </div>
-                            </div>
+            </div>
 
-                            <div class="form-actions">
-                                <button type="submit" class="btn btn--primary">Guardar cliente</button>
-                                <a href="/clientes" class="btn btn--ghost">Cancelar</a>
-                            </div>
-                        </form>
+            <!-- Notas -->
+            <div class="card card--full">
+                <h2 class="card__title">Notas internas</h2>
+                <div class="form-group">
+                    <textarea class="input" id="notas" name="notas" rows="3"
+                        placeholder="Observaciones internas del cliente…"></textarea>
+                </div>
+            </div>
 
-                    </main>
+            <div class="form-actions">
+                <button type="submit" class="btn btn--primary">Guardar cliente</button>
+                <a href="/clientes" class="btn btn--ghost">Cancelar</a>
+            </div>
+            </form>
+
+            </main>
             </div>
     </body>
     <script type="module" src="/js/clientes/crear.js" defer></script>

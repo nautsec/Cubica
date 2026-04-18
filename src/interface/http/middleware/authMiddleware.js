@@ -28,7 +28,9 @@ export function requireAuth(req, res, next) {
 export function requireRol(...roles) {
   return (req, res, next) => {
     const usuario = res.locals.usuario;
-    if (!usuario || !roles.includes(usuario.rol)) {
+    // Si no hay sesión activa, redirigir a login (no 403)
+    if (!usuario) return res.redirect('/login');
+    if (!roles.includes(usuario.rol)) {
       return res.status(403).render('403', {
         title: 'Acceso denegado',
         breadcrumb: [{ label: 'Error', href: '#' }],

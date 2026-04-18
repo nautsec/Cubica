@@ -373,3 +373,743 @@
         min-width: unset;
     }
 }
+
+/* ============================================================================
+   NUEVOS MÓDULOS: Estado de Resultados, Balance General, CxC, CxP, F29, Activos
+   ============================================================================ */
+
+/* ── KPI Cards ────────────────────────────────────────────────────────────── */
+.kpi-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.kpi-card {
+    flex: 1;
+    min-width: 180px;
+    padding: 1.25rem 1.5rem;
+    background: var(--surface-1, #fafafa);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.kpi-card--alerta {
+    border-color: #fca5a5;
+    background: #fff5f5;
+}
+
+.kpi-card__label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted, #6b7280);
+}
+
+.kpi-card__valor {
+    font-size: 1.5rem;
+    font-weight: 700;
+    font-family: var(--font-mono, 'Courier New', monospace);
+    color: var(--text, #111827);
+}
+
+.kpi-card--alerta .kpi-card__valor {
+    color: #b91c1c;
+}
+
+.kpi-card__hint {
+    font-size: 0.8rem;
+    color: var(--text-muted, #6b7280);
+}
+
+/* ── Estado de Resultados (EER) ───────────────────────────────────────────── */
+.eer-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.eer-seccion {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.eer-seccion__titulo {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.75rem;
+}
+
+.eer-seccion__titulo--ingreso {
+    color: var(--tipo-ingreso);
+}
+
+.eer-seccion__titulo--costo {
+    color: var(--tipo-costo);
+}
+
+.eer-seccion__titulo--gasto {
+    color: var(--tipo-gasto);
+}
+
+.eer-seccion__vacio {
+    font-size: 0.875rem;
+    color: var(--text-muted, #6b7280);
+    font-style: italic;
+}
+
+.eer-fila {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.3rem 0;
+    font-size: 0.9rem;
+}
+
+.eer-fila__codigo {
+    font-family: var(--font-mono, 'Courier New', monospace);
+    font-size: 0.8rem;
+    color: var(--text-muted, #6b7280);
+    min-width: 80px;
+}
+
+.eer-fila__nombre {
+    flex: 1;
+}
+
+.eer-fila__monto {
+    font-family: var(--font-mono, 'Courier New', monospace);
+    text-align: right;
+    min-width: 140px;
+}
+
+.eer-fila__monto--negativo {
+    color: var(--negativo);
+}
+
+.eer-subtotal {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--border);
+    margin-top: 0.75rem;
+    padding-top: 0.5rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.eer-subtotal__monto {
+    font-family: var(--font-mono, 'Courier New', monospace);
+}
+
+.eer-subtotal__monto--negativo {
+    color: var(--negativo);
+}
+
+.eer-resultado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    font-weight: 700;
+    font-size: 1rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.eer-resultado--bruta {
+    background: var(--surface-1, #fafafa);
+}
+
+.eer-resultado--neta {
+    background: var(--surface-2, #f3f4f6);
+    font-size: 1.1rem;
+}
+
+.eer-resultado__monto {
+    font-family: var(--font-mono, 'Courier New', monospace);
+}
+
+.eer-resultado__monto--positivo {
+    color: var(--tipo-ingreso);
+}
+
+.eer-resultado__monto--negativo {
+    color: var(--negativo);
+}
+
+/* ── Balance General ──────────────────────────────────────────────────────── */
+.balance-cuadre {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius);
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 1.25rem;
+}
+
+.balance-cuadre--ok {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+
+.balance-cuadre--error {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+}
+
+.balance-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+@media (max-width: 900px) {
+    .balance-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.balance-col {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.balance-col__titulo {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 0.75rem 1.25rem;
+    border-bottom: 2px solid currentColor;
+    margin: 0;
+}
+
+.balance-col__titulo--activo {
+    color: var(--tipo-activo);
+    background: #eff6ff;
+}
+
+.balance-col__titulo--pasivo {
+    color: var(--tipo-pasivo);
+    background: #fef2f2;
+}
+
+.balance-col__titulo--patrimonio {
+    color: var(--tipo-patrimonio);
+    background: #f5f3ff;
+}
+
+.balance-fila {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.4rem 1.25rem;
+    font-size: 0.875rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.balance-fila:last-of-type {
+    border-bottom: none;
+}
+
+.balance-fila__codigo {
+    font-family: var(--font-mono, 'Courier New', monospace);
+    font-size: 0.78rem;
+    color: var(--text-muted, #6b7280);
+    min-width: 70px;
+}
+
+.balance-fila__nombre {
+    flex: 1;
+}
+
+.balance-fila__monto {
+    font-family: var(--font-mono, 'Courier New', monospace);
+    text-align: right;
+    min-width: 120px;
+}
+
+.balance-subtotal {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 1.25rem;
+    background: var(--surface-1, #fafafa);
+    font-weight: 600;
+    font-size: 0.875rem;
+    border-top: 1px solid var(--border);
+}
+
+.balance-total {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.75rem 1.25rem;
+    background: var(--surface-2, #f3f4f6);
+    font-weight: 700;
+    font-size: 0.95rem;
+    border-top: 2px solid var(--border);
+}
+
+.balance-total__monto {
+    font-family: var(--font-mono, 'Courier New', monospace);
+}
+
+/* ── Badges de estado CxC / CxP ──────────────────────────────────────────── */
+.badge--vencida {
+    background: #b91c1c;
+    color: #fff;
+    font-size: 0.72rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+.badge--urgente {
+    background: #d97706;
+    color: #fff;
+    font-size: 0.72rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+.badge--ok {
+    background: #15803d;
+    color: #fff;
+    font-size: 0.72rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+.badge--estado-pendiente {
+    background: #f59e0b;
+    color: #fff;
+    font-size: 0.72rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+.badge--estado-vencido {
+    background: #dc2626;
+    color: #fff;
+    font-size: 0.72rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+.badge--estado-pagado {
+    background: #16a34a;
+    color: #fff;
+    font-size: 0.72rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+.badge--estado-registro {
+    background: #6366f1;
+    color: #fff;
+    font-size: 0.72rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+.badge--estado-pendiente {
+    background: #f59e0b;
+    color: #fff;
+    font-size: 0.72rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+/* ── Declaración IVA F29 ──────────────────────────────────────────────────── */
+.f29-resumen {
+    background: var(--surface-1, #fafafa);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    max-width: 520px;
+    margin-bottom: 1.5rem;
+}
+
+.f29-fila {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+    font-size: 0.9rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.f29-fila:last-child {
+    border-bottom: none;
+}
+
+.f29-fila__label {
+    color: var(--text-muted, #6b7280);
+}
+
+.f29-fila__valor {
+    font-family: var(--font-mono, 'Courier New', monospace);
+    font-weight: 600;
+}
+
+.f29-fila__valor--debito {
+    color: var(--tipo-pasivo);
+}
+
+.f29-fila__valor--credito {
+    color: var(--tipo-ingreso);
+}
+
+.f29-separador {
+    height: 1px;
+    background: var(--border);
+    margin: 0.75rem 0;
+}
+
+.f29-resultado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius);
+    font-weight: 700;
+    font-size: 1rem;
+    margin-top: 0.5rem;
+}
+
+.f29-resultado--pagar {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+.f29-resultado--remanente {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+
+.f29-resultado__monto {
+    font-family: var(--font-mono, 'Courier New', monospace);
+    font-size: 1.2rem;
+}
+
+.section-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text, #111827);
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 2px solid var(--border);
+}
+
+/* ── Activos Fijos ────────────────────────────────────────────────────────── */
+.badge--metodo-lineal {
+    background: #3b82f6;
+    color: #fff;
+    font-size: 0.7rem;
+    padding: 0.15rem 0.45rem;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+.badge--metodo-acelerada {
+    background: #8b5cf6;
+    color: #fff;
+    font-size: 0.7rem;
+    padding: 0.15rem 0.45rem;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+.badge--depreciado {
+    background: #9ca3af;
+    color: #fff;
+    font-size: 0.7rem;
+    padding: 0.15rem 0.45rem;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+.badge--activo-fijo {
+    background: #16a34a;
+    color: #fff;
+    font-size: 0.7rem;
+    padding: 0.15rem 0.45rem;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+.ficha-activo {
+    background: var(--surface-1, #fafafa);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.ficha-activo__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.25rem;
+}
+
+.ficha-activo__campo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.ficha-activo__campo--destacado {
+    background: var(--surface-2, #f3f4f6);
+    border-radius: var(--radius);
+    padding: 0.75rem 1rem;
+}
+
+.ficha-activo__label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted, #6b7280);
+}
+
+.ficha-activo__valor {
+    font-size: 0.95rem;
+}
+
+.ficha-activo__valor--monto {
+    font-family: var(--font-mono, 'Courier New', monospace);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.ficha-activo__valor--negativo {
+    color: var(--negativo);
+}
+
+.ficha-activo__valor--libro {
+    color: var(--tipo-activo);
+    font-size: 1.2rem;
+}
+
+.activo-preview {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.85rem 1.25rem;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: var(--radius);
+    margin-bottom: 1rem;
+}
+
+.activo-preview__label {
+    font-size: 0.875rem;
+    color: #1d4ed8;
+    font-weight: 500;
+}
+
+.activo-preview__monto {
+    font-family: var(--font-mono, 'Courier New', monospace);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #1d4ed8;
+}
+
+.form-card__titulo {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.alert--info {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+}
+
+/* ── Form grids ───────────────────────────────────────────────────────────── */
+.form-grid {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.form-grid--2 {
+    grid-template-columns: 1fr 1fr;
+}
+
+.form-grid--3 {
+    grid-template-columns: 1fr 1fr 1fr;
+}
+
+@media (max-width: 640px) {
+
+    .form-grid--2,
+    .form-grid--3 {
+        grid-template-columns: 1fr;
+    }
+
+    .kpi-row {
+        flex-direction: column;
+    }
+}
+
+/* ── Plan de Cuentas — niveles de indentación ─────────────────────────────── */
+.plan-cuentas__nivel--1 {
+    background: var(--surface-2, #f3f4f6);
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+
+.plan-cuentas__nivel--2 {
+    background: var(--surface-1, #fafafa);
+    font-weight: 600;
+}
+
+.plan-cuentas__nivel--3 {
+    padding-left: 3.5rem;
+}
+
+.plan-cuentas__nivel--4 {
+    padding-left: 5rem;
+    font-size: 0.88rem;
+}
+
+/* Cabecera de columnas del árbol */
+.plan-cuentas__cabecera {
+    display: grid;
+    grid-template-columns: 20px 140px 1fr auto auto auto;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 1rem;
+    background: var(--surface-2, #f3f4f6);
+    border: 1px solid var(--border);
+    border-bottom: 2px solid var(--border);
+    border-radius: var(--radius) var(--radius) 0 0;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted, #6b7280);
+}
+
+/* Badges de naturaleza contable */
+.plan-cuentas__naturaleza--deudora {
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-size: 0.7rem;
+    padding: 0.15rem 0.45rem;
+    border-radius: 999px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.plan-cuentas__naturaleza--acreedora {
+    background: #fce7f3;
+    color: #be185d;
+    font-size: 0.7rem;
+    padding: 0.45rem 0.45rem;
+    border-radius: 999px;
+    font-weight: 600;
+    white-space: nowrap;
+    padding: 0.15rem 0.45rem;
+}
+
+/* ── Formulario de asiento — tabla de líneas ──────────────────────────────── */
+.asiento-form__tabla {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.asiento-form__tabla th {
+    background: var(--surface-2, #f3f4f6);
+    padding: 0.6rem 0.75rem;
+    text-align: left;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted, #6b7280);
+    border-bottom: 2px solid var(--border);
+}
+
+.asiento-form__tabla td {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+}
+
+.asiento-form__tabla tr:last-child td {
+    border-bottom: none;
+}
+
+/* ── Barra de totales del asiento ─────────────────────────────────────────── */
+.asiento-form__totales {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0.75rem 1rem;
+    background: var(--surface-2, #f3f4f6);
+    border-top: 2px solid var(--border);
+    border-radius: 0 0 var(--radius) var(--radius);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.asiento-form__totales-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.asiento-form__totales-monto {
+    font-family: var(--font-mono, 'Courier New', monospace);
+    font-size: 1rem;
+}
+
+/* ── Estado de cuadre del asiento ─────────────────────────────────────────── */
+.asiento-form__estado {
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--radius);
+    font-size: 0.85rem;
+    font-weight: 700;
+    background: var(--surface-2, #f3f4f6);
+    color: var(--text-muted, #6b7280);
+}
+
+.asiento-form__estado--cuadrado {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.asiento-form__estado--descuadrado {
+    background: #fee2e2;
+    color: #991b1b;
+}

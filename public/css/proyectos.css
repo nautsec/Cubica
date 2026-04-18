@@ -6,10 +6,74 @@
 /* ---- Modal overlay ---- */
 .modal-overlay {
     display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.45);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-4);
 }
 
 .modal-overlay--visible {
     display: flex;
+}
+
+.modal {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    width: 100%;
+    max-width: 560px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+}
+
+.modal__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-4) var(--space-5);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.modal__title {
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    color: var(--color-text-primary);
+    margin: 0;
+}
+
+.modal__close {
+    background: none;
+    border: none;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-base);
+    cursor: pointer;
+    padding: var(--space-1);
+    border-radius: var(--radius-md);
+    line-height: 1;
+}
+
+.modal__close:hover {
+    color: var(--color-text-primary);
+    background-color: var(--color-border-light);
+}
+
+.modal__body {
+    padding: var(--space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+.modal__footer {
+    display: flex;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    border-top: 1px solid var(--color-border);
+    justify-content: flex-end;
 }
 
 /* ---- Badges de estado de proyecto ---- */
@@ -17,7 +81,7 @@
     display: inline-flex;
     align-items: center;
     padding: var(--space-1) var(--space-3);
-    border-radius: var(--radius-full, 9999px);
+    border-radius: var(--radius-full);
     font-size: var(--font-size-xs);
     font-weight: 600;
     text-transform: capitalize;
@@ -118,14 +182,14 @@
     flex: 1;
     height: 10px;
     background-color: var(--color-border-light, #e2e8f0);
-    border-radius: var(--radius-full, 9999px);
+    border-radius: var(--radius-full);
     overflow: hidden;
 }
 
 .horas-progress__fill {
     height: 100%;
     background-color: var(--color-accent);
-    border-radius: var(--radius-full, 9999px);
+    border-radius: var(--radius-full);
     transition: width 0.4s ease;
 }
 
@@ -202,75 +266,6 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     gap: var(--space-3) var(--space-4);
-}
-
-/* ---- Modal de edición de tarea ---- */
-.modal-overlay {
-    position: fixed;
-    inset: 0;
-    background-color: rgba(0, 0, 0, 0.45);
-    z-index: 100;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: var(--space-4);
-}
-
-.modal {
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    width: 100%;
-    max-width: 560px;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
-}
-
-.modal__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: var(--space-4) var(--space-5);
-    border-bottom: 1px solid var(--color-border);
-}
-
-.modal__title {
-    font-size: var(--font-size-base);
-    font-weight: 600;
-    color: var(--color-text-primary);
-    margin: 0;
-}
-
-.modal__close {
-    background: none;
-    border: none;
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-base);
-    cursor: pointer;
-    padding: var(--space-1);
-    border-radius: var(--radius-md);
-    line-height: 1;
-}
-
-.modal__close:hover {
-    color: var(--color-text-primary);
-    background-color: var(--color-border-light);
-}
-
-.modal__body {
-    padding: var(--space-5);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    max-height: 60vh;
-    overflow-y: auto;
-}
-
-.modal__footer {
-    display: flex;
-    gap: var(--space-3);
-    padding: var(--space-4) var(--space-5);
-    border-top: 1px solid var(--color-border);
-    justify-content: flex-end;
 }
 
 /* ---- Botón icono peligroso ---- */

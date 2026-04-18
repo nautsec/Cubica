@@ -1,0 +1,244 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Declaración IVA — Formulario 29</h1>
+                                <span class="page-header__subtitle">Resumen mensual de débito y crédito fiscal (SII
+                                    Chile — IVA 19%)</span>
+                            </div>
+                        </div>
+
+                        <!-- Filtro de periodo -->
+                        <form method="GET" action="/contabilidad/declaracion-iva" class="filtros-bar">
+                            <div class="form-group form-group--inline">
+                                <label class="form-label" for="filtro-periodo">Período</label>
+                                <input class="input" type="month" id="filtro-periodo" name="periodo"
+                                    value="<%= filtroPeriodo %>" />
+                            </div>
+                            <button type="submit" class="btn btn--primary">Calcular</button>
+                        </form>
+
+                        <% if (errores.length> 0) { %>
+                            <div class="alert alert--error">
+                                <% errores.forEach(e=> { %><p>
+                                        <%= e %>
+                                    </p>
+                                    <% }) %>
+                            </div>
+                            <% } %>
+
+                                <% if (declaracion) { %>
+
+                                    <!-- Resumen F29 -->
+                                    <div class="f29-resumen">
+                                        <div class="f29-fila">
+                                            <span class="f29-fila__label">Período declarado</span>
+                                            <span class="f29-fila__valor">
+                                                <%= declaracion.periodo %>
+                                            </span>
+                                        </div>
+                                        <div class="f29-fila">
+                                            <span class="f29-fila__label">Total ventas netas</span>
+                                            <span class="f29-fila__valor">
+                                                <%= declaracion.totalVentasNeto.toLocaleString('es-CL', {
+                                                    style: 'currency' , currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                            </span>
+                                        </div>
+                                        <div class="f29-fila">
+                                            <span class="f29-fila__label">Débito fiscal (IVA ventas)</span>
+                                            <span class="f29-fila__valor f29-fila__valor--debito">
+                                                <%= declaracion.debitoFiscal.toLocaleString('es-CL', { style: 'currency'
+                                                    , currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                            </span>
+                                        </div>
+                                        <div class="f29-separador"></div>
+                                        <div class="f29-fila">
+                                            <span class="f29-fila__label">Total compras netas</span>
+                                            <span class="f29-fila__valor">
+                                                <%= declaracion.totalComprasNeto.toLocaleString('es-CL', {
+                                                    style: 'currency' , currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                            </span>
+                                        </div>
+                                        <div class="f29-fila">
+                                            <span class="f29-fila__label">Crédito fiscal (IVA compras)</span>
+                                            <span class="f29-fila__valor f29-fila__valor--credito">
+                                                <%= declaracion.creditoFiscal.toLocaleString('es-CL', {
+                                                    style: 'currency' , currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                            </span>
+                                        </div>
+                                        <div class="f29-separador"></div>
+                                        <% if (declaracion.ivaPagar> 0) { %>
+                                            <div class="f29-resultado f29-resultado--pagar">
+                                                <span>IVA a pagar al SII</span>
+                                                <span class="f29-resultado__monto">
+                                                    <%= declaracion.ivaPagar.toLocaleString('es-CL', { style: 'currency'
+                                                        , currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                                </span>
+                                            </div>
+                                            <% } else { %>
+                                                <div class="f29-resultado f29-resultado--remanente">
+                                                    <span>Remanente crédito fiscal</span>
+                                                    <span class="f29-resultado__monto">
+                                                        <%= declaracion.remanenteCredito.toLocaleString('es-CL', {
+                                                            style: 'currency' , currency: 'CLP' , maximumFractionDigits:
+                                                            0 }) %>
+                                                    </span>
+                                                </div>
+                                                <% } %>
+                                    </div>
+
+                                    <!-- Detalle Ventas -->
+                                    <h2 class="section-title" style="margin-top:2rem">Ventas del Período (<%=
+                                            declaracion.ventas.length %>)</h2>
+                                    <% if (declaracion.ventas.length===0) { %>
+                                        <p class="empty-state__text">Sin facturas emitidas en este período.</p>
+                                        <% } else { %>
+                                            <div class="table-card">
+                                                <div class="table-wrapper">
+                                                    <table class="data-table">
+                                                        <thead>
+                                                            <tr>
+                                                                <th class="data-table__th">N° Factura</th>
+                                                                <th class="data-table__th">Cliente</th>
+                                                                <th class="data-table__th">Fecha</th>
+                                                                <th class="data-table__th data-table__th--right">Neto
+                                                                </th>
+                                                                <th class="data-table__th data-table__th--right">IVA 19%
+                                                                </th>
+                                                                <th class="data-table__th data-table__th--right">Total
+                                                                </th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <% declaracion.ventas.forEach(v=> { %>
+                                                                <tr class="data-table__row">
+                                                                    <td class="data-table__td data-table__td--mono">
+                                                                        <%= v.numero %>
+                                                                    </td>
+                                                                    <td class="data-table__td">
+                                                                        <%= v.clienteNombre %>
+                                                                    </td>
+                                                                    <td class="data-table__td">
+                                                                        <%= new
+                                                                            Date(v.fechaEmision).toLocaleDateString('es-CL')
+                                                                            %>
+                                                                    </td>
+                                                                    <td
+                                                                        class="data-table__td data-table__td--right data-table__td--mono">
+                                                                        <%= v.neto.toLocaleString('es-CL', {
+                                                                            style: 'currency' , currency: 'CLP' ,
+                                                                            maximumFractionDigits: 0 }) %>
+                                                                    </td>
+                                                                    <td
+                                                                        class="data-table__td data-table__td--right data-table__td--mono">
+                                                                        <%= v.iva.toLocaleString('es-CL', {
+                                                                            style: 'currency' , currency: 'CLP' ,
+                                                                            maximumFractionDigits: 0 }) %>
+                                                                    </td>
+                                                                    <td
+                                                                        class="data-table__td data-table__td--right data-table__td--mono">
+                                                                        <%= (typeof v.calcularTotal==='function' ?
+                                                                            v.calcularTotal() :
+                                                                            0).toLocaleString('es-CL', {
+                                                                            style: 'currency' , currency: 'CLP' ,
+                                                                            maximumFractionDigits: 0 }) %>
+                                                                    </td>
+                                                                </tr>
+                                                                <% }) %>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                            <% } %>
+
+                                                <!-- Detalle Compras -->
+                                                <h2 class="section-title" style="margin-top:2rem">Compras del Período (
+                                                    <%= declaracion.compras.length %>)</h2>
+                                                <% if (declaracion.compras.length===0) { %>
+                                                    <p class="empty-state__text">Sin compras registradas en este
+                                                        período.</p>
+                                                    <% } else { %>
+                                                        <div class="table-card">
+                                                            <div class="table-wrapper">
+                                                                <table class="data-table">
+                                                                    <thead>
+                                                                        <tr>
+                                                                            <th class="data-table__th">Proveedor</th>
+                                                                            <th class="data-table__th">RUT</th>
+                                                                            <th class="data-table__th">Folio</th>
+                                                                            <th class="data-table__th">Fecha</th>
+                                                                            <th
+                                                                                class="data-table__th data-table__th--right">
+                                                                                Neto</th>
+                                                                            <th
+                                                                                class="data-table__th data-table__th--right">
+                                                                                IVA</th>
+                                                                            <th
+                                                                                class="data-table__th data-table__th--right">
+                                                                                Total</th>
+                                                                        </tr>
+                                                                    </thead>
+                                                                    <tbody>
+                                                                        <% declaracion.compras.forEach(c=> { %>
+                                                                            <tr class="data-table__row">
+                                                                                <td class="data-table__td">
+                                                                                    <%= c.nombreProveedor %>
+                                                                                </td>
+                                                                                <td
+                                                                                    class="data-table__td data-table__td--mono">
+                                                                                    <%= c.rutProveedor %>
+                                                                                </td>
+                                                                                <td
+                                                                                    class="data-table__td data-table__td--mono">
+                                                                                    <%= c.folio %>
+                                                                                </td>
+                                                                                <td class="data-table__td">
+                                                                                    <%= new
+                                                                                        Date(c.fechaEmision).toLocaleDateString('es-CL')
+                                                                                        %>
+                                                                                </td>
+                                                                                <td
+                                                                                    class="data-table__td data-table__td--right data-table__td--mono">
+                                                                                    <%= (c.montoNeto ??
+                                                                                        0).toLocaleString('es-CL', {
+                                                                                        style: 'currency' ,
+                                                                                        currency: 'CLP' ,
+                                                                                        maximumFractionDigits: 0 }) %>
+                                                                                </td>
+                                                                                <td
+                                                                                    class="data-table__td data-table__td--right data-table__td--mono">
+                                                                                    <%= (c.montoIva ??
+                                                                                        0).toLocaleString('es-CL', {
+                                                                                        style: 'currency' ,
+                                                                                        currency: 'CLP' ,
+                                                                                        maximumFractionDigits: 0 }) %>
+                                                                                </td>
+                                                                                <td
+                                                                                    class="data-table__td data-table__td--right data-table__td--mono">
+                                                                                    <%= (c.montoTotal ??
+                                                                                        0).toLocaleString('es-CL', {
+                                                                                        style: 'currency' ,
+                                                                                        currency: 'CLP' ,
+                                                                                        maximumFractionDigits: 0 }) %>
+                                                                                </td>
+                                                                            </tr>
+                                                                            <% }) %>
+                                                                    </tbody>
+                                                                </table>
+                                                            </div>
+                                                        </div>
+                                                        <% } %>
+
+                                                            <% } %> <!-- /declaracion -->
+
+                    </main>
+            </div>
+    </body>
+
+    </html>

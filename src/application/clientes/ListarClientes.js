@@ -4,7 +4,7 @@ export class ListarClientes {
     this.repo = repo;
   }
 
-  /** @param {{ estado?: string, tipo?: string }} [filtros] */
+  /** @param {{ estado?: string, tipo?: string, busqueda?: string }} [filtros] */
   async ejecutar(filtros = {}) {
     return this.repo.listar(filtros);
   }

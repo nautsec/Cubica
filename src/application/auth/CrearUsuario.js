@@ -25,7 +25,7 @@ export class CrearUsuario {
     if (existente) throw new Error(`El email ${email} ya está registrado.`);
 
     const passwordHash = await hashPassword(password);
-    const usuario = new Usuario({ nombre, email, passwordHash, rol: rol ?? 'operador' });
+    const usuario = new Usuario({ nombre, email, passwordHash, rol: rol ?? 'operaciones' });
     await this.usuarioRepo.guardar(usuario);
     return usuario;
   }
