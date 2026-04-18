@@ -100,35 +100,62 @@ export const crear = async (req, res) => {
 };
 
 export const detalle = async (req, res) => {
-  const { proyecto, tareas, facturas, financiero } = await obtenerProyecto.ejecutar(req.params.id);
+  try {
+    const { proyecto, tareas, facturas, financiero } = await obtenerProyecto.ejecutar(req.params.id);
 
-  const totalHorasEstimadas = tareas.reduce((sum, t) => sum + (t.horasEstimadas || 0), 0);
-  const totalHorasReales = tareas.reduce((sum, t) => sum + (t.horasReales || 0), 0);
+    const totalHorasEstimadas = tareas.reduce((sum, t) => sum + (t.horasEstimadas || 0), 0);
+    const totalHorasReales = tareas.reduce((sum, t) => sum + (t.horasReales || 0), 0);
+    const pctAvanceHoras = totalHorasEstimadas > 0
+      ? Math.min(100, Math.round((totalHorasReales / totalHorasEstimadas) * 100))
+      : 0;
 
-  // Facturas disponibles para vincular: no vinculadas aún Y del mismo cliente que el proyecto
-  const todasFacturas = await listarFacturas.ejecutar({});
-  const facturasDisponibles = todasFacturas.filter(
-    (f) =>
-      !proyecto.facturaIds.includes(f.id) &&
-      (proyecto.clienteId === null || f.clienteId === proyecto.clienteId),
-  );
+    // Mapear facturas vinculadas a objetos de vista (sin exponer métodos de dominio a la plantilla)
+    const facturasVm = facturas.map((f) => ({
+      id: f.id,
+      numero: f.numero,
+      clienteNombre: f.clienteNombre,
+      estado: f.estado,
+      totalFormateado: f.calcularTotal().toLocaleString('es-CL', { minimumFractionDigits: 0 }),
+    }));
 
-  res.render('proyectos/detalle', {
-    title: proyecto.nombre,
-    breadcrumb: [
-      ...BREADCRUMB_BASE,
-      { label: 'Listado', href: '/proyectos' },
-      { label: proyecto.nombre, href: `/proyectos/${proyecto.id}` },
-    ],
-    extraCss: EXTRA_CSS,
-    proyecto,
-    tareas,
-    facturas,
-    facturasDisponibles,
-    financiero,
-    totalHorasEstimadas,
-    totalHorasReales,
-  });
+    // Facturas disponibles para vincular: no vinculadas aún Y del mismo cliente que el proyecto
+    const todasFacturas = await listarFacturas.ejecutar({});
+    const facturasDisponiblesVm = todasFacturas
+      .filter(
+        (f) =>
+          !proyecto.facturaIds.includes(f.id) &&
+          (proyecto.clienteId === null || f.clienteId === proyecto.clienteId),
+      )
+      .map((f) => ({
+        id: f.id,
+        numero: f.numero,
+        clienteNombre: f.clienteNombre,
+        totalFormateado: f.calcularTotal().toLocaleString('es-CL', { minimumFractionDigits: 0 }),
+      }));
+
+    res.render('proyectos/detalle', {
+      title: proyecto.nombre,
+      breadcrumb: [
+        ...BREADCRUMB_BASE,
+        { label: 'Listado', href: '/proyectos' },
+        { label: proyecto.nombre, href: `/proyectos/${proyecto.id}` },
+      ],
+      extraCss: EXTRA_CSS,
+      proyecto,
+      tareas,
+      facturas: facturasVm,
+      facturasDisponibles: facturasDisponiblesVm,
+      financiero,
+      totalHorasEstimadas,
+      totalHorasReales,
+      pctAvanceHoras,
+    });
+  } catch (err) {
+    if (err.message.includes('no encontrado')) {
+      return res.status(404).render('errors/404', { title: 'Proyecto no encontrado' });
+    }
+    throw err;
+  }
 };
 
 export const formularioEditar = async (req, res) => {
@@ -214,36 +241,46 @@ export const crearTareaAction = async (req, res) => {
   const { id } = req.params;
   const { titulo, descripcion, responsable, fechaVencimiento, horasEstimadas } = req.body;
 
-  await crearTarea.ejecutar(id, {
-    titulo,
-    descripcion,
-    responsable,
-    fechaVencimiento: fechaVencimiento || null,
-    horasEstimadas: horasEstimadas ? Number(horasEstimadas) : 0,
-  });
-
-  res.redirect(`/proyectos/${id}`);
+  try {
+    await crearTarea.ejecutar(id, {
+      titulo,
+      descripcion,
+      responsable,
+      fechaVencimiento: fechaVencimiento || null,
+      horasEstimadas: horasEstimadas ? Number(horasEstimadas) : 0,
+    });
+    res.redirect(`/proyectos/${id}`);
+  } catch (err) {
+    res.redirect(`/proyectos/${id}?error=${encodeURIComponent(err.message)}`);
+  }
 };
 
 export const actualizarTareaAction = async (req, res) => {
   const { id, tareaId } = req.params;
   const { titulo, descripcion, estado, responsable, fechaVencimiento, horasEstimadas, horasReales } = req.body;
 
-  await actualizarTarea.ejecutar(tareaId, {
-    titulo,
-    descripcion,
-    estado,
-    responsable,
-    fechaVencimiento: fechaVencimiento || null,
-    horasEstimadas: horasEstimadas !== undefined ? Number(horasEstimadas) : undefined,
-    horasReales: horasReales !== undefined ? Number(horasReales) : undefined,
-  });
-
-  res.redirect(`/proyectos/${id}`);
+  try {
+    await actualizarTarea.ejecutar(tareaId, {
+      titulo,
+      descripcion,
+      estado,
+      responsable,
+      fechaVencimiento: fechaVencimiento || null,
+      horasEstimadas: horasEstimadas !== undefined ? Number(horasEstimadas) : undefined,
+      horasReales: horasReales !== undefined ? Number(horasReales) : undefined,
+    });
+    res.redirect(`/proyectos/${id}`);
+  } catch (err) {
+    res.redirect(`/proyectos/${id}?error=${encodeURIComponent(err.message)}`);
+  }
 };
 
 export const eliminarTareaAction = async (req, res) => {
   const { id, tareaId } = req.params;
-  await eliminarTarea.ejecutar(tareaId);
-  res.redirect(`/proyectos/${id}`);
+  try {
+    await eliminarTarea.ejecutar(tareaId);
+    res.redirect(`/proyectos/${id}`);
+  } catch (err) {
+    res.redirect(`/proyectos/${id}?error=${encodeURIComponent(err.message)}`);
+  }
 };

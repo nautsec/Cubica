@@ -9,7 +9,7 @@ export class CrearCliente {
   /**
    * @param {{ codigo: string, nombre: string, rut?: string, tipo: string,
    *           giro?: string, email?: string, telefono?: string,
-   *           direccion?: string, comuna?: string,
+   *           direccion?: string, comuna?: string, region?: string,
    *           contacto?: string, estado?: string, notas?: string }} dto
    */
   async ejecutar(dto) {
@@ -23,10 +23,20 @@ export class CrearCliente {
       telefono: dto.telefono || null,
       direccion: dto.direccion || null,
       comuna: dto.comuna || null,
+      region: dto.region || null,
       contacto: dto.contacto || null,
       estado: dto.estado ?? 'activo',
       notas: dto.notas || null,
     });
+
+    cliente.validar();
+
+    // RUT único (si se proporcionó)
+    if (cliente.rut) {
+      const existente = await this.repo.buscarPorRut(cliente.rut);
+      if (existente) throw new Error(`Ya existe un cliente con el RUT ${cliente.rut}.`);
+    }
+
     return this.repo.guardar(cliente);
   }
 }

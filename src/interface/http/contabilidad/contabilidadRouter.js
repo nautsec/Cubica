@@ -9,6 +9,16 @@ import {
   libroMayor,
   balanceComprobacion,
   seedHandler,
+  estadoResultados,
+  balanceGeneral,
+  cuentasPorCobrar,
+  cuentasPorPagar,
+  declaracionIVA,
+  activosFijos,
+  formularioCrearActivoFijo,
+  crearActivoFijoHandler,
+  detalleActivoFijo,
+  registrarDepreciacionHandler,
 } from './ContabilidadController.js';
 import { requireRol } from '../middleware/authMiddleware.js';
 
@@ -33,6 +43,28 @@ router.get('/libro-mayor', libroMayor);
 
 // Balance de Comprobación
 router.get('/balance', balanceComprobacion);
+
+// Estado de Resultados
+router.get('/estado-resultados', estadoResultados);
+
+// Balance General
+router.get('/balance-general', balanceGeneral);
+
+// Cuentas por Cobrar
+router.get('/cuentas-por-cobrar', cuentasPorCobrar);
+
+// Cuentas por Pagar
+router.get('/cuentas-por-pagar', cuentasPorPagar);
+
+// Declaración IVA F29
+router.get('/declaracion-iva', declaracionIVA);
+
+// Activos Fijos
+router.get('/activos-fijos', activosFijos);
+router.get('/activos-fijos/nuevo', formularioCrearActivoFijo);
+router.post('/activos-fijos', crearActivoFijoHandler);
+router.get('/activos-fijos/:id', detalleActivoFijo);
+router.post('/activos-fijos/:id/depreciacion', registrarDepreciacionHandler);
 
 // Seed Plan de Cuentas SII — solo admin
 router.post('/seed', requireRol('administracion'), seedHandler);

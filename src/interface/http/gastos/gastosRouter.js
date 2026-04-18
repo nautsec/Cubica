@@ -5,8 +5,6 @@ import {
   crear,
   formularioImportar,
   importarCsvAction,
-  formularioSincronizar,
-  sincronizarRcv,
   eliminar,
 } from './GastosController.js';
 import { requireRol } from '../middleware/authMiddleware.js';
@@ -21,8 +19,6 @@ router.get('/nuevo', formularioCrear);
 router.post('/nuevo', crear);
 router.get('/importar', formularioImportar);
 router.post('/importar', importarCsvAction);
-router.get('/sincronizar', formularioSincronizar);
-router.post('/sincronizar', sincronizarRcv);
 router.post('/:id/eliminar', eliminar);
 
 export default router;

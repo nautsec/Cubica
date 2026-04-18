@@ -9,6 +9,10 @@ const CuentaContableModel = sequelize.define('CuentaContable', {
     type: DataTypes.ENUM('activo', 'pasivo', 'patrimonio', 'ingreso', 'costo', 'gasto'),
     allowNull: false,
   },
+  naturaleza: {
+    type: DataTypes.ENUM('deudora', 'acreedora'),
+    allowNull: true,
+  },
   nivel: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 1 },
   codigoPadre: { type: DataTypes.STRING(30), allowNull: true, defaultValue: null },
   esDetalle: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },

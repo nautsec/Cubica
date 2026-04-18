@@ -16,6 +16,7 @@ export class SequelizeAsientoRepository extends IAsientoRepository {
       fecha: data.fecha,
       concepto: data.concepto,
       estado: data.estado,
+      tipo: data.tipo ?? 'diario',
       periodo: data.periodo,
       lineas: (data.lineas ?? []).map(
         (l) => new LineaAsiento({ id: l.id, cuentaId: l.cuentaId, debe: l.debe, haber: l.haber })
@@ -34,14 +35,14 @@ export class SequelizeAsientoRepository extends IAsientoRepository {
 
       if (asiento.id) {
         await AsientoContableModel.update(
-          { fecha: asiento.fecha, concepto: asiento.concepto, estado: asiento.estado, periodo: asiento.periodo },
+          { fecha: asiento.fecha, concepto: asiento.concepto, estado: asiento.estado, tipo: asiento.tipo, periodo: asiento.periodo },
           { where: { id: asiento.id }, transaction: t }
         );
         await LineaAsientoModel.destroy({ where: { asientoId: asiento.id }, transaction: t });
         asientoModel = await AsientoContableModel.findByPk(asiento.id, { transaction: t });
       } else {
         asientoModel = await AsientoContableModel.create(
-          { fecha: asiento.fecha, concepto: asiento.concepto, estado: asiento.estado, periodo: asiento.periodo },
+          { fecha: asiento.fecha, concepto: asiento.concepto, estado: asiento.estado, tipo: asiento.tipo, periodo: asiento.periodo },
           { transaction: t }
         );
         // Generar numero correlativo con el ID asignado por la BD (sin race condition)
@@ -113,7 +114,10 @@ export class SequelizeAsientoRepository extends IAsientoRepository {
     }));
   }
 
-  async obtenerSaldosPorCuenta() {
+  async obtenerSaldosPorCuenta({ periodo } = {}) {
+    const asientoWhere = { estado: 'confirmado' };
+    if (periodo) asientoWhere.periodo = periodo;
+
     const rows = await LineaAsientoModel.findAll({
       attributes: [
         'cuentaId',
@@ -124,7 +128,7 @@ export class SequelizeAsientoRepository extends IAsientoRepository {
         {
           model: AsientoContableModel,
           as: 'asiento',
-          where: { estado: 'confirmado' },
+          where: asientoWhere,
           attributes: [],
         },
       ],

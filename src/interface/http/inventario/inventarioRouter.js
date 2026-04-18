@@ -14,12 +14,12 @@ import { requireRol } from '../middleware/authMiddleware.js';
 const inventarioRouter = Router();
 
 inventarioRouter.get('/', lista);
-inventarioRouter.get('/nuevo', formularioCrear);
-inventarioRouter.post('/nuevo', crear);
+inventarioRouter.get('/nuevo', requireRol('administracion', 'bodega'), formularioCrear);
+inventarioRouter.post('/nuevo', requireRol('administracion', 'bodega'), crear);
 inventarioRouter.get('/:id', detalle);
-inventarioRouter.get('/:id/editar', formularioEditar);
-inventarioRouter.post('/:id/editar', editar);
-inventarioRouter.post('/:id/movimiento', registrarMovimientoAction);
+inventarioRouter.get('/:id/editar', requireRol('administracion', 'bodega'), formularioEditar);
+inventarioRouter.post('/:id/editar', requireRol('administracion', 'bodega'), editar);
+inventarioRouter.post('/:id/movimiento', requireRol('administracion', 'bodega'), registrarMovimientoAction);
 inventarioRouter.post('/:id/eliminar', requireRol('administracion'), eliminar);
 
 export default inventarioRouter;

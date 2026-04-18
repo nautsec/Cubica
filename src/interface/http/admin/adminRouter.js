@@ -1,0 +1,52 @@
+import { Router } from 'express';
+import { requireAuth, requireRol } from '../middleware/authMiddleware.js';
+import {
+  empresa,
+  guardarEmpresa,
+  configuracion,
+  guardarConfiguracion,
+  plantillas,
+  nuevaPlantilla,
+  guardarPlantilla,
+  editarPlantilla,
+  actualizarPlantillaCtrl,
+  establecerDefault,
+  previsualizarPlantilla,
+  previsualizarPlantillaLive,
+  usuarios,
+  editarUsuario,
+  actualizarUsuario,
+  cambiarRolUsuario,
+} from './AdminController.js';
+
+const router = Router();
+
+// Nota: requireAuth y requireRol('administracion') aplicados en app.js
+// Se mantiene aquí como segunda capa de defensa (defense-in-depth)
+router.use(requireRol('administracion'));
+
+// Empresa (singleton)
+router.get('/empresa', empresa);
+router.post('/empresa', guardarEmpresa);
+
+// Configuración global
+router.get('/configuracion', configuracion);
+router.post('/configuracion', guardarConfiguracion);
+
+// Plantillas de documentos
+router.get('/plantillas', plantillas);
+router.get('/plantillas/nueva', nuevaPlantilla);
+router.post('/plantillas/nueva', guardarPlantilla);
+router.post('/plantillas/preview-live', previsualizarPlantillaLive);
+router.get('/plantillas/:id/preview', previsualizarPlantilla);
+router.get('/plantillas/:id/editar', editarPlantilla);
+router.post('/plantillas/:id/editar', actualizarPlantillaCtrl);
+router.post('/plantillas/:id/default', establecerDefault);
+
+// Gestión de usuarios
+router.get('/usuarios', usuarios);
+router.get('/usuarios/:id/editar', editarUsuario);
+router.post('/usuarios/:id/editar', actualizarUsuario);
+router.post('/usuarios/:id/rol', cambiarRolUsuario);
+
+export default router;

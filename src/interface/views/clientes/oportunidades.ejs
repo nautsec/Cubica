@@ -1,0 +1,132 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Oportunidades</h1>
+                                <span class="page-header__subtitle">Pipeline de ventas CRM</span>
+                            </div>
+                            <% if (['administracion','comercial'].includes(locals.usuario?.rol)) { %>
+                                <a href="/clientes/oportunidades/nueva" class="btn btn--primary">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                        width="16" height="16">
+                                        <line x1="12" y1="5" x2="12" y2="19" />
+                                        <line x1="5" y1="12" x2="19" y2="12" />
+                                    </svg>
+                                    Nueva Oportunidad
+                                </a>
+                                <% } %>
+                        </div>
+
+                        <!-- Resumen pipeline -->
+                        <div class="status-bar">
+                            <% const
+                                etapas=['prospecto','calificacion','propuesta','negociacion','cerrada_ganada','cerrada_perdida'];
+                                const etapaLabels={ prospecto:'Prospecto', calificacion:'Calificación',
+                                propuesta:'Propuesta', negociacion:'Negociación', cerrada_ganada:'Ganadas',
+                                cerrada_perdida:'Perdidas' }; %>
+                                <a href="/clientes/oportunidades"
+                                    class="status-bar__item <%= filtroEtapa === '' ? 'status-bar__item--active' : '' %>">
+                                    Todas <span class="badge">
+                                        <%= oportunidades.length %>
+                                    </span>
+                                </a>
+                                <% etapas.forEach(e=> { %>
+                                    <a href="/clientes/oportunidades?etapa=<%= e %>"
+                                        class="status-bar__item oportunidad-etapa--<%= e %> <%= filtroEtapa === e ? 'status-bar__item--active' : '' %>">
+                                        <%= etapaLabels[e] %>
+                                            <span class="badge">
+                                                <%= oportunidades.filter(o=> o.etapa === e).length %>
+                                            </span>
+                                    </a>
+                                    <% }) %>
+                        </div>
+
+                        <!-- Total estimado -->
+                        <div class="card card--full oportunidad-resumen">
+                            <span class="oportunidad-resumen__label">Valor total estimado</span>
+                            <strong class="oportunidad-resumen__valor">
+                                $<%= totalEstimado.toLocaleString('es-CL') %>
+                            </strong>
+                        </div>
+
+                        <!-- Tabla de oportunidades -->
+                        <div class="table-card">
+                            <div class="table-card__toolbar">
+                                <input type="search" id="buscadorOportunidades" class="input input--search"
+                                    placeholder="Buscar por título, responsable…" />
+                            </div>
+                            <div class="table-wrapper">
+                                <table class="data-table" id="tablaOportunidades">
+                                    <thead>
+                                        <tr>
+                                            <th class="data-table__th">Título</th>
+                                            <th class="data-table__th">Cliente ID</th>
+                                            <th class="data-table__th">Etapa</th>
+                                            <th class="data-table__th data-table__th--right">Valor Estimado</th>
+                                            <th class="data-table__th data-table__th--right">Probabilidad</th>
+                                            <th class="data-table__th">Cierre Estimado</th>
+                                            <th class="data-table__th">Responsable</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% if (oportunidades.length===0) { %>
+                                            <tr>
+                                                <td colspan="7" class="data-table__empty">No hay oportunidades
+                                                    registradas.</td>
+                                            </tr>
+                                            <% } %>
+                                                <% oportunidades.forEach(o=> { %>
+                                                    <tr class="data-table__row"
+                                                        data-search="<%= o.titulo.toLowerCase() %> <%= (o.responsable || '').toLowerCase() %>">
+                                                        <td class="data-table__td">
+                                                            <%= o.titulo %>
+                                                        </td>
+                                                        <td class="data-table__td data-table__td--mono">
+                                                            <%= o.clienteId %>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <span
+                                                                class="oportunidad-badge oportunidad-badge--<%= o.etapa %>">
+                                                                <%= etapaLabels[o.etapa] || o.etapa %>
+                                                            </span>
+                                                        </td>
+                                                        <td
+                                                            class="data-table__td data-table__td--right data-table__td--mono">
+                                                            $<%= (o.valorEstimado || 0).toLocaleString('es-CL') %>
+                                                        </td>
+                                                        <td class="data-table__td data-table__td--right">
+                                                            <div class="oportunidad-prob">
+                                                                <div class="oportunidad-prob__bar"
+                                                                    style="width:<%= o.probabilidad %>%"></div>
+                                                                <span>
+                                                                    <%= o.probabilidad %>%
+                                                                </span>
+                                                            </div>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <%= o.fechaCierreEstimada ? new
+                                                                Date(o.fechaCierreEstimada).toLocaleDateString('es-CL')
+                                                                : '—' %>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <%= o.responsable || '—' %>
+                                                        </td>
+                                                    </tr>
+                                                    <% }) %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </main>
+            </div>
+    </body>
+    <script type="module" src="/js/clientes/oportunidades.js" defer></script>
+
+    </html>

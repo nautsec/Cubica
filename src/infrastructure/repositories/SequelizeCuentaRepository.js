@@ -14,6 +14,7 @@ export class SequelizeCuentaRepository extends ICuentaRepository {
           codigo: cuenta.codigo,
           nombre: cuenta.nombre,
           tipo: cuenta.tipo,
+          naturaleza: cuenta.naturaleza,
           nivel: cuenta.nivel,
           codigoPadre: cuenta.codigoPadre,
           esDetalle: cuenta.esDetalle,
@@ -27,6 +28,7 @@ export class SequelizeCuentaRepository extends ICuentaRepository {
       codigo: cuenta.codigo,
       nombre: cuenta.nombre,
       tipo: cuenta.tipo,
+      naturaleza: cuenta.naturaleza,
       nivel: cuenta.nivel,
       codigoPadre: cuenta.codigoPadre,
       esDetalle: cuenta.esDetalle,
@@ -58,16 +60,28 @@ export class SequelizeCuentaRepository extends ICuentaRepository {
     return rows.map((r) => this.#toEntity(r));
   }
 
+  async listarPorPadre(codigoPadre) {
+    const rows = await CuentaContableModel.findAll({
+      where: { codigoPadre },
+      order: [['codigo', 'ASC']],
+    });
+    return rows.map((r) => this.#toEntity(r));
+  }
+
   async guardarVarias(cuentas) {
-    const data = cuentas.map((c) => ({
-      codigo: c.codigo,
-      nombre: c.nombre,
-      tipo: c.tipo,
-      nivel: c.nivel,
-      codigoPadre: c.codigoPadre,
-      esDetalle: c.esDetalle,
-      activa: c.activa,
-    }));
-    await CuentaContableModel.bulkCreate(data, { ignoreDuplicates: true });
+    for (const c of cuentas) {
+      await CuentaContableModel.findOrCreate({
+        where: { codigo: c.codigo },
+        defaults: {
+          nombre: c.nombre,
+          tipo: c.tipo,
+          naturaleza: c.naturaleza,
+          nivel: c.nivel,
+          codigoPadre: c.codigoPadre,
+          esDetalle: c.esDetalle,
+          activa: c.activa,
+        },
+      });
+    }
   }
 }

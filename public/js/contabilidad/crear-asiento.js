@@ -1,6 +1,7 @@
 /**
  * crear-asiento.js — Líneas dinámicas y validación debe=haber en tiempo real.
  * ESM6, sin variables globales, sin innerHTML con datos de usuario.
+ * Montos CLP enteros (Math.trunc).
  */
 (() => {
   const form = document.querySelector('#formAsiento');
@@ -16,13 +17,12 @@
   let indice = 0;
 
   /**
-   * Formatea un número como moneda CLP.
+   * Formatea un número como moneda CLP (entero).
    * @param {number} n
    * @returns {string}
    */
-  const formatCLP = (n) => {
-    return '$' + n.toLocaleString('es-CL', { minimumFractionDigits: 0 });
-  }
+  const formatCLP = (n) =>
+    new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 }).format(Math.trunc(n));
 
   /** Recalcula totales y actualiza el panel de cuadre. */
   const recalcular = () => {
@@ -30,8 +30,8 @@
     let haber = 0;
 
     cuerpo.querySelectorAll('.linea-asiento').forEach((fila) => {
-      debe += parseFloat(fila.querySelector('.linea__debe')?.value || '0') || 0;
-      haber += parseFloat(fila.querySelector('.linea__haber')?.value || '0') || 0;
+      debe += Math.trunc(parseFloat(fila.querySelector('.linea__debe')?.value || '0') || 0);
+      haber += Math.trunc(parseFloat(fila.querySelector('.linea__haber')?.value || '0') || 0);
     });
 
     const totalDebeEl = document.querySelector('#totalDebe');
@@ -47,23 +47,25 @@
 
     if (!estadoEl) return;
 
-    if (cuerpo.querySelectorAll('.linea-asiento').length < 2) {
+    const numLineas = cuerpo.querySelectorAll('.linea-asiento').length;
+
+    if (numLineas < 2) {
       estadoEl.textContent = '— Ingrese al menos 2 líneas —';
-      estadoEl.className = 'asiento-cuadre__estado';
+      estadoEl.className = 'asiento-cuadre__estado asiento-form__estado';
       btnConfirmar?.setAttribute('disabled', 'disabled');
       return;
     }
 
-    if (diferencia <= 0.01) {
+    if (diferencia === 0 && debe > 0) {
       estadoEl.textContent = '✓ El asiento cuadra';
-      estadoEl.className = 'asiento-cuadre__estado asiento-cuadre__estado--ok';
+      estadoEl.className = 'asiento-cuadre__estado asiento-cuadre__estado--ok asiento-form__estado asiento-form__estado--cuadrado';
       btnConfirmar?.removeAttribute('disabled');
     } else {
       estadoEl.textContent = `✗ Diferencia: ${formatCLP(diferencia)}`;
-      estadoEl.className = 'asiento-cuadre__estado asiento-cuadre__estado--error';
+      estadoEl.className = 'asiento-cuadre__estado asiento-cuadre__estado--error asiento-form__estado asiento-form__estado--descuadrado';
       btnConfirmar?.setAttribute('disabled', 'disabled');
     }
-  }
+  };
 
   /**
    * Crea una nueva fila de línea de asiento usando el template.
@@ -78,9 +80,18 @@
       el.name = el.name.replace('IDX', String(indice));
     });
 
-    // Agregar listeners de recálculo
-    fila.querySelectorAll('.linea__debe, .linea__haber').forEach((input) => {
-      input.addEventListener('input', recalcular);
+    // Garantizar que solo se ingrese un valor por línea (debe XOR haber)
+    const inputDebe = fila.querySelector('.linea__debe');
+    const inputHaber = fila.querySelector('.linea__haber');
+
+    inputDebe?.addEventListener('input', () => {
+      if (Number(inputDebe.value) > 0 && inputHaber) inputHaber.value = '0';
+      recalcular();
+    });
+
+    inputHaber?.addEventListener('input', () => {
+      if (Number(inputHaber.value) > 0 && inputDebe) inputDebe.value = '0';
+      recalcular();
     });
 
     // Botón eliminar
@@ -92,7 +103,7 @@
     cuerpo.appendChild(fila);
     indice++;
     recalcular();
-  }
+  };
 
   // Agregar 2 líneas iniciales
   agregarLinea();

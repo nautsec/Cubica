@@ -1,0 +1,92 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Importar Cartola BCI</h1>
+                                <span class="page-header__subtitle">Sube el CSV exportado desde la banca en línea
+                                    BCI</span>
+                            </div>
+                            <div class="page-header__actions">
+                                <a href="/banco" class="btn btn--ghost">← Volver</a>
+                            </div>
+                        </div>
+
+                        <div class="card card--full">
+                            <h2 class="card__title">¿Cómo obtener el CSV del BCI?</h2>
+                            <ol style="margin: 0 0 var(--space-4); padding-left: 1.5rem; line-height: 2;">
+                                <li>Ingresa a <strong>www.bci.cl</strong> → Banca en Línea Empresas</li>
+                                <li>Ve a <strong>Cuenta Corriente → Cartola</strong></li>
+                                <li>Selecciona el rango de fechas del período</li>
+                                <li>Haz clic en <strong>Exportar → CSV</strong></li>
+                                <li>Sube el archivo aquí</li>
+                            </ol>
+
+                            <% if (error) { %>
+                                <div class="alert alert--error" style="margin-bottom: var(--space-4);">
+                                    <strong>Error:</strong>
+                                    <%= error %>
+                                </div>
+                                <% } %>
+
+                                    <% if (resultado) { %>
+                                        <div class="alert alert--success" style="margin-bottom: var(--space-4);">
+                                            <strong>Importación completada:</strong>
+                                            <%= resultado.insertados %> movimientos importados,
+                                                <%= resultado.duplicados %> duplicados ignorados
+                                                    (total en archivo: <%= resultado.total %>).
+                                                        <a href="/banco" style="margin-left: var(--space-2);">→ Ver
+                                                            movimientos</a>
+                                        </div>
+                                        <% } %>
+
+                                            <form action="/banco/importar" method="POST" enctype="multipart/form-data">
+                                                <div class="form-grid">
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="periodo">
+                                                            Período <span class="form-label__req">*</span>
+                                                        </label>
+                                                        <input class="input" type="text" id="periodo" name="periodo"
+                                                            required placeholder="202604" maxlength="6" pattern="\d{6}"
+                                                            title="Formato AAAAMM, ej. 202604 para abril 2026" />
+                                                        <span class="form-hint">Formato AAAAMM (ej. 202604 para abril
+                                                            2026)</span>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="archivo">
+                                                            Archivo CSV <span class="form-label__req">*</span>
+                                                        </label>
+                                                        <input class="input" type="file" id="archivo" name="archivo"
+                                                            required accept=".csv,text/csv" />
+                                                        <span class="form-hint">Solo archivos .csv exportados desde BCI
+                                                            (máx. 5 MB)</span>
+                                                    </div>
+                                                </div>
+                                                <div style="margin-top: var(--space-4);">
+                                                    <button type="submit" class="btn btn--primary">Importar</button>
+                                                </div>
+                                            </form>
+                        </div>
+
+                        <div class="card card--full" style="margin-top:var(--space-4);">
+                            <h2 class="card__title" style="font-size:.95rem;">Formato esperado del CSV</h2>
+                            <p style="font-size:.85rem;color:var(--color-muted);margin-bottom:.5rem;">
+                                El importador reconoce automáticamente si la cartola incluye la columna "N° Operación".
+                                Las columnas deben estar separadas por punto y coma (;) y los montos en pesos chilenos.
+                            </p>
+                            <pre
+                                style="font-size:.78rem;background:var(--color-bg-alt);padding:var(--space-3);border-radius:6px;overflow-x:auto;">Fecha;Descripcion;Cargo;Abono;Saldo
+01/04/2026;TRANSFERENCIA RECIBIDA CLIENTE XYZ;;5.000.000;12.000.000
+05/04/2026;PAGO PROVEEDOR ABC;800.000;;11.200.000</pre>
+                        </div>
+
+                    </main>
+            </div>
+    </body>
+
+    </html>

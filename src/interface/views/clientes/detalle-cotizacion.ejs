@@ -1,0 +1,163 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">
+                                    <%= cotizacion.numero %>
+                                </h1>
+                                <span class="page-header__subtitle">
+                                    Cotización — <%= cliente ? cliente.nombre : 'Cliente #' + cotizacion.clienteId %>
+                                </span>
+                            </div>
+                            <div class="page-header__actions">
+                                <% if (cotizacion.estado==='borrador' || cotizacion.estado==='enviada' ) { %>
+                                    <form action="/clientes/cotizaciones/<%= cotizacion.id %>/estado" method="POST"
+                                        style="display:inline">
+                                        <% if (cotizacion.estado==='borrador' ) { %>
+                                            <input type="hidden" name="estado" value="enviada" />
+                                            <button type="submit" class="btn btn--primary">Marcar como Enviada</button>
+                                            <% } else { %>
+                                                <input type="hidden" name="estado" value="aceptada" />
+                                                <button type="submit" class="btn btn--primary">Marcar como
+                                                    Aceptada</button>
+                                                <input type="hidden" name="estado2" value="rechazada" />
+                                                <% } %>
+                                    </form>
+                                    <% if (cotizacion.estado==='enviada' ) { %>
+                                        <form action="/clientes/cotizaciones/<%= cotizacion.id %>/estado" method="POST"
+                                            style="display:inline">
+                                            <input type="hidden" name="estado" value="rechazada" />
+                                            <button type="submit" class="btn btn--ghost">Rechazar</button>
+                                        </form>
+                                        <% } %>
+                                            <% } %>
+                                                <% if (cotizacion.estado==='aceptada' ) { %>
+                                                    <form action="/clientes/cotizaciones/<%= cotizacion.id %>/convertir"
+                                                        method="POST" style="display:inline">
+                                                        <button type="submit" class="btn btn--primary">
+                                                            Convertir a Factura →
+                                                        </button>
+                                                    </form>
+                                                    <% } %>
+                                                        <a href="/clientes/cotizaciones" class="btn btn--ghost">←
+                                                            Volver</a>
+                            </div>
+                        </div>
+
+                        <!-- Cabecera info -->
+                        <div class="card card--full cliente-header">
+                            <div class="cliente-header__info">
+                                <div class="cliente-header__field">
+                                    <span class="cliente-header__label">Estado</span>
+                                    <span class="cotizacion-badge cotizacion-badge--<%= cotizacion.estado %>">
+                                        <%= cotizacion.estado %>
+                                    </span>
+                                </div>
+                                <div class="cliente-header__field">
+                                    <span class="cliente-header__label">Fecha</span>
+                                    <span class="cliente-header__value">
+                                        <%= cotizacion.fecha ? new Date(cotizacion.fecha).toLocaleDateString('es-CL')
+                                            : '—' %>
+                                    </span>
+                                </div>
+                                <% if (cotizacion.fechaVencimiento) { %>
+                                    <div class="cliente-header__field">
+                                        <span class="cliente-header__label">Vence</span>
+                                        <span class="cliente-header__value">
+                                            <%= new Date(cotizacion.fechaVencimiento).toLocaleDateString('es-CL') %>
+                                        </span>
+                                    </div>
+                                    <% } %>
+                                        <% if (cliente) { %>
+                                            <div class="cliente-header__field">
+                                                <span class="cliente-header__label">RUT cliente</span>
+                                                <span class="cliente-header__value data-table__td--mono">
+                                                    <%= cliente.rut || '—' %>
+                                                </span>
+                                            </div>
+                                            <% } %>
+                            </div>
+                        </div>
+
+                        <!-- Líneas -->
+                        <div class="card card--full">
+                            <h2 class="card__title">Líneas de cotización</h2>
+                            <div class="table-wrapper">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th class="data-table__th">Descripción</th>
+                                            <th class="data-table__th data-table__th--right">Cantidad</th>
+                                            <th class="data-table__th data-table__th--right">Precio Unitario</th>
+                                            <th class="data-table__th data-table__th--right">Descuento</th>
+                                            <th class="data-table__th data-table__th--right">Subtotal</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% if (!cotizacion.lineas || cotizacion.lineas.length===0) { %>
+                                            <tr>
+                                                <td colspan="5" class="data-table__empty">Sin líneas registradas.</td>
+                                            </tr>
+                                            <% } %>
+                                                <% (cotizacion.lineas || []).forEach(l=> { %>
+                                                    <tr class="data-table__row">
+                                                        <td class="data-table__td">
+                                                            <%= l.descripcion %>
+                                                        </td>
+                                                        <td class="data-table__td data-table__td--right">
+                                                            <%= l.cantidad %>
+                                                        </td>
+                                                        <td
+                                                            class="data-table__td data-table__td--right data-table__td--mono">
+                                                            $<%= (l.precioUnitario || 0).toLocaleString('es-CL') %>
+                                                        </td>
+                                                        <td class="data-table__td data-table__td--right">
+                                                            <%= l.descuento %>%
+                                                        </td>
+                                                        <td
+                                                            class="data-table__td data-table__td--right data-table__td--mono">
+                                                            $<%= (l.subtotalLinea || 0).toLocaleString('es-CL') %>
+                                                        </td>
+                                                    </tr>
+                                                    <% }) %>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Totales -->
+                            <div class="cotizacion-totales">
+                                <div class="cotizacion-totales__fila">
+                                    <span>Subtotal</span>
+                                    <strong>$<%= (cotizacion.subtotal || 0).toLocaleString('es-CL') %></strong>
+                                </div>
+                                <div class="cotizacion-totales__fila">
+                                    <span>IVA (19%)</span>
+                                    <strong>$<%= (cotizacion.iva || 0).toLocaleString('es-CL') %></strong>
+                                </div>
+                                <div class="cotizacion-totales__fila cotizacion-totales__fila--total">
+                                    <span>Total</span>
+                                    <strong>$<%= (cotizacion.total || 0).toLocaleString('es-CL') %></strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <% if (cotizacion.notas) { %>
+                            <div class="card card--full">
+                                <h2 class="card__title">Notas</h2>
+                                <p class="cliente-header__value">
+                                    <%= cotizacion.notas %>
+                                </p>
+                            </div>
+                            <% } %>
+
+                    </main>
+            </div>
+    </body>
+
+    </html>

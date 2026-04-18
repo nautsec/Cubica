@@ -25,6 +25,23 @@ const EmpleadoModel = sequelize.define('Empleado', {
     defaultValue: 'indefinido',
   },
   sueldoBase: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
+  // Datos personales
+  fechaNacimiento: { type: DataTypes.DATEONLY, allowNull: true },
+  genero: { type: DataTypes.STRING(20), allowNull: true },
+  direccion: { type: DataTypes.STRING(250), allowNull: true },
+  comunaResidencia: { type: DataTypes.STRING(100), allowNull: true },
+  // Previsión
+  afp: { type: DataTypes.STRING(80), allowNull: true },
+  tasaAfp: { type: DataTypes.DECIMAL(5, 4), allowNull: false, defaultValue: 0.1000 },
+  previsionSalud: { type: DataTypes.STRING(80), allowNull: true, defaultValue: 'Fonasa' },
+  tasaSalud: { type: DataTypes.DECIMAL(5, 4), allowNull: false, defaultValue: 0.0700 },
+  // Pago
+  banco: { type: DataTypes.STRING(80), allowNull: true },
+  tipoCuenta: { type: DataTypes.STRING(30), allowNull: true },
+  numeroCuenta: { type: DataTypes.STRING(30), allowNull: true },
+  // Contacto emergencia
+  nombreContactoEmergencia: { type: DataTypes.STRING(200), allowNull: true },
+  telefonoContactoEmergencia: { type: DataTypes.STRING(30), allowNull: true },
 }, {
   tableName: 'empleados',
   timestamps: true,

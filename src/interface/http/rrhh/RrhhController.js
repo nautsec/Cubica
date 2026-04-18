@@ -3,12 +3,29 @@ import { ListarEmpleados } from '../../../application/rrhh/ListarEmpleados.js';
 import { ObtenerEmpleado } from '../../../application/rrhh/ObtenerEmpleado.js';
 import { ActualizarEmpleado } from '../../../application/rrhh/ActualizarEmpleado.js';
 import { SequelizeEmpleadoRepository } from '../../../infrastructure/repositories/SequelizeEmpleadoRepository.js';
+import { RegistrarAsistencia } from '../../../application/rrhh/RegistrarAsistencia.js';
+import { ListarAsistencia } from '../../../application/rrhh/ListarAsistencia.js';
+import { GenerarLiquidacion } from '../../../application/rrhh/GenerarLiquidacion.js';
+import { ListarLiquidaciones } from '../../../application/rrhh/ListarLiquidaciones.js';
+import { ObtenerLiquidacion } from '../../../application/rrhh/ObtenerLiquidacion.js';
+import { CambiarEstadoLiquidacion } from '../../../application/rrhh/CambiarEstadoLiquidacion.js';
+import { SequelizeAsistenciaRepository } from '../../../infrastructure/repositories/SequelizeAsistenciaRepository.js';
+import { SequelizeLiquidacionRepository } from '../../../infrastructure/repositories/SequelizeLiquidacionRepository.js';
 
 const repo = new SequelizeEmpleadoRepository();
+const asistenciaRepo = new SequelizeAsistenciaRepository();
+const liquidacionRepo = new SequelizeLiquidacionRepository();
+
 const listarEmpleados = new ListarEmpleados(repo);
 const crearEmpleado = new CrearEmpleado(repo);
 const obtenerEmpleado = new ObtenerEmpleado(repo);
 const actualizarEmpleado = new ActualizarEmpleado(repo);
+const registrarAsistencia = new RegistrarAsistencia(asistenciaRepo, repo);
+const listarAsistencia = new ListarAsistencia(asistenciaRepo);
+const generarLiquidacion = new GenerarLiquidacion(liquidacionRepo, repo, asistenciaRepo);
+const listarLiquidaciones = new ListarLiquidaciones(liquidacionRepo);
+const obtenerLiquidacion = new ObtenerLiquidacion(liquidacionRepo);
+const cambiarEstadoLiquidacion = new CambiarEstadoLiquidacion(liquidacionRepo);
 
 const BREADCRUMB_BASE = [
   { label: 'Dashboard', href: '/dashboard' },
@@ -140,4 +157,187 @@ export const actualizar = async (req, res) => {
 
   await actualizarEmpleado.ejecutar(req.params.id, cambios);
   res.redirect(`/rrhh/${req.params.id}`);
+};
+
+// ── Asistencia ───────────────────────────────────────────────────────────────
+
+export const listaAsistenciaGlobal = async (req, res) => {
+  const { periodo, tipo } = req.query;
+  const registros = await listarAsistencia.ejecutar({
+    periodo: periodo || null,
+    tipo: tipo || null,
+  });
+
+  res.render('rrhh/asistencia/global', {
+    title: 'Asistencia',
+    extraCss: EXTRA_CSS,
+    breadcrumb: [
+      ...BREADCRUMB_BASE,
+      { label: 'Asistencia', href: '/rrhh/asistencia' },
+    ],
+    registros,
+    filtroPeriodo: periodo ?? '',
+    filtroTipo: tipo ?? '',
+  });
+};
+
+export const listaAsistencia = async (req, res) => {
+  const empleado = await obtenerEmpleado.ejecutar(req.params.id);
+  if (!empleado) return res.status(404).render('404', { title: 'No encontrado', breadcrumb: BREADCRUMB_BASE });
+
+  const { periodo } = req.query;
+  const registros = await listarAsistencia.ejecutar({
+    empleadoId: req.params.id,
+    periodo: periodo || null,
+  });
+
+  res.render('rrhh/asistencia/lista', {
+    title: `Asistencia — ${empleado.nombre} ${empleado.apellidoPaterno}`,
+    extraCss: EXTRA_CSS,
+    breadcrumb: [
+      ...BREADCRUMB_BASE,
+      { label: 'Listado', href: '/rrhh' },
+      { label: `${empleado.nombre}`, href: `/rrhh/${empleado.id}` },
+      { label: 'Asistencia', href: `/rrhh/${empleado.id}/asistencia` },
+    ],
+    empleado,
+    registros,
+    filtroPeriodo: periodo ?? '',
+  });
+};
+
+export const formularioRegistrarAsistencia = async (req, res) => {
+  const empleado = await obtenerEmpleado.ejecutar(req.params.id);
+  if (!empleado) return res.status(404).render('404', { title: 'No encontrado', breadcrumb: BREADCRUMB_BASE });
+
+  res.render('rrhh/asistencia/registrar', {
+    title: `Registrar Asistencia — ${empleado.nombre} ${empleado.apellidoPaterno}`,
+    extraCss: EXTRA_CSS,
+    breadcrumb: [
+      ...BREADCRUMB_BASE,
+      { label: 'Listado', href: '/rrhh' },
+      { label: `${empleado.nombre}`, href: `/rrhh/${empleado.id}` },
+      { label: 'Asistencia', href: `/rrhh/${empleado.id}/asistencia` },
+      { label: 'Registrar', href: `/rrhh/${empleado.id}/asistencia/registrar` },
+    ],
+    empleado,
+    errores: [],
+  });
+};
+
+export const registrarAsistenciaPost = async (req, res) => {
+  const { fecha, tipo, horasExtra, observaciones } = req.body;
+  await registrarAsistencia.ejecutar({
+    empleadoId: req.params.id,
+    fecha,
+    tipo: tipo ?? 'presente',
+    horasExtra: Number(horasExtra ?? 0),
+    observaciones: observaciones || null,
+  });
+  res.redirect(`/rrhh/${req.params.id}/asistencia`);
+};
+
+// ── Liquidaciones ────────────────────────────────────────────────────────────
+
+export const listaLiquidacionesGlobal = async (req, res) => {
+  const { periodo, estado } = req.query;
+  const liquidaciones = await listarLiquidaciones.ejecutar({ periodo: periodo || null, estado: estado || null });
+
+  res.render('rrhh/liquidaciones/lista', {
+    title: 'Liquidaciones de Sueldo',
+    extraCss: EXTRA_CSS,
+    breadcrumb: [
+      ...BREADCRUMB_BASE,
+      { label: 'Liquidaciones', href: '/rrhh/liquidaciones' },
+    ],
+    liquidaciones,
+    filtroPeriodo: periodo ?? '',
+    filtroEstado: estado ?? '',
+  });
+};
+
+export const listaLiquidacionesEmpleado = async (req, res) => {
+  const empleado = await obtenerEmpleado.ejecutar(req.params.id);
+  if (!empleado) return res.status(404).render('404', { title: 'No encontrado', breadcrumb: BREADCRUMB_BASE });
+
+  const liquidaciones = await listarLiquidaciones.ejecutar({ empleadoId: req.params.id });
+
+  res.render('rrhh/liquidaciones/lista', {
+    title: `Liquidaciones — ${empleado.nombre} ${empleado.apellidoPaterno}`,
+    extraCss: EXTRA_CSS,
+    breadcrumb: [
+      ...BREADCRUMB_BASE,
+      { label: 'Listado', href: '/rrhh' },
+      { label: `${empleado.nombre}`, href: `/rrhh/${empleado.id}` },
+      { label: 'Liquidaciones', href: `/rrhh/${empleado.id}/liquidaciones` },
+    ],
+    empleado,
+    liquidaciones,
+    filtroPeriodo: '',
+    filtroEstado: '',
+  });
+};
+
+export const formularioGenerarLiquidacion = async (req, res) => {
+  const empleado = await obtenerEmpleado.ejecutar(req.params.id);
+  if (!empleado) return res.status(404).render('404', { title: 'No encontrado', breadcrumb: BREADCRUMB_BASE });
+
+  // Período actual por defecto: AAAAMM
+  const ahora = new Date();
+  const periodoDefault = `${ahora.getFullYear()}${String(ahora.getMonth() + 1).padStart(2, '0')}`;
+
+  res.render('rrhh/liquidaciones/crear', {
+    title: `Generar Liquidación — ${empleado.nombre} ${empleado.apellidoPaterno}`,
+    extraCss: EXTRA_CSS,
+    breadcrumb: [
+      ...BREADCRUMB_BASE,
+      { label: 'Listado', href: '/rrhh' },
+      { label: `${empleado.nombre}`, href: `/rrhh/${empleado.id}` },
+      { label: 'Liquidaciones', href: `/rrhh/${empleado.id}/liquidaciones` },
+      { label: 'Generar', href: `/rrhh/${empleado.id}/liquidaciones/generar` },
+    ],
+    empleado,
+    periodoDefault,
+    errores: [],
+  });
+};
+
+export const generarLiquidacionPost = async (req, res) => {
+  const { periodo, diasHabiles, bonoProduccion, bonoAsistencia, otrosHaberes, montoImpuesto, otrosDescuentos, notas } = req.body;
+  const liq = await generarLiquidacion.ejecutar({
+    empleadoId: req.params.id,
+    periodo,
+    diasHabiles: Number(diasHabiles ?? 30),
+    bonoProduccion: Number(bonoProduccion ?? 0),
+    bonoAsistencia: Number(bonoAsistencia ?? 0),
+    otrosHaberes: Number(otrosHaberes ?? 0),
+    montoImpuesto: Number(montoImpuesto ?? 0),
+    otrosDescuentos: Number(otrosDescuentos ?? 0),
+    notas: notas || null,
+  });
+  res.redirect(`/rrhh/liquidaciones/${liq.id}`);
+};
+
+export const detalleLiquidacion = async (req, res) => {
+  const liq = await obtenerLiquidacion.ejecutar(req.params.liquidacionId);
+  res.render('rrhh/liquidaciones/detalle', {
+    title: `Liquidación ${liq.periodo}`,
+    extraCss: EXTRA_CSS,
+    breadcrumb: [
+      ...BREADCRUMB_BASE,
+      { label: 'Liquidaciones', href: '/rrhh/liquidaciones' },
+      { label: `Liquidación #${liq.id}`, href: `/rrhh/liquidaciones/${liq.id}` },
+    ],
+    liq,
+  });
+};
+
+export const cambiarEstadoLiquidacionPost = async (req, res) => {
+  const { estado, fechaPago } = req.body;
+  await cambiarEstadoLiquidacion.ejecutar(
+    req.params.liquidacionId,
+    estado,
+    { fechaPago: fechaPago || null },
+  );
+  res.redirect(`/rrhh/liquidaciones/${req.params.liquidacionId}`);
 };

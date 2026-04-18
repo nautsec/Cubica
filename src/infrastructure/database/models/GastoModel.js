@@ -22,12 +22,13 @@ const GastoModel = sequelize.define('Gasto', {
   proyectoId: { type: DataTypes.INTEGER, allowNull: true },
   cuentaContableId: { type: DataTypes.INTEGER, allowNull: true },
   origen: {
-    type: DataTypes.ENUM('manual', 'sii_rcv', 'csv'),
+    type: DataTypes.ENUM('manual', 'sii_rcv', 'csv', 'sf_rcv'),
     allowNull: false,
     defaultValue: 'manual',
   },
   fechaAcuse: { type: DataTypes.DATEONLY, allowNull: true },
   periodoRcv: { type: DataTypes.STRING(6), allowNull: true },
+  proveedorId: { type: DataTypes.INTEGER, allowNull: true },
 }, {
   tableName: 'gastos',
   timestamps: true,

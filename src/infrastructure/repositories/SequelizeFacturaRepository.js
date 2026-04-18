@@ -1,25 +1,62 @@
 import { IFacturaRepository } from '../../domain/facturacion/IFacturaRepository.js';
 import { Factura } from '../../domain/facturacion/Factura.js';
 import FacturaModel from '../database/models/FacturaModel.js';
+import ConfiguracionModel from '../database/models/ConfiguracionModel.js';
+import sequelize from '../database/connection.js';
 
 export class SequelizeFacturaRepository extends IFacturaRepository {
   #toEntity(model) {
     return new Factura(model.toJSON());
   }
 
-  /** Genera el siguiente número correlativo en formato FAC-000001 */
+  /** Genera el siguiente número correlativo usando prefijo y contador de la tabla configuracion */
   async contarTotal() {
     return FacturaModel.count();
   }
 
   async #siguienteNumero() {
-    const maxId = (await FacturaModel.max('id')) ?? 0;
-    return `FAC-${String(maxId + 1).padStart(6, '0')}`;
+    return sequelize.transaction(async (t) => {
+      const prefijoRow = await ConfiguracionModel.findByPk('factura_prefijo', {
+        transaction: t,
+        lock: t.LOCK.UPDATE,
+      });
+      const numeroRow = await ConfiguracionModel.findByPk('factura_siguiente_numero', {
+        transaction: t,
+        lock: t.LOCK.UPDATE,
+      });
+
+      const prefijo = prefijoRow?.valor ?? 'F';
+      const siguiente = Number(numeroRow?.valor ?? 1);
+
+      await ConfiguracionModel.update(
+        { valor: String(siguiente + 1) },
+        { where: { clave: 'factura_siguiente_numero' }, transaction: t }
+      );
+
+      return `${prefijo}-${String(siguiente).padStart(6, '0')}`;
+    });
   }
 
   async guardar(factura) {
     if (factura.id) {
-      const [, [updated]] = await FacturaModel.update(factura, {
+      // Extraer solo los campos mapeables al modelo para evitar pasar métodos
+      // o propiedades de clase que Sequelize no reconoce
+      const campos = {
+        clienteId: factura.clienteId,
+        clienteNombre: factura.clienteNombre,
+        items: factura.items,
+        estado: factura.estado,
+        fechaEmision: factura.fechaEmision,
+        fechaVencimiento: factura.fechaVencimiento,
+        notas: factura.notas,
+        tipoDte: factura.tipoDte,
+        folioDte: factura.folioDte,
+        rutReceptor: factura.rutReceptor,
+        dvReceptor: factura.dvReceptor,
+        fechaConsultaDte: factura.fechaConsultaDte,
+        sfTrackId: factura.sfTrackId,
+      };
+      const [, [updated]] = await FacturaModel.update(campos, {
         where: { id: factura.id },
         returning: true,
       });
@@ -45,5 +82,21 @@ export class SequelizeFacturaRepository extends IFacturaRepository {
 
   async eliminar(id) {
     await FacturaModel.destroy({ where: { id } });
+  }
+
+  async actualizar(id, datos) {
+    const camposPermitidos = ['clienteId', 'clienteNombre', 'fechaEmision', 'fechaVencimiento', 'items', 'notas'];
+    const payload = {};
+    for (const campo of camposPermitidos) {
+      if (Object.prototype.hasOwnProperty.call(datos, campo)) {
+        payload[campo] = datos[campo];
+      }
+    }
+    const [affectedCount, [updated]] = await FacturaModel.update(payload, {
+      where: { id },
+      returning: true,
+    });
+    if (affectedCount === 0) return null;
+    return this.#toEntity(updated);
   }
 }

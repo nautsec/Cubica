@@ -39,13 +39,15 @@
                                                 <%= u.email %>
                                             </td>
                                             <td class="data-table__td">
-                                                <% if (u.rol==='admin' ) { %>
-                                                    <span class="badge badge--purple">Administrador</span>
-                                                    <% } else if (u.rol==='contador' ) { %>
-                                                        <span class="badge badge--blue">Contador</span>
-                                                        <% } else { %>
-                                                            <span class="badge">Operador</span>
-                                                            <% } %>
+                                                <% const rolesMap={ administracion: ['Administración','badge--purple'],
+                                                    contador: ['Contador','badge--blue'], comercial:
+                                                    ['Comercial','badge--teal'], bodega: ['Bodega','badge--orange'],
+                                                    operaciones: ['Operaciones','badge'] }; %>
+                                                    <% const [rolLabel, rolBadge]=rolesMap[u.rol] ??
+                                                        ['Desconocido', 'badge' ]; %>
+                                                        <span class="badge <%= rolBadge %>">
+                                                            <%= rolLabel %>
+                                                        </span>
                                             </td>
                                             <td class="data-table__td">
                                                 <% if (u.activo) { %>

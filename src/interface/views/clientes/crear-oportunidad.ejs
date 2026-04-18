@@ -1,0 +1,116 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Nueva Oportunidad</h1>
+                                <span class="page-header__subtitle">Registrar oportunidad de venta</span>
+                            </div>
+                            <a href="/clientes/oportunidades" class="btn btn--ghost">← Cancelar</a>
+                        </div>
+
+                        <% if (errores && errores.length> 0) { %>
+                            <div class="alert alert--error">
+                                <% errores.forEach(e=> { %><p>
+                                        <%= e %>
+                                    </p>
+                                    <% }) %>
+                            </div>
+                            <% } %>
+
+                                <form action="/clientes/oportunidades" method="POST" class="form-grid" novalidate>
+
+                                    <div class="card">
+                                        <h2 class="card__title">Datos de la oportunidad</h2>
+
+                                        <div class="form-group">
+                                            <label class="form-label" for="clienteId">Cliente <span
+                                                    class="form-label__req">*</span></label>
+                                            <select class="input" id="clienteId" name="clienteId" required>
+                                                <option value="">— Seleccionar cliente —</option>
+                                                <% clientes.forEach(c=> { %>
+                                                    <option value="<%= c.id %>">
+                                                        <%= c.nombre %> (<%= c.rut || 'sin RUT' %>)
+                                                    </option>
+                                                    <% }) %>
+                                            </select>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label" for="titulo">Título <span
+                                                    class="form-label__req">*</span></label>
+                                            <input class="input" type="text" id="titulo" name="titulo"
+                                                placeholder="Proyecto de implementación ERP" required />
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label" for="descripcion">Descripción</label>
+                                            <textarea class="input" id="descripcion" name="descripcion" rows="3"
+                                                placeholder="Detalle de la oportunidad…"></textarea>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label" for="etapa">Etapa <span
+                                                    class="form-label__req">*</span></label>
+                                            <select class="input" id="etapa" name="etapa" required>
+                                                <option value="prospecto">Prospecto</option>
+                                                <option value="calificacion">Calificación</option>
+                                                <option value="propuesta">Propuesta</option>
+                                                <option value="negociacion">Negociación</option>
+                                                <option value="cerrada_ganada">Cerrada Ganada</option>
+                                                <option value="cerrada_perdida">Cerrada Perdida</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="card">
+                                        <h2 class="card__title">Valores y fechas</h2>
+
+                                        <div class="form-group">
+                                            <label class="form-label" for="valorEstimado">Valor estimado (CLP)</label>
+                                            <input class="input" type="number" id="valorEstimado" name="valorEstimado"
+                                                min="0" placeholder="0" />
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label" for="probabilidad">Probabilidad (0–100%)</label>
+                                            <input class="input" type="number" id="probabilidad" name="probabilidad"
+                                                min="0" max="100" value="50" />
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label" for="fechaCierreEstimada">Fecha cierre
+                                                estimada</label>
+                                            <input class="input" type="date" id="fechaCierreEstimada"
+                                                name="fechaCierreEstimada" />
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label" for="responsable">Responsable</label>
+                                            <input class="input" type="text" id="responsable" name="responsable"
+                                                placeholder="Nombre del ejecutivo de cuenta" />
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label" for="notas">Notas</label>
+                                            <textarea class="input" id="notas" name="notas" rows="3"
+                                                placeholder="Observaciones internas…"></textarea>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-actions">
+                                        <button type="submit" class="btn btn--primary">Guardar oportunidad</button>
+                                        <a href="/clientes/oportunidades" class="btn btn--ghost">Cancelar</a>
+                                    </div>
+                                </form>
+
+                    </main>
+            </div>
+    </body>
+
+    </html>

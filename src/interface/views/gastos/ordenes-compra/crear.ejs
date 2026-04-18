@@ -1,0 +1,198 @@
+<%- include('../../partials/head') %>
+
+    <body class="app">
+        <%- include('../../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Nueva Orden de Compra</h1>
+                                <span class="page-header__subtitle">Solicitud formal de compra a proveedor</span>
+                            </div>
+                            <div class="page-header__actions">
+                                <a href="/ordenes-compra" class="btn btn--ghost">← Volver</a>
+                            </div>
+                        </div>
+
+                        <% if (errores.length> 0) { %>
+                            <div class="alert alert--error" style="margin-bottom: var(--space-4);">
+                                <% errores.forEach(e=> { %><div>
+                                        <%= e %>
+                                    </div>
+                                    <% }) %>
+                            </div>
+                            <% } %>
+
+                                <form method="post" action="/ordenes-compra/nuevo" class="form-card" id="form-oc">
+
+                                    <h3 class="form-section-title">Datos Generales</h3>
+                                    <div class="form-grid form-grid--2">
+                                        <div class="form-group">
+                                            <label class="form-label form-label--required">Proveedor</label>
+                                            <select name="proveedorId" class="form-select" required>
+                                                <option value="">— Seleccionar —</option>
+                                                <% proveedores.forEach(p=> { %>
+                                                    <option value="<%= p.id %>">
+                                                        <%= p.razonSocial %> (<%= p.rut %>)
+                                                    </option>
+                                                    <% }) %>
+                                            </select>
+                                            <span class="form-hint">
+                                                ¿No está? <a href="/proveedores/nuevo" target="_blank">Crear
+                                                    proveedor</a>
+                                            </span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label">Proyecto asociado</label>
+                                            <select name="proyectoId" class="form-select">
+                                                <option value="">— Sin proyecto —</option>
+                                                <% proyectos.forEach(p=> { %>
+                                                    <option value="<%= p.id %>">
+                                                        <%= p.nombre %>
+                                                    </option>
+                                                    <% }) %>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label form-label--required">Fecha de emisión</label>
+                                            <input type="date" name="fechaEmision" class="form-input"
+                                                value="<%= new Date().toISOString().slice(0, 10) %>" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label">Fecha de entrega esperada</label>
+                                            <input type="date" name="fechaEntregaEsperada" class="form-input">
+                                        </div>
+                                        <div class="form-group form-grid__col--2">
+                                            <label class="form-label">Descripción / motivo</label>
+                                            <input type="text" name="descripcion" class="form-input"
+                                                placeholder="Descripción general de la compra">
+                                        </div>
+                                    </div>
+
+                                    <!-- Líneas de la OC -->
+                                    <h3 class="form-section-title">
+                                        Ítems
+                                        <button type="button" class="btn btn--sm btn--secondary" id="btn-agregar-linea"
+                                            style="margin-left: var(--space-2);">
+                                            + Agregar ítem
+                                        </button>
+                                    </h3>
+
+                                    <div class="table-wrapper" style="margin-bottom: var(--space-4);">
+                                        <table class="table" id="tabla-lineas">
+                                            <thead>
+                                                <tr>
+                                                    <th style="width:50%">Descripción</th>
+                                                    <th style="width:12%">Cantidad</th>
+                                                    <th style="width:18%">Precio Unitario (neto)</th>
+                                                    <th style="width:15%">Subtotal</th>
+                                                    <th style="width:5%"></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="lineas-body">
+                                                <tr class="linea-row">
+                                                    <td><input type="text" name="lineas[descripcion]" class="form-input"
+                                                            placeholder="Descripción del ítem" required></td>
+                                                    <td><input type="number" name="lineas[cantidad]"
+                                                            class="form-input linea-cantidad" value="1" min="0.001"
+                                                            step="0.001" required></td>
+                                                    <td><input type="number" name="lineas[precioUnitario]"
+                                                            class="form-input linea-precio" value="0" min="0" required>
+                                                    </td>
+                                                    <td class="linea-subtotal text-right">$0</td>
+                                                    <td><button type="button"
+                                                            class="btn btn--sm btn--ghost btn-eliminar-linea">✕</button>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                            <tfoot>
+                                                <tr>
+                                                    <td colspan="3" class="text-right"><strong>Neto:</strong></td>
+                                                    <td id="total-neto" class="text-right">$0</td>
+                                                    <td></td>
+                                                </tr>
+                                                <tr>
+                                                    <td colspan="3" class="text-right"><strong>IVA (19%):</strong></td>
+                                                    <td id="total-iva" class="text-right">$0</td>
+                                                    <td></td>
+                                                </tr>
+                                                <tr>
+                                                    <td colspan="3" class="text-right"><strong>Total:</strong></td>
+                                                    <td id="total-final" class="text-right"
+                                                        style="color: var(--color-primary); font-weight: bold;">$0</td>
+                                                    <td></td>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">Notas internas</label>
+                                        <textarea name="notas" class="form-textarea" rows="2"
+                                            placeholder="Instrucciones de entrega, condiciones especiales..."></textarea>
+                                    </div>
+
+                                    <div class="form-actions">
+                                        <button type="submit" class="btn btn--primary">Crear Orden de Compra</button>
+                                        <a href="/ordenes-compra" class="btn btn--ghost">Cancelar</a>
+                                    </div>
+                                </form>
+
+                    </main>
+            </div>
+    </body>
+    <script type="module">
+        const body = document.getElementById('lineas-body');
+        const btnAgregar = document.getElementById('btn-agregar-linea');
+
+        function nuevaFila() {
+            const fila = document.createElement('tr');
+            fila.className = 'linea-row';
+            fila.innerHTML = `
+                <td><input type="text" name="lineas[descripcion]" class="form-input" placeholder="Descripción del ítem" required></td>
+                <td><input type="number" name="lineas[cantidad]" class="form-input linea-cantidad" value="1" min="0.001" step="0.001" required></td>
+                <td><input type="number" name="lineas[precioUnitario]" class="form-input linea-precio" value="0" min="0" required></td>
+                <td class="linea-subtotal text-right">$0</td>
+                <td><button type="button" class="btn btn--sm btn--ghost btn-eliminar-linea">✕</button></td>
+            `;
+            body.appendChild(fila);
+            actualizarTotales();
+        }
+
+        function actualizarTotales() {
+            let neto = 0;
+            document.querySelectorAll('.linea-row').forEach((fila) => {
+                const cant = parseFloat(fila.querySelector('.linea-cantidad').value) || 0;
+                const precio = parseInt(fila.querySelector('.linea-precio').value, 10) || 0;
+                const subtotal = Math.round(cant * precio);
+                fila.querySelector('.linea-subtotal').textContent = '$' + subtotal.toLocaleString('es-CL');
+                neto += subtotal;
+            });
+            const iva = Math.round(neto * 0.19);
+            document.getElementById('total-neto').textContent = '$' + neto.toLocaleString('es-CL');
+            document.getElementById('total-iva').textContent = '$' + iva.toLocaleString('es-CL');
+            document.getElementById('total-final').textContent = '$' + (neto + iva).toLocaleString('es-CL');
+        }
+
+        btnAgregar.addEventListener('click', nuevaFila);
+
+        body.addEventListener('click', (e) => {
+            if (e.target.classList.contains('btn-eliminar-linea')) {
+                const filas = body.querySelectorAll('.linea-row');
+                if (filas.length > 1) {
+                    e.target.closest('.linea-row').remove();
+                    actualizarTotales();
+                }
+            }
+        });
+
+        body.addEventListener('input', (e) => {
+            if (e.target.classList.contains('linea-cantidad') || e.target.classList.contains('linea-precio')) {
+                actualizarTotales();
+            }
+        });
+    </script>
+
+    </html>

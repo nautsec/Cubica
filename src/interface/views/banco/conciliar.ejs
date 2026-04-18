@@ -1,0 +1,130 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Cuadrar Movimiento</h1>
+                                <span class="page-header__subtitle">Vincula el movimiento bancario con una factura o
+                                    gasto</span>
+                            </div>
+                            <div class="page-header__actions">
+                                <a href="/banco" class="btn btn--ghost">← Volver</a>
+                            </div>
+                        </div>
+
+                        <!-- Detalle del movimiento -->
+                        <div class="card card--full" style="margin-bottom:var(--space-4);">
+                            <h2 class="card__title">Movimiento bancario</h2>
+                            <dl class="info-list">
+                                <div class="info-list__item">
+                                    <dt class="info-list__label">Fecha</dt>
+                                    <dd class="info-list__value">
+                                        <%= new Date(mov.fecha + 'T12:00:00' ).toLocaleDateString('es-CL') %>
+                                    </dd>
+                                </div>
+                                <div class="info-list__item">
+                                    <dt class="info-list__label">Descripción</dt>
+                                    <dd class="info-list__value">
+                                        <%= mov.descripcion %>
+                                    </dd>
+                                </div>
+                                <div class="info-list__item">
+                                    <dt class="info-list__label">Tipo</dt>
+                                    <dd class="info-list__value">
+                                        <% if (mov.tipo==='abono' ) { %>
+                                            <span class="tag tag--green">Abono (entrada)</span>
+                                            <% } else { %>
+                                                <span class="tag tag--red">Cargo (salida)</span>
+                                                <% } %>
+                                    </dd>
+                                </div>
+                                <div class="info-list__item">
+                                    <dt class="info-list__label">Monto</dt>
+                                    <dd class="info-list__value info-list__value--mono">
+                                        $<%= mov.monto.toLocaleString('es-CL') %>
+                                    </dd>
+                                </div>
+                            </dl>
+                        </div>
+
+                        <% if (error) { %>
+                            <div class="alert alert--error" style="margin-bottom:var(--space-4);">
+                                <%= error %>
+                            </div>
+                            <% } %>
+
+                                <!-- Formulario de conciliación -->
+                                <form action="/banco/<%= mov.id %>/conciliar" method="POST">
+                                    <div class="card card--full">
+                                        <h2 class="card__title">
+                                            <% if (mov.tipo==='abono' ) { %>
+                                                Vincular a una Factura emitida (cobro recibido)
+                                                <% } else { %>
+                                                    Vincular a un Gasto registrado (pago realizado)
+                                                    <% } %>
+                                        </h2>
+
+                                        <% if (mov.tipo==='abono' ) { %>
+                                            <!-- Selector de facturas -->
+                                            <div class="form-group" style="max-width:600px;">
+                                                <label class="form-label" for="facturaId">Factura</label>
+                                                <select class="input" id="facturaId" name="facturaId">
+                                                    <option value="">— Sin vincular —</option>
+                                                    <% facturas.forEach(f=> { %>
+                                                        <option value="<%= f.id %>" <%=mov.facturaId===f.id ? 'selected'
+                                                            : '' %>>
+                                                            <%= f.numero %> · <%= f.nombreCliente %> ·
+                                                                    $<%= f.calcularTotal().toLocaleString('es-CL') %> ·
+                                                                        <%= f.estado %>
+                                                        </option>
+                                                        <% }); %>
+                                                </select>
+                                                <span class="form-hint">Selecciona la factura que este abono
+                                                    cancela</span>
+                                            </div>
+                                            <% } else { %>
+                                                <!-- Selector de gastos -->
+                                                <div class="form-group" style="max-width:600px;">
+                                                    <label class="form-label" for="gastoId">Gasto</label>
+                                                    <select class="input" id="gastoId" name="gastoId">
+                                                        <option value="">— Sin vincular —</option>
+                                                        <% gastos.forEach(g=> { %>
+                                                            <option value="<%= g.id %>" <%=mov.gastoId===g.id
+                                                                ? 'selected' : '' %>>
+                                                                <%= new Date(g.fechaEmision + 'T12:00:00'
+                                                                    ).toLocaleDateString('es-CL') %> ·
+                                                                    <%= g.nombreProveedor %> ·
+                                                                        $<%= g.montoTotal.toLocaleString('es-CL') %>
+                                                            </option>
+                                                            <% }); %>
+                                                    </select>
+                                                    <span class="form-hint">Selecciona el gasto que este cargo
+                                                        cancela</span>
+                                                </div>
+                                                <% } %>
+
+                                                    <div class="form-group"
+                                                        style="max-width:600px;margin-top:var(--space-3);">
+                                                        <label class="form-label" for="notas">Notas (opcional)</label>
+                                                        <input class="input" type="text" id="notas" name="notas"
+                                                            value="<%= mov.notas ?? '' %>" maxlength="300" />
+                                                    </div>
+
+                                                    <div style="margin-top:var(--space-4);display:flex;gap:.75rem;">
+                                                        <button type="submit" class="btn btn--primary">Guardar
+                                                            cuadre</button>
+                                                        <a href="/banco" class="btn btn--ghost">Cancelar</a>
+                                                    </div>
+                                    </div>
+                                </form>
+
+                    </main>
+            </div>
+    </body>
+
+    </html>

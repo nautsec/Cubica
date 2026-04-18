@@ -1,7 +1,26 @@
 /**
  * Entidad de dominio: Empleado
  * No depende de ninguna capa de infraestructura.
+ *
+ * Tasas previsionales SII / DT Chile (normativa vigente):
+ *   AFP: 10% de cotización obligatoria (+ comisión variable según AFP, incluida en tasaAfp)
+ *   Salud: 7% Fonasa o plan Isapre (mínimo 7%)
+ *
+ * Todos los montos en CLP (integer, sin decimales).
  */
+
+/** Tasa AFP estándar obligatoria (10%) */
+export const TASA_AFP_LEGAL = 0.10;
+
+/** Tasa salud estándar (7% Fonasa) */
+export const TASA_SALUD_LEGAL = 0.07;
+
+/** Valor hora diurna = sueldoBase / 30 días / 8 horas */
+export const valorHoraNormal = (sueldoBase) => Math.round(sueldoBase / 30 / 8);
+
+/** Hora extra diurna = 50% recargo sobre hora normal (DT Chile) */
+export const valorHoraExtra = (sueldoBase) => Math.round(valorHoraNormal(sueldoBase) * 1.5);
+
 export class Empleado {
   constructor({
     id,
@@ -19,6 +38,23 @@ export class Empleado {
     estado,
     tipoContrato,
     sueldoBase,
+    // Datos personales adicionales
+    fechaNacimiento,
+    genero,
+    direccion,
+    comunaResidencia,
+    // Previsión
+    afp,
+    tasaAfp,
+    previsionSalud,
+    tasaSalud,
+    // Pago
+    banco,
+    tipoCuenta,
+    numeroCuenta,
+    // Emergencia
+    nombreContactoEmergencia,
+    telefonoContactoEmergencia,
   }) {
     this.id = id ?? null;
     this.codigo = codigo ?? null;
@@ -34,7 +70,24 @@ export class Empleado {
     this.fechaSalida = fechaSalida ?? null;
     this.estado = estado ?? 'activo'; // activo | inactivo | licencia
     this.tipoContrato = tipoContrato ?? 'indefinido'; // indefinido | plazo_fijo | honorarios
-    this.sueldoBase = sueldoBase ?? 0;
+    this.sueldoBase = Math.round(Number(sueldoBase ?? 0));
+    // Datos personales
+    this.fechaNacimiento = fechaNacimiento ?? null;
+    this.genero = genero ?? null;
+    this.direccion = direccion ?? null;
+    this.comunaResidencia = comunaResidencia ?? null;
+    // Previsión (10% AFP + 7% Salud por defecto según normativa DT)
+    this.afp = afp ?? null;
+    this.tasaAfp = Number(tasaAfp ?? TASA_AFP_LEGAL);
+    this.previsionSalud = previsionSalud ?? 'Fonasa';
+    this.tasaSalud = Number(tasaSalud ?? TASA_SALUD_LEGAL);
+    // Pago
+    this.banco = banco ?? null;
+    this.tipoCuenta = tipoCuenta ?? null;
+    this.numeroCuenta = numeroCuenta ?? null;
+    // Emergencia
+    this.nombreContactoEmergencia = nombreContactoEmergencia ?? null;
+    this.telefonoContactoEmergencia = telefonoContactoEmergencia ?? null;
   }
 
   /** Nombre completo del empleado */
@@ -44,11 +97,27 @@ export class Empleado {
       .join(' ');
   }
 
-  /** Sueldo líquido estimado (descuenta previsión 10% + salud 7%) */
+  /** Monto descuento AFP en CLP */
+  get montoAfp() {
+    if (this.tipoContrato === 'honorarios') return 0;
+    return Math.round(this.sueldoBase * this.tasaAfp);
+  }
+
+  /** Monto descuento salud en CLP */
+  get montoSalud() {
+    if (this.tipoContrato === 'honorarios') return 0;
+    return Math.round(this.sueldoBase * this.tasaSalud);
+  }
+
+  /** Total descuentos previsionales en CLP */
+  get totalDescuentosPrevisionales() {
+    return this.montoAfp + this.montoSalud;
+  }
+
+  /** Sueldo líquido estimado (sin considerar impuesto único ni otros descuentos) */
   get sueldoLiquidoEstimado() {
     if (this.tipoContrato === 'honorarios') return this.sueldoBase;
-    const descuento = this.sueldoBase * 0.17; // AFP 10% + Salud 7%
-    return Math.round(this.sueldoBase - descuento);
+    return Math.round(this.sueldoBase - this.totalDescuentosPrevisionales);
   }
 
   estaActivo() {

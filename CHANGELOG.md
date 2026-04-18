@@ -6,6 +6,60 @@ versionado según [SemVer](https://semver.org/lang/es/).
 
 ---
 
+## [1.3.0] - 2026-04-17
+
+### Added
+
+#### Módulo Banco / Tesorería
+- Nuevo módulo `/banco` para importación y cuadre de cartola bancaria BCI
+- Importador CSV de cartola BCI: detecta columna "N° Operación" automáticamente, desglosa cargos y abonos, evita duplicados por fecha+descripción+monto
+- Vista de movimientos con resumen de abonos, cargos y flujo neto, filtros por período/tipo/estado
+- Conciliación de movimientos: abonos → vinculan a factura emitida (cobro); cargos → vinculan a gasto registrado (pago)
+- Desconciliación reversible en cualquier momento
+- Migración `000041` tabla `movimientos_bancarios` con índices en fecha, período y estado
+- Enlace **Banco** en sidebar bajo sección Finanzas
+
+#### Módulo CRM (Clientes)
+- Gestión de oportunidades de venta con etapas (pipeline)
+- Cotizaciones con líneas de detalle, conversión directa a factura
+- Migración `000029` (oportunidades), `000030` (cotizaciones), `000031` (líneas cotización)
+
+#### Módulo Contabilidad
+- Activos Fijos: registro, depreciación lineal y detalle por activo
+- Migraciones `000021` (activos fijos), `000022` (depreciaciones)
+- Ampliación tabla cuentas (`000026`), tipos de asiento (`000027`)
+
+#### Módulo Gastos / Compras
+- Proveedores: CRUD completo con validación RUT SII
+- Órdenes de Compra: creación, líneas, cambio de estado
+- Migración `000032` (proveedores), `000033` (proveedor_id en gastos), `000034` (órdenes compra), `000035` (líneas)
+
+#### Módulo RRHH
+- Asistencia: registro de entradas/salidas por empleado
+- Liquidaciones de sueldo con cálculo previsional (AFP/Salud) bajo normativa DT Chile
+- Ampliación tabla empleados previsional (`000036`), migración asistencia (`000037`), liquidaciones (`000038`)
+
+#### Administración
+- Configuración de empresa: RUT, razón social, giro, logo, dirección
+- Parámetros de sistema (ConfiguracionModel)
+- Plantillas de documentos para impresión (PlantillaDocumentoModel)
+- Migraciones `000017`–`000025`
+
+### Removed
+
+- **Integración SimpleFactura eliminada**: `SimpleFacturaService.js`, `EmitirDte.js`, `ObtenerPdfDte.js`, `ConsultarEstadoDte.js`, panel "Emisión DTE" en detalle de factura
+- **Integración SII directo eliminada**: `SiiAuthService.js`, `SiiDteService.js`, `SiiRcvService.js`, `ImportarComprasRcv.js`, `ImportarComprasSf.js`
+- Rutas eliminadas: `POST /facturacion/:id/emitir-dte`, `GET /facturacion/:id/pdf`, `GET/POST /gastos/sincronizar`, `GET/POST /gastos/sincronizar-sf`
+- Vistas eliminadas: `gastos/sincronizar.ejs`, `gastos/sincronizar-sf.ejs`
+- Se conserva únicamente la importación CSV del SII (`/gastos/importar`)
+
+### Fixed
+
+- Sidebar: eliminado `const const` duplicado que causaba `SyntaxError: Unexpected token 'const'` en EJS al cargar el dashboard
+- Lista de gastos: eliminado link muerto "Sincronizar SII" que apuntaba a ruta removida
+
+---
+
 ## [1.2.1] - 2026-04-16
 
 ### Fixed

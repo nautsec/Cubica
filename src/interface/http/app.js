@@ -10,8 +10,12 @@ import clientesRouter from './clientes/clientesRouter.js';
 import rrhhRouter from './rrhh/rrhhRouter.js';
 import gastosRouter from './gastos/gastosRouter.js';
 import inventarioRouter from './inventario/inventarioRouter.js';
+import proveedoresRouter from './gastos/proveedoresRouter.js';
+import ordenesCompraRouter from './gastos/ordenesCompraRouter.js';
 import { requireAuth, requireRol } from './middleware/authMiddleware.js';
 import usuariosRouter from './usuarios/usuariosRouter.js';
+import adminRouter from './admin/adminRouter.js';
+import bancoRouter from './banco/bancoRouter.js';
 import { SequelizeFacturaRepository } from '../../infrastructure/repositories/SequelizeFacturaRepository.js';
 import { ListarFacturas } from '../../application/facturacion/ListarFacturas.js';
 
@@ -92,7 +96,19 @@ app.use('/clientes', requireAuth, clientesRouter);
 app.use('/rrhh', requireAuth, rrhhRouter);
 app.use('/gastos', requireAuth, gastosRouter);
 app.use('/inventario', requireAuth, inventarioRouter);
+app.use('/proveedores', requireAuth, proveedoresRouter);
+app.use('/ordenes-compra', requireAuth, ordenesCompraRouter);
 app.use('/usuarios', requireAuth, requireRol('administracion'), usuariosRouter);
+app.use('/admin', requireAuth, requireRol('administracion'), adminRouter);
+app.use('/banco', requireAuth, bancoRouter);
+
+// Acceso denegado (rol insuficiente)
+app.get('/sin-acceso', requireAuth, (_req, res) => {
+  res.status(403).render('errors/sin-acceso', {
+    title: 'Acceso denegado',
+    breadcrumb: [{ label: 'Error', href: '#' }],
+  });
+});
 
 // 404
 app.use((_req, res) => {

@@ -19,7 +19,8 @@
                                 <a href="/clientes/<%= cliente.id %>/editar" class="btn btn--ghost">Editar</a>
                                 <form action="/clientes/<%= cliente.id %>/eliminar" method="POST" id="formEliminar"
                                     style="display:inline">
-                                    <button type="submit" class="btn btn--danger">Eliminar</button>
+                                    <button type="button" class="btn btn--danger"
+                                        id="btnEliminarCliente">Eliminar</button>
                                 </form>
                             </div>
                         </div>
@@ -216,6 +217,114 @@
                                         </table>
                                     </div>
                                     <% } %>
+                        </div>
+
+                        <!-- Tabs: Oportunidades y Cotizaciones -->
+                        <div class="card card--full cliente-tabs">
+                            <nav class="cliente-tabs__nav" role="tablist">
+                                <button class="cliente-tabs__tab" data-tab="oportunidades" role="tab"
+                                    aria-selected="true">
+                                    Oportunidades
+                                    <span class="badge">
+                                        <%= oportunidades.length %>
+                                    </span>
+                                </button>
+                                <button class="cliente-tabs__tab" data-tab="cotizaciones" role="tab"
+                                    aria-selected="false">
+                                    Cotizaciones
+                                    <span class="badge">
+                                        <%= cotizaciones.length %>
+                                    </span>
+                                </button>
+                            </nav>
+
+                            <!-- Panel Oportunidades -->
+                            <div class="cliente-tabs__panel" data-panel="oportunidades">
+                                <% if (oportunidades.length===0) { %>
+                                    <p class="data-table__empty">No hay oportunidades para este cliente.</p>
+                                    <% } else { %>
+                                        <div class="table-wrapper">
+                                            <table class="data-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="data-table__th">Título</th>
+                                                        <th class="data-table__th">Etapa</th>
+                                                        <th class="data-table__th data-table__th--right">Valor Est.</th>
+                                                        <th class="data-table__th data-table__th--right">Prob.</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <% oportunidades.forEach(o=> { %>
+                                                        <tr class="data-table__row">
+                                                            <td class="data-table__td">
+                                                                <%= o.titulo %>
+                                                            </td>
+                                                            <td class="data-table__td">
+                                                                <span
+                                                                    class="oportunidad-badge oportunidad-badge--<%= o.etapa %>">
+                                                                    <%= o.etapa %>
+                                                                </span>
+                                                            </td>
+                                                            <td
+                                                                class="data-table__td data-table__td--right data-table__td--mono">
+                                                                $<%= (o.valorEstimado || 0).toLocaleString('es-CL') %>
+                                                            </td>
+                                                            <td class="data-table__td data-table__td--right">
+                                                                <%= o.probabilidad %>%
+                                                            </td>
+                                                        </tr>
+                                                        <% }) %>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <% } %>
+                            </div>
+
+                            <!-- Panel Cotizaciones -->
+                            <div class="cliente-tabs__panel" data-panel="cotizaciones" hidden>
+                                <% if (cotizaciones.length===0) { %>
+                                    <p class="data-table__empty">No hay cotizaciones para este cliente.</p>
+                                    <% } else { %>
+                                        <div class="table-wrapper">
+                                            <table class="data-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="data-table__th">Número</th>
+                                                        <th class="data-table__th">Fecha</th>
+                                                        <th class="data-table__th data-table__th--right">Total</th>
+                                                        <th class="data-table__th">Estado</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <% cotizaciones.forEach(c=> { %>
+                                                        <tr class="data-table__row">
+                                                            <td class="data-table__td data-table__td--mono">
+                                                                <a href="/clientes/cotizaciones/<%= c.id %>"
+                                                                    class="link">
+                                                                    <%= c.numero %>
+                                                                </a>
+                                                            </td>
+                                                            <td class="data-table__td">
+                                                                <%= c.fecha ? new
+                                                                    Date(c.fecha).toLocaleDateString('es-CL') : '—' %>
+                                                            </td>
+                                                            <td
+                                                                class="data-table__td data-table__td--right data-table__td--mono">
+                                                                $<%= (c.total || 0).toLocaleString('es-CL') %>
+                                                            </td>
+                                                            <td class="data-table__td">
+                                                                <span
+                                                                    class="cotizacion-badge cotizacion-badge--<%= c.estado %>">
+                                                                    <%= c.estado %>
+                                                                </span>
+                                                            </td>
+                                                        </tr>
+                                                        <% }) %>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <% } %>
+                            </div>
                         </div>
 
                     </main>

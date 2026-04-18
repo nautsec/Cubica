@@ -1,0 +1,312 @@
+/* ============================================================
+   ADMIN.CSS — Módulo de Administración
+   Cúbica ERP · Metodología BEM
+   Reutiliza variables de :root definidas en base.css
+   ============================================================ */
+
+/* ── sin-acceso ──────────────────────────────────────────── */
+
+.sin-acceso {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+    padding: var(--space-12) var(--space-6);
+    text-align: center;
+    max-width: 42rem;
+    margin: 0 auto;
+}
+
+.sin-acceso__icon {
+    color: var(--color-danger, #dc2626);
+    opacity: 0.8;
+}
+
+.sin-acceso__titulo {
+    font-size: var(--font-size-2xl);
+    font-weight: 700;
+    color: var(--color-text-primary);
+}
+
+.sin-acceso__mensaje {
+    font-size: var(--font-size-lg);
+    color: var(--color-text-secondary);
+}
+
+.sin-acceso__detalle {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+}
+
+.sin-acceso__acciones {
+    display: flex;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+/* ── admin-form ──────────────────────────────────────────── */
+
+.admin-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    max-width: 72rem;
+}
+
+.admin-form__section {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.admin-form__section-title {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: var(--space-1);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-border-light);
+}
+
+.admin-form__row {
+    display: flex;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+
+.admin-form__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    flex: 1 1 200px;
+    min-width: 0;
+}
+
+.admin-form__field--lg {
+    flex: 2 1 300px;
+}
+
+.admin-form__field--full {
+    flex: 1 1 100%;
+}
+
+.admin-form__textarea {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-sm);
+    resize: vertical;
+    min-height: 16rem;
+    line-height: 1.5;
+}
+
+.admin-form__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-3);
+    padding-top: var(--space-2);
+}
+
+/* ── label helpers ───────────────────────────────────────── */
+
+.label {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+}
+
+.label--checkbox {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--color-text-primary);
+    cursor: pointer;
+    margin-top: var(--space-6);
+}
+
+.label--checkbox input[type="checkbox"] {
+    accent-color: var(--color-accent);
+    width: 1rem;
+    height: 1rem;
+}
+
+/* ── field-hint ──────────────────────────────────────────── */
+
+.field-hint {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    line-height: 1.4;
+}
+
+.field-hint code {
+    background: var(--color-border-light);
+    padding: 0.1rem 0.3rem;
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xs);
+}
+
+/* ── input--readonly ─────────────────────────────────────── */
+
+.input--readonly {
+    background: var(--color-border-light);
+    color: var(--color-text-muted);
+    cursor: not-allowed;
+}
+
+/* ── alert ───────────────────────────────────────────────── */
+
+.alert {
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    border-left: 4px solid transparent;
+    max-width: 72rem;
+}
+
+.alert--success {
+    background: var(--color-success-bg);
+    border-left-color: var(--color-success);
+    color: var(--color-success);
+}
+
+.alert--error {
+    background: var(--color-danger-bg);
+    border-left-color: var(--color-danger);
+    color: var(--color-danger);
+}
+
+.alert__list {
+    margin: 0;
+    padding-left: 1.2rem;
+}
+
+.alert__list li {
+    margin-bottom: 0.2rem;
+}
+
+/* ── inline-form ─────────────────────────────────────────── */
+
+.inline-form {
+    display: inline;
+}
+
+/* ── admin nav tabs ──────────────────────────────────────── */
+
+.admin-tabs {
+    display: flex;
+    gap: var(--space-1);
+    border-bottom: 2px solid var(--color-border);
+    margin-bottom: var(--space-6);
+    max-width: 72rem;
+}
+
+.admin-tabs__tab {
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    transition: color 0.15s, border-color 0.15s;
+}
+
+.admin-tabs__tab:hover {
+    color: var(--color-accent);
+}
+
+.admin-tabs__tab--active {
+    color: var(--color-accent);
+    border-bottom-color: var(--color-accent);
+    font-weight: 600;
+}
+
+/* ── RUT feedback ────────────────────────────────────────── */
+
+.field-hint--valid {
+    color: var(--color-success);
+}
+
+.field-hint--invalid {
+    color: var(--color-danger);
+}
+
+/* ── plantilla-split (editor + vista previa) ─────────────── */
+
+.plantilla-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-5);
+    align-items: start;
+    max-width: 100%;
+}
+
+@media (max-width: 1200px) {
+    .plantilla-split {
+        grid-template-columns: 1fr;
+    }
+}
+
+.plantilla-split__editor {
+    min-width: 0;
+}
+
+.plantilla-split__editor .admin-form {
+    max-width: 100%;
+}
+
+.plantilla-split__preview {
+    position: sticky;
+    top: calc(var(--topbar-height) + var(--space-4));
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.plantilla-split__preview-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.plantilla-split__preview-title {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.plantilla-split__iframe {
+    width: 100%;
+    height: 75vh;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: #fff;
+}
+
+.plantilla-split__placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 75vh;
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-lg);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    text-align: center;
+    padding: var(--space-6);
+}

@@ -1,0 +1,111 @@
+<%- include('../../partials/head') %>
+
+    <body class="app">
+        <%- include('../../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Órdenes de Compra</h1>
+                                <span class="page-header__subtitle">Solicitudes formales de compra a proveedores</span>
+                            </div>
+                            <div class="page-header__actions">
+                                <a href="/proveedores" class="btn btn--ghost">Proveedores</a>
+                                <a href="/ordenes-compra/nuevo" class="btn btn--primary">+ Nueva OC</a>
+                            </div>
+                        </div>
+
+                        <!-- Filtros -->
+                        <form method="get" action="/ordenes-compra" class="filtros-form"
+                            style="margin-bottom: var(--space-4);">
+                            <div class="filtros-form__grid">
+                                <div class="form-group">
+                                    <label class="form-label">Estado</label>
+                                    <select name="estado" class="form-select">
+                                        <option value="">Todos</option>
+                                        <option value="borrador" <%=filtros.estado==='borrador' ? 'selected' : '' %>
+                                            >Borrador</option>
+                                        <option value="enviada" <%=filtros.estado==='enviada' ? 'selected' : '' %>
+                                            >Enviada</option>
+                                        <option value="recibida_parcial" <%=filtros.estado==='recibida_parcial'
+                                            ? 'selected' : '' %>>Recibida Parcial</option>
+                                        <option value="recibida" <%=filtros.estado==='recibida' ? 'selected' : '' %>
+                                            >Recibida</option>
+                                        <option value="anulada" <%=filtros.estado==='anulada' ? 'selected' : '' %>
+                                            >Anulada</option>
+                                    </select>
+                                </div>
+                                <div class="form-group form-group--action">
+                                    <button type="submit" class="btn btn--secondary">Filtrar</button>
+                                    <a href="/ordenes-compra" class="btn btn--ghost">Limpiar</a>
+                                </div>
+                            </div>
+                        </form>
+
+                        <% const etiquetaEstado={ borrador: 'Borrador' , enviada: 'Enviada' ,
+                            recibida_parcial: 'Recibida Parcial' , recibida: 'Recibida' , anulada: 'Anulada' }; const
+                            claseEstado={ borrador: 'neutral' , enviada: 'info' , recibida_parcial: 'warning' ,
+                            recibida: 'success' , anulada: 'error' }; %>
+
+                            <% if (ordenes.length===0) { %>
+                                <div class="empty-state">
+                                    <p>No hay órdenes de compra con los filtros aplicados.</p>
+                                    <a href="/ordenes-compra/nuevo" class="btn btn--primary">Crear primera OC</a>
+                                </div>
+                                <% } else { %>
+                                    <div class="table-wrapper">
+                                        <table class="table">
+                                            <thead>
+                                                <tr>
+                                                    <th>N° OC</th>
+                                                    <th>Proveedor</th>
+                                                    <th>Fecha</th>
+                                                    <th>Entrega Esperada</th>
+                                                    <th>Total</th>
+                                                    <th>Estado</th>
+                                                    <th>Acciones</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <% ordenes.forEach(o=> { %>
+                                                    <tr>
+                                                        <td><strong>OC-<%= String(o.numero).padStart(4, '0' ) %>
+                                                                    </strong></td>
+                                                        <td>
+                                                            <%= o.proveedor?.razonSocial ?? `ID ${o.proveedorId}` %>
+                                                        </td>
+                                                        <td>
+                                                            <%= new Date(o.fechaEmision).toLocaleDateString('es-CL') %>
+                                                        </td>
+                                                        <td>
+                                                            <% if (o.fechaEntregaEsperada) { %>
+                                                                <%= new
+                                                                    Date(o.fechaEntregaEsperada).toLocaleDateString('es-CL')
+                                                                    %>
+                                                                    <% } else { %>—<% } %>
+                                                        </td>
+                                                        <td>$<%= o.montoTotal.toLocaleString('es-CL') %>
+                                                        </td>
+                                                        <td>
+                                                            <span class="badge badge--<%= claseEstado[o.estado] %>">
+                                                                <%= etiquetaEstado[o.estado] %>
+                                                            </span>
+                                                        </td>
+                                                        <td>
+                                                            <a href="/ordenes-compra/<%= o.id %>"
+                                                                class="btn btn--sm btn--ghost">Ver</a>
+                                                        </td>
+                                                    </tr>
+                                                    <% }) %>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <% } %>
+
+                    </main>
+            </div>
+    </body>
+
+    </html>

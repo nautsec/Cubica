@@ -1,15 +1,17 @@
 import multer from 'multer';
 import { SequelizeGastoRepository } from '../../../infrastructure/repositories/SequelizeGastoRepository.js';
+import { SequelizeProveedorRepository } from '../../../infrastructure/repositories/SequelizeProveedorRepository.js';
 import { SequelizeProyectoRepository } from '../../../infrastructure/repositories/SequelizeProyectoRepository.js';
 import { SequelizeCuentaRepository } from '../../../infrastructure/repositories/SequelizeCuentaRepository.js';
+import { SequelizeEmpresaRepository } from '../../../infrastructure/repositories/SequelizeEmpresaRepository.js';
 import { ListarGastos } from '../../../application/gastos/ListarGastos.js';
 import { CrearGasto } from '../../../application/gastos/CrearGasto.js';
 import { ImportarComprasCSV } from '../../../application/gastos/ImportarComprasCSV.js';
-import { ImportarComprasRcv } from '../../../application/gastos/ImportarComprasRcv.js';
 import { ListarProyectos } from '../../../application/proyectos/ListarProyectos.js';
 import { ListarCuentas } from '../../../application/contabilidad/ListarCuentas.js';
 
 const gastoRepo = new SequelizeGastoRepository();
+const proveedorRepo = new SequelizeProveedorRepository();
 const proyectoRepo = new SequelizeProyectoRepository();
 const cuentaRepo = new SequelizeCuentaRepository();
 
@@ -165,55 +167,6 @@ export const importarCsvAction = [
     }
   },
 ];
-
-// ── Sincronización RCV SII ────────────────────────────────────────────────────
-
-export const formularioSincronizar = (_req, res) => {
-  res.render('gastos/sincronizar', {
-    title: 'Sincronizar RCV SII',
-    breadcrumb: [...BREADCRUMB_BASE, { label: 'Sincronizar SII', href: '/gastos/sincronizar' }],
-    extraCss: EXTRA_CSS,
-    resultado: null,
-    error: null,
-    certConfigurado: !!(process.env.SII_CERT_PATH && process.env.SII_CERT_PASS),
-  });
-};
-
-export const sincronizarRcv = async (req, res) => {
-  const { rutEmpresa, dvEmpresa, periodo, tipoDte } = req.body;
-  const produccion = process.env.SII_AMBIENTE === 'produccion';
-
-  const renderView = (resultado, error) =>
-    res.render('gastos/sincronizar', {
-      title: 'Sincronizar RCV SII',
-      breadcrumb: [...BREADCRUMB_BASE, { label: 'Sincronizar SII', href: '/gastos/sincronizar' }],
-      extraCss: EXTRA_CSS,
-      resultado,
-      error,
-      certConfigurado: !!(process.env.SII_CERT_PATH && process.env.SII_CERT_PASS),
-    });
-
-  if (!rutEmpresa || !dvEmpresa || !periodo) {
-    return renderView(null, 'RUT empresa, DV y período son requeridos.');
-  }
-
-  if (!/^\d{6}$/.test(periodo)) {
-    return renderView(null, 'El período debe tener formato AAAAMM (ej. 202503).');
-  }
-
-  try {
-    const importador = new ImportarComprasRcv(gastoRepo, { produccion });
-    const resultado = await importador.ejecutar({
-      rutEmpresa,
-      dvEmpresa,
-      periodo,
-      tipoDte: tipoDte ? Number(tipoDte) : 0,
-    });
-    return renderView(resultado, null);
-  } catch (err) {
-    return renderView(null, err.message);
-  }
-};
 
 // ── Eliminar ──────────────────────────────────────────────────────────────────
 

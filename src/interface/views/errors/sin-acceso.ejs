@@ -1,0 +1,40 @@
+<%- include('../partials/head', { extraCss: [] }) %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="sin-acceso">
+                            <div class="sin-acceso__icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="64"
+                                    height="64">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+                                </svg>
+                            </div>
+
+                            <h1 class="sin-acceso__titulo">Acceso denegado</h1>
+                            <p class="sin-acceso__mensaje">
+                                No tienes permisos para acceder a esta sección.
+                            </p>
+                            <p class="sin-acceso__detalle">
+                                Tu rol actual (<strong>
+                                    <%= locals.usuario?.rol ?? 'desconocido' %>
+                                </strong>)
+                                no tiene autorización para ver este contenido.
+                                Si crees que es un error, contacta al administrador del sistema.
+                            </p>
+
+                            <div class="sin-acceso__acciones">
+                                <a href="/dashboard" class="btn btn--primary">Ir al Dashboard</a>
+                                <a href="javascript:history.back()" class="btn btn--outline">Volver</a>
+                            </div>
+                        </div>
+
+                    </main>
+            </div>
+    </body>
+
+    </html>
