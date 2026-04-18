@@ -1,0 +1,137 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Boletas Electrónicas</h1>
+                                <span class="page-header__subtitle">DTE Tipo 39 — SII Chile</span>
+                            </div>
+                            <% if (['administracion','contador','comercial'].includes(locals.usuario?.rol)) { %>
+                                <a href="/boletas/nueva" class="btn btn--primary">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                        width="16" height="16">
+                                        <line x1="12" y1="5" x2="12" y2="19" />
+                                        <line x1="5" y1="12" x2="19" y2="12" />
+                                    </svg>
+                                    Nueva boleta
+                                </a>
+                                <% } %>
+                        </div>
+
+                        <% if (locals.query && query.ok==='creada' ) { %>
+                            <div class="alert alert--success" style="margin-bottom:1rem">
+                                Boleta emitida correctamente.
+                            </div>
+                            <% } %>
+
+                                <!-- Resumen de estados -->
+                                <div class="status-bar">
+                                    <a href="/boletas"
+                                        class="status-bar__item <%= filtroEstado === '' ? 'status-bar__item--active' : '' %>">
+                                        Todas <span class="badge">
+                                            <%= resumen.total %>
+                                        </span>
+                                    </a>
+                                    <a href="/boletas?estado=pagado"
+                                        class="status-bar__item <%= filtroEstado === 'pagado' ? 'status-bar__item--active' : '' %>">
+                                        Emitidas <span class="badge badge--green">
+                                            <%= resumen.emitidas %>
+                                        </span>
+                                    </a>
+                                    <a href="/boletas?estado=anulado"
+                                        class="status-bar__item <%= filtroEstado === 'anulado' ? 'status-bar__item--active' : '' %>">
+                                        Anuladas <span class="badge badge--red">
+                                            <%= resumen.anuladas %>
+                                        </span>
+                                    </a>
+                                </div>
+
+                                <!-- Tabla de boletas -->
+                                <div class="table-card">
+                                    <div class="table-card__toolbar">
+                                        <input type="search" id="buscador" class="input input--search"
+                                            placeholder="Buscar por número, receptor…" />
+                                        <span class="table-card__count">
+                                            <%= boletas.length %> registros
+                                        </span>
+                                    </div>
+
+                                    <div class="table-wrapper">
+                                        <table class="data-table" id="tablaBoletas">
+                                            <thead>
+                                                <tr>
+                                                    <th class="data-table__th data-table__th--sortable"
+                                                        data-col="numero">Número</th>
+                                                    <th class="data-table__th data-table__th--sortable"
+                                                        data-col="receptor">Receptor</th>
+                                                    <th class="data-table__th data-table__th--sortable"
+                                                        data-col="emision">Emisión</th>
+                                                    <th class="data-table__th data-table__th--right">Total (c/IVA)</th>
+                                                    <th class="data-table__th">Estado</th>
+                                                    <th class="data-table__th data-table__th--actions">Acciones</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <% if (boletas.length===0) { %>
+                                                    <tr>
+                                                        <td colspan="6" class="data-table__empty">No se encontraron
+                                                            boletas.</td>
+                                                    </tr>
+                                                    <% } %>
+                                                        <% boletas.forEach(b=> { %>
+                                                            <tr class="data-table__row"
+                                                                data-search="<%= b.numero.toLowerCase() %> <%= b.clienteNombre.toLowerCase() %>">
+                                                                <td class="data-table__td data-table__td--mono">
+                                                                    <a href="/boletas/<%= b.id %>" class="link">
+                                                                        <%= b.numero %>
+                                                                    </a>
+                                                                </td>
+                                                                <td class="data-table__td">
+                                                                    <%= b.clienteNombre %>
+                                                                </td>
+                                                                <td class="data-table__td">
+                                                                    <%= new
+                                                                        Date(b.fechaEmision).toLocaleDateString('es-CL')
+                                                                        %>
+                                                                </td>
+                                                                <td
+                                                                    class="data-table__td data-table__td--right data-table__td--mono">
+                                                                    $<%= b.totalFormateado %>
+                                                                </td>
+                                                                <td class="data-table__td">
+                                                                    <span
+                                                                        class="status-badge status-badge--<%= b.estado %>">
+                                                                        <%= b.estado==='pagado' ? 'emitida' : b.estado
+                                                                            %>
+                                                                    </span>
+                                                                </td>
+                                                                <td class="data-table__td data-table__td--actions">
+                                                                    <a href="/boletas/<%= b.id %>" class="btn-icon"
+                                                                        title="Ver detalle">
+                                                                        <svg viewBox="0 0 24 24" fill="none"
+                                                                            stroke="currentColor" stroke-width="2"
+                                                                            width="16" height="16">
+                                                                            <path
+                                                                                d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                                                            <circle cx="12" cy="12" r="3" />
+                                                                        </svg>
+                                                                    </a>
+                                                                </td>
+                                                            </tr>
+                                                            <% }) %>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                    </main>
+            </div>
+    </body>
+    <script type="module" src="/js/boletas/lista.js" defer></script>
+
+    </html>

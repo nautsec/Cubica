@@ -1,0 +1,152 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Nueva Boleta Electrónica</h1>
+                                <span class="page-header__subtitle">DTE Tipo 39 — Los precios deben incluir IVA</span>
+                            </div>
+                            <a href="/boletas" class="btn btn--ghost">← Cancelar</a>
+                        </div>
+
+                        <% if (errores.length> 0) { %>
+                            <div class="alert alert--danger" style="margin-bottom:1rem">
+                                <% errores.forEach(e=> { %><p style="margin:0">
+                                        <%= e %>
+                                    </p>
+                                    <% }) %>
+                            </div>
+                            <% } %>
+
+                                <form action="/boletas/nueva" method="POST" id="formBoleta" novalidate>
+                                    <div class="form-grid">
+
+                                        <!-- Datos del documento -->
+                                        <div class="card">
+                                            <h2 class="card__title">Datos del documento</h2>
+                                            <div class="form-group">
+                                                <label class="form-label">Número de boleta</label>
+                                                <p class="form-hint">Se asignará automáticamente al guardar (B-000001)
+                                                </p>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="form-label">Tipo de documento</label>
+                                                <p class="form-hint">Boleta Electrónica — DTE Tipo 39 (SII Chile)</p>
+                                            </div>
+                                        </div>
+
+                                        <!-- Receptor -->
+                                        <div class="card">
+                                            <h2 class="card__title">Receptor</h2>
+                                            <p class="form-hint" style="margin-bottom:.75rem">
+                                                El receptor es opcional. Si no se selecciona, se registra como
+                                                <strong>Consumidor Final</strong>.
+                                            </p>
+                                            <div class="form-group">
+                                                <label class="form-label" for="clienteId">Cliente registrado
+                                                    (opcional)</label>
+                                                <select class="input input--select" id="clienteId" name="clienteId">
+                                                    <option value="">Consumidor Final (sin registro)</option>
+                                                    <% clientes.forEach(c=> { %>
+                                                        <option value="<%= c.id %>" data-nombre="<%= c.nombre %>">
+                                                            <%= c.nombre %>
+                                                                <% if (c.rut) { %> — <%= c.rut %>
+                                                                        <% } %>
+                                                        </option>
+                                                        <% }) %>
+                                                </select>
+                                                <input type="hidden" name="clienteNombre" id="clienteNombre" value="" />
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                    <!-- Conceptos — precios CON IVA -->
+                                    <div class="card card--full">
+                                        <div class="card__header">
+                                            <h2 class="card__title">Conceptos</h2>
+                                            <button type="button" class="btn btn--ghost btn--sm" id="btnAgregarItem">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                    stroke-width="2" width="14" height="14">
+                                                    <line x1="12" y1="5" x2="12" y2="19" />
+                                                    <line x1="5" y1="12" x2="19" y2="12" />
+                                                </svg>
+                                                Agregar concepto
+                                            </button>
+                                        </div>
+
+                                        <div class="table-wrapper">
+                                            <table class="data-table" id="tablaItems">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="data-table__th">Descripción</th>
+                                                        <th class="data-table__th data-table__th--right"
+                                                            style="width:100px">Cantidad</th>
+                                                        <th class="data-table__th data-table__th--right"
+                                                            style="width:150px">
+                                                            Precio unitario (c/IVA)
+                                                        </th>
+                                                        <th class="data-table__th data-table__th--right"
+                                                            style="width:120px">Importe</th>
+                                                        <th class="data-table__th data-table__th--actions"
+                                                            style="width:50px"></th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="itemsBody">
+                                                    <!-- Filas insertadas por JS -->
+                                                </tbody>
+                                                <tfoot>
+                                                    <tr>
+                                                        <td colspan="3" class="data-table__td data-table__td--right">
+                                                            Neto (extr. IVA)
+                                                        </td>
+                                                        <td class="data-table__td data-table__td--right data-table__td--mono"
+                                                            id="netoDisplay">$0</td>
+                                                        <td></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td colspan="3" class="data-table__td data-table__td--right">IVA
+                                                            (19%)</td>
+                                                        <td class="data-table__td data-table__td--right data-table__td--mono"
+                                                            id="ivaDisplay">$0</td>
+                                                        <td></td>
+                                                    </tr>
+                                                    <tr class="data-table__row data-table__row--total">
+                                                        <td colspan="3" class="data-table__td data-table__td--right">
+                                                            <strong>Total (con IVA)</strong>
+                                                        </td>
+                                                        <td class="data-table__td data-table__td--right data-table__td--mono data-table__td--total"
+                                                            id="totalDisplay">$0</td>
+                                                        <td></td>
+                                                    </tr>
+                                                </tfoot>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                    <!-- Notas opcionales -->
+                                    <div class="card card--full">
+                                        <h2 class="card__title">Notas / Observaciones (opcional)</h2>
+                                        <div class="form-group">
+                                            <textarea class="input" name="notas" id="notas" rows="3"
+                                                placeholder="Observaciones internas…"></textarea>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-footer">
+                                        <a href="/boletas" class="btn btn--ghost">Cancelar</a>
+                                        <button type="submit" class="btn btn--primary">Emitir boleta</button>
+                                    </div>
+                                </form>
+
+                    </main>
+            </div>
+    </body>
+    <script type="module" src="/js/boletas/crear.js" defer></script>
+
+    </html>
