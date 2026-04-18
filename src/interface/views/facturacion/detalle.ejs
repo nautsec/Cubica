@@ -74,18 +74,6 @@
                                     </dd>
                                   </div>
                                   <div class="info-list__item">
-                                    <dt class="info-list__label">Cliente</dt>
-                                    <dd class="info-list__value">
-                                      <%= factura.clienteNombre %>
-                                    </dd>
-                                  </div>
-                                  <div class="info-list__item">
-                                    <dt class="info-list__label">ID Cliente</dt>
-                                    <dd class="info-list__value info-list__value--mono">
-                                      <%= factura.clienteId %>
-                                    </dd>
-                                  </div>
-                                  <div class="info-list__item">
                                     <dt class="info-list__label">Fecha de emisión</dt>
                                     <dd class="info-list__value">
                                       <%= new Date(factura.fechaEmision).toLocaleDateString('es-CL', { dateStyle: 'long'
@@ -101,6 +89,94 @@
                                           <% } %>
                                     </dd>
                                   </div>
+                                  <% if (factura.notas) { %>
+                                    <div class="info-list__item">
+                                      <dt class="info-list__label">Notas</dt>
+                                      <dd class="info-list__value">
+                                        <%= factura.notas %>
+                                      </dd>
+                                    </div>
+                                    <% } %>
+                                </dl>
+                              </div>
+
+                              <!-- Datos del cliente -->
+                              <div class="card">
+                                <h2 class="card__title">Cliente</h2>
+                                <dl class="info-list">
+                                  <div class="info-list__item">
+                                    <dt class="info-list__label">Razón social</dt>
+                                    <dd class="info-list__value">
+                                      <% if (cliente) { %>
+                                        <a href="/clientes/<%= cliente.id %>" class="link">
+                                          <%= cliente.nombre %>
+                                        </a>
+                                        <% } else { %>
+                                          <%= factura.clienteNombre %>
+                                            <% } %>
+                                    </dd>
+                                  </div>
+                                  <% if (cliente && cliente.rut) { %>
+                                    <div class="info-list__item">
+                                      <dt class="info-list__label">RUT</dt>
+                                      <dd class="info-list__value info-list__value--mono">
+                                        <%= cliente.rut %>
+                                      </dd>
+                                    </div>
+                                    <% } %>
+                                      <% if (cliente && cliente.giro) { %>
+                                        <div class="info-list__item">
+                                          <dt class="info-list__label">Giro</dt>
+                                          <dd class="info-list__value">
+                                            <%= cliente.giro %>
+                                          </dd>
+                                        </div>
+                                        <% } %>
+                                          <% if (cliente && cliente.tipo) { %>
+                                            <div class="info-list__item">
+                                              <dt class="info-list__label">Tipo</dt>
+                                              <dd class="info-list__value">
+                                                <%= cliente.tipo==='persona_juridica' ? 'Persona Jurídica'
+                                                  : 'Persona Natural' %>
+                                              </dd>
+                                            </div>
+                                            <% } %>
+                                              <% if (cliente && cliente.email) { %>
+                                                <div class="info-list__item">
+                                                  <dt class="info-list__label">Email</dt>
+                                                  <dd class="info-list__value">
+                                                    <%= cliente.email %>
+                                                  </dd>
+                                                </div>
+                                                <% } %>
+                                                  <% if (cliente && cliente.telefono) { %>
+                                                    <div class="info-list__item">
+                                                      <dt class="info-list__label">Teléfono</dt>
+                                                      <dd class="info-list__value">
+                                                        <%= cliente.telefono %>
+                                                      </dd>
+                                                    </div>
+                                                    <% } %>
+                                                      <% if (cliente && cliente.direccion) { %>
+                                                        <div class="info-list__item">
+                                                          <dt class="info-list__label">Dirección</dt>
+                                                          <dd class="info-list__value">
+                                                            <%= cliente.direccion %>
+                                                              <% if (cliente.comuna) { %>, <%= cliente.comuna %>
+                                                                  <% } %>
+                                                                    <% if (cliente.region) { %>, <%= cliente.region %>
+                                                                        <% } %>
+                                                          </dd>
+                                                        </div>
+                                                        <% } %>
+                                                          <% if (cliente && cliente.contacto) { %>
+                                                            <div class="info-list__item">
+                                                              <dt class="info-list__label">Contacto</dt>
+                                                              <dd class="info-list__value">
+                                                                <%= cliente.contacto %>
+                                                              </dd>
+                                                            </div>
+                                                            <% } %>
                                 </dl>
                               </div>
 
@@ -221,16 +297,6 @@
                                   </div>
                                 </div>
                                 <% } %>
-
-                                  <!-- Notas -->
-                                  <% if (factura.notas) { %>
-                                    <div class="card card--full">
-                                      <h2 class="card__title">Notas / Observaciones</h2>
-                                      <p style="white-space:pre-wrap;margin:0">
-                                        <%= factura.notas %>
-                                      </p>
-                                    </div>
-                                    <% } %>
 
           </main>
       </div>

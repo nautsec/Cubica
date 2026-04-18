@@ -7,8 +7,9 @@
     <nav class="sidebar__nav">
         <% const t=locals.title ?? '' ; const enDashboard=t==='Dashboard' ; const enClientes=t.includes('Cliente') &&
             !t.includes('Cotizaci'); const enCotizaciones=t.includes('Cotizaci'); const
-            enFacturacion=t.includes('Factur') || t.includes('Cobrar'); const enProveedores=t.includes('Proveedor');
-            const enOrdenesCompra=t.includes('Orden') || t.includes('Compra'); const enGastos=t.includes('Gasto') ||
+            enFacturacion=(t.includes('Factur') || t.includes('Cobrar')) && !t.includes('Boleta'); const
+            enBoletas=t.includes('Boleta'); const enProveedores=t.includes('Proveedor'); const
+            enOrdenesCompra=t.includes('Orden') || t.includes('Compra'); const enGastos=t.includes('Gasto') ||
             t.includes('RCV'); const enInventario=t.includes('Inventario') || t.includes('Producto'); const
             enProyectos=t.includes('Proyecto') || t.includes('Tarea'); const enEmpleados=(t.includes('Empleado') ||
             t.includes('RRHH') || t.includes('empleado')) && !t.includes('Asistencia') && !t.includes('Liquidaci') &&
@@ -62,6 +63,16 @@
                     <line x1="14" y1="15" x2="18" y2="15" />
                 </svg>
                 Facturación
+            </a>
+
+            <a href="/boletas" class="sidebar__link <%= enBoletas ? 'sidebar__link--active' : '' %>">
+                <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="16" y1="13" x2="8" y2="13" />
+                    <line x1="12" y1="17" x2="8" y2="17" />
+                </svg>
+                Boletas
             </a>
 
             <p class="sidebar__section-label">Compras y Gastos</p>

@@ -117,6 +117,9 @@ export const detalle = async (req, res) => {
   try {
     const factura = await obtenerFactura.ejecutar(req.params.id);
 
+    // Cargar datos completos del cliente (puede ser null si fue eliminado)
+    const cliente = factura.clienteId ? await clienteRepo.buscarPorId(factura.clienteId) : null;
+
     // Pre-computar valores de dominio para que la vista no llame métodos directamente
     const subtotalFormateado = factura.calcularSubtotal().toLocaleString('es-CL', { minimumFractionDigits: 0 });
     const ivaFormateado = factura.calcularIva().toLocaleString('es-CL', { minimumFractionDigits: 0 });
@@ -136,6 +139,7 @@ export const detalle = async (req, res) => {
         { label: factura.numero, href: `/facturacion/${factura.id}` },
       ],
       factura,
+      cliente,
       subtotalFormateado,
       ivaFormateado,
       totalFormateado,

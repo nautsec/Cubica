@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import authRouter from './auth/authRouter.js';
 import facturacionRouter from './facturacion/facturacionRouter.js';
+import boletasRouter from './boletas/boletasRouter.js';
 import contabilidadRouter from './contabilidad/contabilidadRouter.js';
 import proyectosRouter from './proyectos/proyectosRouter.js';
 import clientesRouter from './clientes/clientesRouter.js';
@@ -90,6 +91,7 @@ app.get('/dashboard', requireAuth, async (_req, res) => {
   });
 });
 app.use('/facturacion', requireAuth, facturacionRouter);
+app.use('/boletas', requireAuth, boletasRouter);
 app.use('/contabilidad', requireAuth, contabilidadRouter);
 app.use('/proyectos', requireAuth, proyectosRouter);
 app.use('/clientes', requireAuth, clientesRouter);

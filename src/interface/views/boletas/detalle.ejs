@@ -1,0 +1,206 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Boleta <%= boleta.numero %>
+                                </h1>
+                                <span class="page-header__subtitle">Boleta Electrónica — DTE Tipo 39</span>
+                            </div>
+                            <div class="page-header__actions">
+                                <span class="status-badge status-badge--<%= boleta.estado %> status-badge--lg">
+                                    <%= boleta.estado==='pagado' ? 'Emitida' : boleta.estado %>
+                                </span>
+                                <a href="/boletas" class="btn btn--ghost">← Volver</a>
+                            </div>
+                        </div>
+
+                        <!-- Alertas globales -->
+                        <% if (locals.query && query.error) { %>
+                            <div class="alert alert--danger" style="margin-bottom:1rem">
+                                <strong>Error:</strong>
+                                <%= decodeURIComponent(query.error) %>
+                            </div>
+                            <% } %>
+                                <% if (locals.query && query.ok==='anulada' ) { %>
+                                    <div class="alert alert--warning" style="margin-bottom:1rem">
+                                        La boleta ha sido <strong>anulada</strong> correctamente.
+                                    </div>
+                                    <% } %>
+
+                                        <div class="detail-grid">
+
+                                            <!-- Datos generales -->
+                                            <div class="card">
+                                                <h2 class="card__title">Datos generales</h2>
+                                                <dl class="info-list">
+                                                    <div class="info-list__item">
+                                                        <dt class="info-list__label">Número</dt>
+                                                        <dd class="info-list__value info-list__value--mono">
+                                                            <%= boleta.numero %>
+                                                        </dd>
+                                                    </div>
+                                                    <div class="info-list__item">
+                                                        <dt class="info-list__label">Tipo DTE</dt>
+                                                        <dd class="info-list__value">Boleta Electrónica (Tipo 39)</dd>
+                                                    </div>
+                                                    <div class="info-list__item">
+                                                        <dt class="info-list__label">Receptor</dt>
+                                                        <dd class="info-list__value">
+                                                            <%= boleta.clienteNombre %>
+                                                        </dd>
+                                                    </div>
+                                                    <div class="info-list__item">
+                                                        <dt class="info-list__label">Fecha de emisión</dt>
+                                                        <dd class="info-list__value">
+                                                            <%= new
+                                                                Date(boleta.fechaEmision).toLocaleDateString('es-CL', {
+                                                                dateStyle: 'long' }) %>
+                                                        </dd>
+                                                    </div>
+                                                    <% if (boleta.rutReceptor) { %>
+                                                        <div class="info-list__item">
+                                                            <dt class="info-list__label">RUT Receptor</dt>
+                                                            <dd class="info-list__value info-list__value--mono">
+                                                                <%= boleta.rutReceptor %>-<%= boleta.dvReceptor %>
+                                                            </dd>
+                                                        </div>
+                                                        <% } %>
+                                                            <% if (boleta.folioDte) { %>
+                                                                <div class="info-list__item">
+                                                                    <dt class="info-list__label">Folio DTE (SII)</dt>
+                                                                    <dd class="info-list__value info-list__value--mono">
+                                                                        <%= boleta.folioDte %>
+                                                                    </dd>
+                                                                </div>
+                                                                <% } %>
+                                                </dl>
+                                            </div>
+
+                                            <!-- Resumen financiero -->
+                                            <div class="card">
+                                                <h2 class="card__title">Resumen financiero</h2>
+                                                <dl class="info-list">
+                                                    <div class="info-list__item">
+                                                        <dt class="info-list__label">Neto (extr. IVA)</dt>
+                                                        <dd class="info-list__value info-list__value--mono">$<%=
+                                                                netoFormateado %>
+                                                        </dd>
+                                                    </div>
+                                                    <div class="info-list__item">
+                                                        <dt class="info-list__label">IVA (19%)</dt>
+                                                        <dd class="info-list__value info-list__value--mono">$<%=
+                                                                ivaFormateado %>
+                                                        </dd>
+                                                    </div>
+                                                    <div class="info-list__item info-list__item--total">
+                                                        <dt class="info-list__label">Total (con IVA)</dt>
+                                                        <dd
+                                                            class="info-list__value info-list__value--total info-list__value--mono">
+                                                            $<%= totalFormateado %>
+                                                        </dd>
+                                                    </div>
+                                                </dl>
+                                            </div>
+
+                                        </div>
+
+                                        <!-- Conceptos -->
+                                        <div class="card card--full">
+                                            <h2 class="card__title">Conceptos</h2>
+                                            <div class="table-wrapper">
+                                                <table class="data-table">
+                                                    <thead>
+                                                        <tr>
+                                                            <th class="data-table__th">#</th>
+                                                            <th class="data-table__th">Descripción</th>
+                                                            <th class="data-table__th data-table__th--right">Cantidad
+                                                            </th>
+                                                            <th class="data-table__th data-table__th--right">Precio
+                                                                unitario (c/IVA)</th>
+                                                            <th class="data-table__th data-table__th--right">Importe
+                                                            </th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <% itemsVm.forEach((item, i)=> { %>
+                                                            <tr class="data-table__row">
+                                                                <td class="data-table__td data-table__td--mono">
+                                                                    <%= i + 1 %>
+                                                                </td>
+                                                                <td class="data-table__td">
+                                                                    <%= item.descripcion %>
+                                                                </td>
+                                                                <td class="data-table__td data-table__td--right">
+                                                                    <%= item.cantidad %>
+                                                                </td>
+                                                                <td
+                                                                    class="data-table__td data-table__td--right data-table__td--mono">
+                                                                    $<%= item.precioUnitarioFormateado %>
+                                                                </td>
+                                                                <td
+                                                                    class="data-table__td data-table__td--right data-table__td--mono">
+                                                                    $<%= item.importeFormateado %>
+                                                                </td>
+                                                            </tr>
+                                                            <% }) %>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+
+                                        <!-- Acciones -->
+                                        <% if (boleta.estado !=='anulado' ) { %>
+                                            <div class="card card--full">
+                                                <h2 class="card__title">Acciones</h2>
+                                                <div class="card__actions"
+                                                    style="display:flex;gap:.75rem;flex-wrap:wrap;padding:1rem 0 0">
+                                                    <% if (['administracion','contador'].includes(locals.usuario?.rol))
+                                                        { %>
+                                                        <form action="/boletas/<%= boleta.id %>/anular" method="POST">
+                                                            <button type="submit" class="btn btn--danger"
+                                                                onclick="return confirm('¿Anular la boleta <%= boleta.numero %>? Esta acción no se puede deshacer.')">
+                                                                <svg viewBox="0 0 24 24" fill="none"
+                                                                    stroke="currentColor" stroke-width="2" width="16"
+                                                                    height="16">
+                                                                    <line x1="18" y1="6" x2="6" y2="18" />
+                                                                    <line x1="6" y1="6" x2="18" y2="18" />
+                                                                </svg>
+                                                                Anular Boleta
+                                                            </button>
+                                                        </form>
+                                                        <% } %>
+                                                </div>
+                                            </div>
+                                            <% } else { %>
+                                                <div class="card card--full">
+                                                    <h2 class="card__title">Acciones</h2>
+                                                    <div style="padding:1rem 0 0">
+                                                        <span
+                                                            class="status-badge status-badge--anulado status-badge--lg">
+                                                            ✗ Anulada — Sin acciones disponibles
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <% } %>
+
+                                                    <!-- Notas -->
+                                                    <% if (boleta.notas) { %>
+                                                        <div class="card card--full">
+                                                            <h2 class="card__title">Notas / Observaciones</h2>
+                                                            <p style="white-space:pre-wrap;margin:0">
+                                                                <%= boleta.notas %>
+                                                            </p>
+                                                        </div>
+                                                        <% } %>
+
+                    </main>
+            </div>
+    </body>
+
+    </html>

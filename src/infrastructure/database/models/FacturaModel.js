@@ -4,7 +4,7 @@ import sequelize from '../connection.js';
 const FacturaModel = sequelize.define('Factura', {
   id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
   numero: { type: DataTypes.STRING(20), allowNull: false, unique: true },
-  clienteId: { type: DataTypes.INTEGER, allowNull: false },
+  clienteId: { type: DataTypes.INTEGER, allowNull: true },  // nullable para boletas "Consumidor Final"
   clienteNombre: { type: DataTypes.STRING(200), allowNull: false },
   items: { type: DataTypes.JSONB, allowNull: false, defaultValue: [] },
   estado: {

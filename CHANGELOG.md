@@ -6,6 +6,36 @@ versionado según [SemVer](https://semver.org/lang/es/).
 
 ---
 
+## [1.4.0] - 2026-04-17
+
+### Added
+
+#### Módulo Boletas Electrónicas (DTE tipo 39 — SII Chile)
+- Nuevo módulo `/boletas` para emitir y gestionar boletas electrónicas bajo la normativa del SII
+- Entidad de dominio `Boleta` con cálculo de IVA extraído (precio bruto → neto + IVA 19/119)
+- Contrato `IBoletaRepository` y adaptador `SequelizeBoletaRepository` (reutiliza tabla `facturas` con `tipo_dte = 39`)
+- Casos de uso: `CrearBoleta`, `ListarBoletas`, `ObtenerBoleta`, `AnularBoleta`
+- Receptor opcional: si no se selecciona cliente, se registra como **Consumidor Final** (cumple norma SII)
+- Estado inicial de boleta: `pagado` (cobro al contado); único cambio de estado permitido: `anulado`
+- Vistas EJS: `lista.ejs`, `crear.ejs`, `detalle.ejs` (sección Ventas, mismo diseño que facturas)
+- JavaScript cliente: `crear.js` (recalcula neto e IVA extraído en tiempo real), `lista.js` (búsqueda y ordenamiento)
+- Migración `000042`: `cliente_id` nullable en tabla `facturas` para soportar boletas sin receptor identificado
+- Migración `000043`: inserta claves `boleta_prefijo` (`B`) y `boleta_siguiente_numero` (`1`) en tabla `configuracion`
+- Enlace **Boletas** en sidebar bajo sección Ventas
+
+### Changed
+
+- **Detalle de factura:** muestra tarjeta completa del cliente (razón social con enlace, RUT, giro, tipo persona, email, teléfono, dirección + comuna + región, contacto) en lugar de solo el nombre e ID
+- `FacturacionController.detalle`: carga el objeto `Cliente` completo vía `clienteRepo.buscarPorId()` y lo pasa a la vista; retrocede graciosamente si el cliente fue eliminado
+- `FacturaModel`: `clienteId` marcado `allowNull: true` para coherencia con migración `000042`
+- `sidebar.ejs`: variable `enFacturacion` excluye títulos con "Boleta" para evitar activar ambos links simultáneamente
+
+### Fixed
+
+- Vista `admin/plantillas/editar.ejs`: eliminado bloque duplicado del formulario que aparecía fuera del `</html>` causando que el contenido se renderizara flotante sobre la página
+
+---
+
 ## [1.3.0] - 2026-04-17
 
 ### Added
