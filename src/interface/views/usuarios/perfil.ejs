@@ -61,17 +61,6 @@
                                     </div>
                                     
                                     <div class="info-item">
-                                        <span class="info-item__label">Cuenta creada</span>
-                                        <span class="info-item__value">
-                                            <%= new Date(usuario.createdAt).toLocaleDateString('es-CL', { 
-                                                year: 'numeric', 
-                                                month: 'long', 
-                                                day: 'numeric' 
-                                            }) %>
-                                        </span>
-                                    </div>
-                                    
-                                    <div class="info-item">
                                         <span class="info-item__label">Último acceso</span>
                                         <span class="info-item__value">
                                             <% if (usuario.ultimoAcceso) { %>

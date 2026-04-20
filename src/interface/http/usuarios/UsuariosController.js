@@ -3,7 +3,7 @@ import bcrypt from 'bcrypt';
 
 export async function lista(_req, res) {
   const usuarios = await UsuarioModel.findAll({
-    attributes: ['id', 'nombre', 'email', 'rol', 'activo', 'ultimoAcceso', 'createdAt'],
+    attributes: ['id', 'nombre', 'email', 'rol', 'activo', 'ultimoAcceso'],
     order: [['nombre', 'ASC']],
   });
 
@@ -62,7 +62,7 @@ export async function formularioEditar(req, res) {
   try {
     const { id } = req.params;
     const usuario = await UsuarioModel.findByPk(id, {
-      attributes: ['id', 'nombre', 'email', 'rol', 'activo', 'createdAt', 'ultimoAcceso'],
+      attributes: ['id', 'nombre', 'email', 'rol', 'activo', 'ultimoAcceso'],
     });
 
     if (!usuario) {
@@ -206,7 +206,7 @@ export async function perfil(req, res) {
     }
 
     const usuario = await UsuarioModel.findByPk(usuarioId, {
-      attributes: ['id', 'nombre', 'email', 'rol', 'activo', 'createdAt', 'ultimoAcceso'],
+      attributes: ['id', 'nombre', 'email', 'rol', 'activo', 'ultimoAcceso'],
     });
 
     if (!usuario) {

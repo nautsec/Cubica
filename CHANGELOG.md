@@ -8,6 +8,25 @@ versionado según [SemVer](https://semver.org/lang/es/).
 
 ---
 
+## [2.0.6] - 2026-04-20
+
+### Fixed
+
+**HOTFIX - Error en consultas de usuarios**
+
+- **Error:** `column "createdAt" does not exist` en producción al listar/editar usuarios
+- **Causa:** PostgreSQL usa snake_case (`creado_en`, `actualizado_en`) pero queries usaban camelCase (`createdAt`)
+- **Solución:** 
+  - Removidas referencias a `createdAt` de queries en `UsuariosController.js`
+  - Removidas secciones "Cuenta creada" de vistas `perfil.ejs` y `editar.ejs`
+  - Solo mostrar "Último acceso" en auditoría
+- **Archivos modificados:**
+  - `src/interface/http/usuarios/UsuariosController.js` (3 queries corregidas)
+  - `src/interface/views/usuarios/editar.ejs` (removida sección createdAt)
+  - `src/interface/views/usuarios/perfil.ejs` (removida sección createdAt)
+
+---
+
 ## [2.0.5] - 2026-04-20
 
 ### Added
