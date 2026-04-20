@@ -1,0 +1,106 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Mi Perfil</h1>
+                                <span class="page-header__subtitle">Información de tu cuenta</span>
+                            </div>
+                        </div>
+
+                        <% if (locals.success) { %>
+                            <div class="alert alert--success">
+                                ✓ Contraseña actualizada exitosamente
+                            </div>
+                        <% } %>
+
+                        <div class="form-card">
+                            <div class="form-section">
+                                <h3 class="form-section__title">Información Personal</h3>
+                                
+                                <div class="info-grid">
+                                    <div class="info-item">
+                                        <span class="info-item__label">Nombre</span>
+                                        <span class="info-item__value"><%= usuario.nombre %></span>
+                                    </div>
+                                    
+                                    <div class="info-item">
+                                        <span class="info-item__label">Email</span>
+                                        <span class="info-item__value"><%= usuario.email %></span>
+                                    </div>
+                                    
+                                    <div class="info-item">
+                                        <span class="info-item__label">Rol</span>
+                                        <span class="info-item__value">
+                                            <% const rolesMap = {
+                                                administracion: ['Administración', 'badge--purple'],
+                                                contador: ['Contador', 'badge--blue'],
+                                                comercial: ['Comercial', 'badge--teal'],
+                                                bodega: ['Bodega', 'badge--orange'],
+                                                operaciones: ['Operaciones', 'badge']
+                                            }; %>
+                                            <% const [rolLabel, rolBadge] = rolesMap[usuario.rol] ?? ['Desconocido', 'badge']; %>
+                                            <span class="badge <%= rolBadge %>"><%= rolLabel %></span>
+                                        </span>
+                                    </div>
+                                    
+                                    <div class="info-item">
+                                        <span class="info-item__label">Estado</span>
+                                        <span class="info-item__value">
+                                            <% if (usuario.activo) { %>
+                                                <span class="badge badge--green">Activo</span>
+                                            <% } else { %>
+                                                <span class="badge badge--red">Inactivo</span>
+                                            <% } %>
+                                        </span>
+                                    </div>
+                                    
+                                    <div class="info-item">
+                                        <span class="info-item__label">Cuenta creada</span>
+                                        <span class="info-item__value">
+                                            <%= new Date(usuario.createdAt).toLocaleDateString('es-CL', { 
+                                                year: 'numeric', 
+                                                month: 'long', 
+                                                day: 'numeric' 
+                                            }) %>
+                                        </span>
+                                    </div>
+                                    
+                                    <div class="info-item">
+                                        <span class="info-item__label">Último acceso</span>
+                                        <span class="info-item__value">
+                                            <% if (usuario.ultimoAcceso) { %>
+                                                <%= new Date(usuario.ultimoAcceso).toLocaleString('es-CL') %>
+                                            <% } else { %>
+                                                Sin registro
+                                            <% } %>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-section">
+                                <h3 class="form-section__title">Seguridad</h3>
+                                
+                                <div class="action-grid">
+                                    <a href="/usuarios/cambiar-password" class="btn btn--primary">
+                                        <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                                            <path d="M7 11V7a5 5 0 0110 0v4"/>
+                                        </svg>
+                                        Cambiar Contraseña
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                    </main>
+            </div>
+    </body>
+
+    </html>

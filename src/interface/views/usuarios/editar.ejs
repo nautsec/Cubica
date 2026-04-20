@@ -1,0 +1,117 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Editar Usuario</h1>
+                                <span class="page-header__subtitle"><%= usuario.nombre %></span>
+                            </div>
+                        </div>
+
+                        <div class="form-card">
+                            <form action="/usuarios/<%= usuario.id %>/editar" method="POST" id="formularioUsuario">
+                                
+                                <div class="form-section">
+                                    <h3 class="form-section__title">Información Personal</h3>
+                                    
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="nombre" class="form-label">Nombre Completo</label>
+                                            <input type="text" id="nombre" name="nombre" class="form-input" 
+                                                   value="<%= usuario.nombre %>" required>
+                                        </div>
+                                        
+                                        <div class="form-group">
+                                            <label for="email" class="form-label">Email</label>
+                                            <input type="email" id="email" name="email" class="form-input" 
+                                                   value="<%= usuario.email %>" required>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-section">
+                                    <h3 class="form-section__title">Cambiar Contraseña</h3>
+                                    
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="password" class="form-label">Nueva Contraseña</label>
+                                            <input type="password" id="password" name="password" class="form-input" minlength="8">
+                                            <span class="form-hint">Dejar en blanco para mantener la contraseña actual</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-section">
+                                    <h3 class="form-section__title">Permisos y Estado</h3>
+                                    
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="rol" class="form-label">Rol</label>
+                                            <select id="rol" name="rol" class="form-select" required>
+                                                <option value="">Seleccione un rol...</option>
+                                                <option value="administracion" <%= usuario.rol === 'administracion' ? 'selected' : '' %>>Administración</option>
+                                                <option value="contador" <%= usuario.rol === 'contador' ? 'selected' : '' %>>Contador</option>
+                                                <option value="comercial" <%= usuario.rol === 'comercial' ? 'selected' : '' %>>Comercial</option>
+                                                <option value="bodega" <%= usuario.rol === 'bodega' ? 'selected' : '' %>>Bodega</option>
+                                                <option value="operaciones" <%= usuario.rol === 'operaciones' ? 'selected' : '' %>>Operaciones</option>
+                                            </select>
+                                        </div>
+                                        
+                                        <div class="form-group">
+                                            <label class="form-label">Estado</label>
+                                            <div class="radio-group">
+                                                <label class="radio-label">
+                                                    <input type="radio" name="activo" value="true" 
+                                                           <%= usuario.activo ? 'checked' : '' %>>
+                                                    <span>Activo</span>
+                                                </label>
+                                                <label class="radio-label">
+                                                    <input type="radio" name="activo" value="false" 
+                                                           <%= !usuario.activo ? 'checked' : '' %>>
+                                                    <span>Inactivo</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-section">
+                                    <h3 class="form-section__title">Información de Auditoría</h3>
+                                    
+                                    <div class="form-row">
+                                        <div class="info-badge">
+                                            <span class="info-badge__label">Creado el:</span>
+                                            <span class="info-badge__value"><%= new Date(usuario.createdAt).toLocaleDateString('es-CL') %></span>
+                                        </div>
+                                        
+                                        <div class="info-badge">
+                                            <span class="info-badge__label">Último acceso:</span>
+                                            <span class="info-badge__value">
+                                                <% if (usuario.ultimoAcceso) { %>
+                                                    <%= new Date(usuario.ultimoAcceso).toLocaleString('es-CL') %>
+                                                <% } else { %>
+                                                    Sin registro
+                                                <% } %>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-actions">
+                                    <a href="/usuarios" class="btn btn--secondary">Cancelar</a>
+                                    <button type="submit" class="btn btn--primary">Actualizar Usuario</button>
+                                </div>
+
+                            </form>
+                        </div>
+
+                    </main>
+            </div>
+    </body>
+
+    </html>
