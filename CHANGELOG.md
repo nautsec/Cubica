@@ -6,6 +6,117 @@ versionado según [SemVer](https://semver.org/lang/es/).
 
 ---
 
+## [2.0.0] - 2026-04-20
+
+### Breaking Changes
+
+**Migraciones obligatorias:**
+- `20260420_000044_crear-tabla-afp.js`: Crea tabla AFP con 7 instituciones chilenas precargadas
+- `20260420_000045_agregar-afp-id-empleados.js`: Agrega FK afp_id a tabla empleados
+- `20260420_000046_crear-tabla-isapres.js`: Crea tabla Isapres con 6 instituciones precargadas
+- `20260420_000047_agregar-isapre-empleados.js`: Agrega campos tipo_prevision, isapre_id, plan_isapre, cotizacion_pactada_isapre a empleados
+
+⚠️ **Requiere ejecutar `npm run migrate` antes de desplegar esta versión.**
+
+### Added
+
+#### Módulo RRHH - Sistema de Previsión Social (AFP e Isapres)
+
+**Backend:**
+- Nuevo controlador `AdminPrevisionController` con 10 endpoints para gestión de AFP e Isapres
+- Rutas Express protegidas con `requireRol('administracion')` para administración de previsión
+- Integración completa con casos de uso existentes (`ListarAfps`, `CrearAfp`, `ActualizarAfp`, `ObtenerAfp`, `ListarIsapres`, `CrearIsapre`, `ActualizarIsapre`, `ObtenerIsapre`)
+- Contador de empleados afiliados por AFP/Isapre en vistas de edición
+- Validación de negocio: advertencia al desactivar AFP/Isapre con empleados activos
+
+**Frontend - Vistas EJS (6 archivos nuevos):**
+- `admin-afp-lista.ejs`: Lista de AFP con filtros por estado, buscador, estadísticas (total/activas/inactivas)
+- `admin-afp-crear.ejs`: Formulario crear AFP con cálculo en tiempo real de descuento total (10% + comisión)
+- `admin-afp-editar.ejs`: Formulario editar AFP con información de empleados afiliados y auditoría
+- `admin-isapres-lista.ejs`: Lista de Isapres con métricas de empleados Fonasa vs Isapre
+- `admin-isapres-crear.ejs`: Formulario crear Isapre con validaciones
+- `admin-isapres-editar.ejs`: Formulario editar Isapre con contador de afiliados
+
+**Frontend - Estilos CSS:**
+- `admin-prevision.css` (290 líneas): 
+  - Clases BEM para badges de comisión AFP (`.afp-comision--baja/media/alta`)
+  - Componentes de previsión (`.prevision-section`, `.prevision-field`)
+  - Radio buttons personalizados (`.radio-option`)
+  - Campos condicionales animados (`.conditional-fields`)
+  - Alerts contextuales mejorados (`.alert--info/warning/error`)
+- `layouts.css` actualizado (+50 líneas):
+  - Dropdown sidebar con `<details>` nativo (`.sidebar__dropdown`, `.sidebar__submenu`, `.sidebar__sublink`)
+
+**Frontend - JavaScript Cliente (3 archivos nuevos):**
+- `admin-afp.js`: Validación código AFP, cálculo descuento total en tiempo real, buscador tabla, confirmación desactivación
+- `admin-isapres.js`: Validación código Isapre, buscador tabla, confirmación desactivación
+- `empleado-prevision.js`: Toggle Fonasa/Isapre, carga dinámica comisión AFP, validación cotización Isapre >= 7%, validación formulario pre-submit
+
+**Navegación:**
+- Sidebar actualizado con menú desplegable "Configuración" en sección RRHH (AFP/Isapres)
+- Breadcrumbs completos en todas las vistas de administración de previsión
+
+**Documentación:**
+- `INFORME_UX_RRHH.md`: Auditoría exhaustiva de UX/UI con hallazgos, recomendaciones y checklist de estándares
+- `IMPLEMENTACION_VISTAS_RRHH.md`: Resumen ejecutivo de implementación con métricas y próximos pasos
+
+### Changed
+
+#### Módulo RRHH
+- `rrhhRouter.js`: Agregadas 10 rutas nuevas para administración de AFP e Isapres
+- `sidebar.ejs`: Variable `enConfigRRHH` agregada para detectar vistas de configuración de previsión
+- `SequelizeEmpleadoRepository.js`: Incluye relaciones AFP/Isapre en queries, actualizado `#toEntity()` y `guardar()`
+- `RrhhController.js`: Carga AFP/Isapres activas en formularios, validación lógica Isapre (institución + plan + cotización >= 7%)
+- `crear.ejs` y `editar.ejs`: Agregada sección "Previsión Social" con selector AFP, radio Fonasa/Isapre, campos condicionales Isapre
+- `detalle.ejs`: Muestra AFP con badge de comisión, Isapre con plan y cotización, descuentos calculados vía getters de dominio
+- `components.css`: Agregados estilos `.radio-group`, `.radio-label`, `.badge--blue`, `.badge--purple`
+
+### Security
+
+- **XSS:** Uso estricto de `<%= %>` en todas las vistas (escapado automático)
+- **RBAC:** Todas las rutas de administración requieren rol `administracion`
+- **JavaScript:** Uso exclusivo de `.textContent` para manipulación DOM (no `.innerHTML`)
+- **Validación:** Doble validación cliente + servidor en formularios
+
+### Performance
+
+- Buscadores en tablas con event debouncing implícito
+- Animaciones CSS con `transform` para mejor rendimiento
+- Carga condicional de campos Isapre (solo si está seleccionada)
+
+### Fixed
+
+#### Módulo Facturación — Auditoría de Seguridad e Integridad
+
+**🔴 Críticos (2 corregidos):**
+- **C1 - XSS en `crear.js`**: Refactorizado para eliminar uso de `.innerHTML` con datos del servidor (líneas 44-115), ahora usa `document.createElement()` + `.textContent` siguiendo patrón de `editar.js`
+- **C2 - Documentación incompleta**: Actualizado `AGENTS.md` para documentar excepciones de seguridad permitidas: `<%- include() %>` solo para partials estáticos, nunca para datos de usuario
+
+**🟠 Alta Prioridad (2 corregidos):**
+- **A1 - Validación faltante en `ActualizarFactura`**: Agregada inyección de `clienteRepo` y validación de existencia + estado activo del cliente antes de actualizar factura (líneas 9-11, 35-43)
+- **M6 - Validaciones insuficientes en `CrearFactura`**: Agregada inyección de `clienteRepo` y validaciones exhaustivas: cliente existe y activo, items no vacíos, cantidades > 0, precios >= 0 (líneas 4-6, 17-49)
+
+**🟡 Media Prioridad (5 corregidos):**
+- **M4 - Race condition en `guardar()`**: Refactorizado `SequelizeFacturaRepository.guardar()` para usar transacción única que engloba tanto `#siguienteNumero()` como `FacturaModel.create()`, previniendo números de factura duplicados bajo carga concurrente (líneas 40-73)
+- **M5 - Formateo CLP incorrecto**: Agregado `maximumFractionDigits: 0` a todos los `toLocaleString('es-CL')` de moneda, cumpliendo estándar chileno de enteros sin decimales
+- **M1 - Comentario faltante en migración**: Agregado comentario explicativo en línea 30 de `20260415_000000_crear-tabla-facturas.js` documentando razón del cambio a `cliente_id` nullable (soporte de boletas a consumidor final)
+- **M2 - Campos DTE huérfanos**: Agregados campos `estadoDte`, `glosaEstadoDte`, `errCodeDte` a `FacturaModel.js` para futura integración con SII (líneas 25-27)
+- **M3 - Acoplamiento no documentado**: Agregados comentarios técnicos en `CambiarEstadoFactura.js` explicando acoplamiento inevitable entre módulos Facturación y Contabilidad (líneas 1-17)
+
+**Archivos modificados (10):**
+- `public/js/facturacion/crear.js`
+- `src/application/facturacion/ActualizarFactura.js`
+- `src/application/facturacion/CrearFactura.js`
+- `src/application/facturacion/CambiarEstadoFactura.js`
+- `src/infrastructure/repositories/SequelizeFacturaRepository.js`
+- `src/infrastructure/database/models/FacturaModel.js`
+- `src/infrastructure/database/migrations/20260415_000000_crear-tabla-facturas.js`
+- `src/interface/http/facturacion/FacturacionController.js`
+- `AGENTS.md`
+- `plan.md`
+
+---
+
 ## [1.4.0] - 2026-04-17
 
 ### Added
