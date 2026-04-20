@@ -122,3 +122,29 @@ LiquidacionModel.belongsTo(EmpleadoModel, {
   as: 'empleado',
 });
 
+// ── Empleado → AFP (Previsión) ─────────────────────────────────────────────
+import AfpModel from './AfpModel.js';
+EmpleadoModel.belongsTo(AfpModel, {
+  foreignKey: 'afpId',
+  as: 'afpRelacion',
+  constraints: false,
+});
+
+AfpModel.hasMany(EmpleadoModel, {
+  foreignKey: 'afpId',
+  as: 'empleados',
+});
+
+// ── Empleado → Isapre (Previsión Salud) ─────────────────────────────────────
+import IsapreModel from './IsapreModel.js';
+EmpleadoModel.belongsTo(IsapreModel, {
+  foreignKey: 'isapreId',
+  as: 'isapreRelacion',
+  constraints: false,
+});
+
+IsapreModel.hasMany(EmpleadoModel, {
+  foreignKey: 'isapreId',
+  as: 'empleados',
+});
+

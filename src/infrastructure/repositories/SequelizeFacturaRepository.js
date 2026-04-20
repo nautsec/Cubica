@@ -14,29 +14,6 @@ export class SequelizeFacturaRepository extends IFacturaRepository {
     return FacturaModel.count();
   }
 
-  async #siguienteNumero() {
-    return sequelize.transaction(async (t) => {
-      const prefijoRow = await ConfiguracionModel.findByPk('factura_prefijo', {
-        transaction: t,
-        lock: t.LOCK.UPDATE,
-      });
-      const numeroRow = await ConfiguracionModel.findByPk('factura_siguiente_numero', {
-        transaction: t,
-        lock: t.LOCK.UPDATE,
-      });
-
-      const prefijo = prefijoRow?.valor ?? 'F';
-      const siguiente = Number(numeroRow?.valor ?? 1);
-
-      await ConfiguracionModel.update(
-        { valor: String(siguiente + 1) },
-        { where: { clave: 'factura_siguiente_numero' }, transaction: t }
-      );
-
-      return `${prefijo}-${String(siguiente).padStart(6, '0')}`;
-    });
-  }
-
   async guardar(factura) {
     if (factura.id) {
       // Extraer solo los campos mapeables al modelo para evitar pasar métodos
@@ -62,9 +39,45 @@ export class SequelizeFacturaRepository extends IFacturaRepository {
       });
       return this.#toEntity(updated);
     }
-    const numero = await this.#siguienteNumero();
-    const created = await FacturaModel.create({ ...factura, numero });
-    return this.#toEntity(created);
+
+    // Crear nueva factura en transacción única para evitar condición de carrera
+    return sequelize.transaction(async (t) => {
+      const numero = await this.#siguienteNumeroConTransaccion(t);
+      const created = await FacturaModel.create(
+        { ...factura, numero },
+        { transaction: t }
+      );
+      return this.#toEntity(created);
+    });
+  }
+
+  /** Genera siguiente número dentro de transacción proporcionada */
+  async #siguienteNumeroConTransaccion(t) {
+    const prefijoRow = await ConfiguracionModel.findByPk('factura_prefijo', {
+      transaction: t,
+      lock: t.LOCK.UPDATE,
+    });
+    const numeroRow = await ConfiguracionModel.findByPk('factura_siguiente_numero', {
+      transaction: t,
+      lock: t.LOCK.UPDATE,
+    });
+
+    const prefijo = prefijoRow?.valor ?? 'F';
+    const siguiente = Number(numeroRow?.valor ?? 1);
+
+    await ConfiguracionModel.update(
+      { valor: String(siguiente + 1) },
+      { where: { clave: 'factura_siguiente_numero' }, transaction: t }
+    );
+
+    return `${prefijo}-${String(siguiente).padStart(6, '0')}`;
+  }
+
+  /** @deprecated Usa #siguienteNumeroConTransaccion en su lugar */
+  async #siguienteNumero() {
+    return sequelize.transaction(async (t) => {
+      return this.#siguienteNumeroConTransaccion(t);
+    });
   }
 
   async buscarPorId(id) {

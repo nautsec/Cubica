@@ -16,9 +16,9 @@ import { ListarClientes } from '../../../application/clientes/ListarClientes.js'
 const repo = new SequelizeFacturaRepository();
 const clienteRepo = new SequelizeClienteRepository();
 const listarFacturas = new ListarFacturas(repo);
-const crearFactura = new CrearFactura(repo);
+const crearFactura = new CrearFactura(repo, clienteRepo);
 const obtenerFactura = new ObtenerFactura(repo);
-const actualizarFactura = new ActualizarFactura(repo);
+const actualizarFactura = new ActualizarFactura(repo, clienteRepo);
 const listarClientes = new ListarClientes(clienteRepo);
 
 const BREADCRUMB_BASE = [{ label: 'Dashboard', href: '/dashboard' }, { label: 'Facturación', href: '/facturacion' }];
@@ -37,7 +37,7 @@ export const lista = async (req, res) => {
   // Pre-computar totales por factura para no llamar métodos de dominio en la vista
   const facturasVm = facturas.map((f) => ({
     ...f,
-    totalFormateado: f.calcularTotal().toLocaleString('es-CL', { minimumFractionDigits: 0 }),
+    totalFormateado: f.calcularTotal().toLocaleString('es-CL', { minimumFractionDigits: 0, maximumFractionDigits: 0 }),
   }));
 
   res.render('facturacion/lista', {
@@ -121,14 +121,14 @@ export const detalle = async (req, res) => {
     const cliente = factura.clienteId ? await clienteRepo.buscarPorId(factura.clienteId) : null;
 
     // Pre-computar valores de dominio para que la vista no llame métodos directamente
-    const subtotalFormateado = factura.calcularSubtotal().toLocaleString('es-CL', { minimumFractionDigits: 0 });
-    const ivaFormateado = factura.calcularIva().toLocaleString('es-CL', { minimumFractionDigits: 0 });
-    const totalFormateado = factura.calcularTotal().toLocaleString('es-CL', { minimumFractionDigits: 0 });
+    const subtotalFormateado = factura.calcularSubtotal().toLocaleString('es-CL', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    const ivaFormateado = factura.calcularIva().toLocaleString('es-CL', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    const totalFormateado = factura.calcularTotal().toLocaleString('es-CL', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
     const estaVencida = factura.estaVencida();
     const itemsVm = factura.items.map((item) => ({
       ...item,
-      importeFormateado: (item.cantidad * item.precioUnitario).toLocaleString('es-CL', { minimumFractionDigits: 0 }),
-      precioUnitarioFormateado: Number(item.precioUnitario).toLocaleString('es-CL', { minimumFractionDigits: 0 }),
+      importeFormateado: (item.cantidad * item.precioUnitario).toLocaleString('es-CL', { minimumFractionDigits: 0, maximumFractionDigits: 0 }),
+      precioUnitarioFormateado: Number(item.precioUnitario).toLocaleString('es-CL', { minimumFractionDigits: 0, maximumFractionDigits: 0 }),
     }));
 
     res.render('facturacion/detalle', {

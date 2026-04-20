@@ -28,8 +28,13 @@ Todo el sistema opera bajo la normativa del **Servicio de Impuestos Internos (SI
 
 ## 📏 Convenciones de Código Críticas
 - **ESM6**: Usar siempre `import/export`. Es obligatorio incluir la extensión `.js` en imports locales.
-- **Seguridad en Vistas**: Usar `<%= %>` para inyectar variables. Prohibido el uso de `<%- %>` con datos de usuario (riesgo XSS).
-- **Manipulación del DOM**: Usar `.textContent` para datos. Queda prohibido el uso de `.innerHTML` con datos externos.
+- **Seguridad en Vistas EJS**: 
+  - ✅ Usar `<%= variable %>` para escapar HTML y prevenir XSS.
+  - ✅ Usar `<%- include('partials/archivo') %>` para incluir templates estáticos (sin datos dinámicos).
+  - ❌ **PROHIBIDO** `<%- variable %>` con datos de usuario o cualquier fuente externa no confiable.
+- **Manipulación del DOM**: 
+  - ✅ Usar `document.createElement()` y `.textContent` para construir elementos con datos dinámicos.
+  - ❌ **PROHIBIDO** `.innerHTML` con interpolación de variables (incluso si parecen seguras).
 - **Persistencia**: Usar transacciones de Sequelize para cualquier operación que afecte múltiples tablas.
 - **Aislamiento del Dominio**: La capa `src/domain/` no debe importar nada de `infrastructure/` ni de `interface/`.
 
@@ -49,3 +54,32 @@ Todo el sistema opera bajo la normativa del **Servicio de Impuestos Internos (SI
 
 ## 🚀 Flujo de Release
 Para el cierre de versiones y despliegues, se debe invocar la skill **`@release-flow`**. Esta herramienta automatiza el análisis de cambios, actualiza el `CHANGELOG.md` siguiendo SemVer y gestiona la sincronización segura entre las ramas `development` y `main`.
+
+## 📝 Deuda Técnica Documentada
+
+### Acoplamiento Inter-Módulo: Facturación → Contabilidad
+**Ubicación:** `src/application/facturacion/CambiarEstadoFactura.js`  
+**Estado:** Aceptable para v1.x, mejorar en v2.0  
+
+El caso de uso `CambiarEstadoFactura` importa directamente `CrearAsiento` del módulo de Contabilidad para registrar automáticamente el asiento contable cuando una factura se marca como pagada.
+
+**Impacto actual:**
+- ✅ Funcional y fácil de entender
+- ⚠️ Requiere mockear 3 repositorios para testing
+- ⚠️ Reduce modularidad entre módulos
+
+**Mejora propuesta (v2.0):** Implementar **Event-Driven Architecture**
+```javascript
+// En CambiarEstadoFactura.ejecutar()
+await this.facturaRepo.guardar(factura);
+if (accion === 'pagar') {
+  await this.eventBus.publish(new FacturaPagadaEvent(factura));
+}
+
+// En módulo Contabilidad
+eventBus.subscribe('FacturaPagada', async (event) => {
+  await crearAsientoAutomatico.ejecutar(event.factura);
+});
+```
+
+**Beneficios:** Desacoplamiento completo, testing independiente, mejor escalabilidad.

@@ -1,5 +1,23 @@
 import { CrearAsiento } from '../contabilidad/CrearAsiento.js';
 
+/**
+ * NOTA TÉCNICA — Acoplamiento inter-módulo
+ * 
+ * Este caso de uso importa directamente CrearAsiento del módulo de Contabilidad,
+ * creando un acoplamiento funcional entre Facturación y Contabilidad.
+ * 
+ * ESTADO ACTUAL: Aceptable para v1.x
+ * - Pros: Simple, directo, fácil de entender
+ * - Cons: Dificulta testing (requiere 3 repos mockeados), reduce modularidad
+ * 
+ * MEJORA FUTURA (v2.0): Event-Driven Architecture
+ * - CambiarEstadoFactura emite un evento de dominio: FacturaPagadaEvent
+ * - Un event handler en Contabilidad escucha el evento y crea el asiento
+ * - Beneficios: desacoplamiento, testing independiente, escalabilidad
+ * 
+ * Ver: AGENTS.md sección "Deuda Técnica" para más detalles.
+ */
+
 // Códigos del Plan de Cuentas SII Chile usados en el asiento de pago
 const CODIGO_CAJA_BANCOS = '1-01-001';
 const CODIGO_VENTAS_NETAS = '4-01';
