@@ -7,7 +7,7 @@ import sequelize from '../connection.js';
  */
 const IsapreModel = sequelize.define('Isapre', {
   id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
-  codigo: { type: DataTypes.STRING(10), allowNull: false, unique: true },
+  codigo: { type: DataTypes.STRING(15), allowNull: false, unique: true },
   nombre: { type: DataTypes.STRING(100), allowNull: false, unique: true },
   estado: {
     type: DataTypes.ENUM('activa', 'inactiva'),

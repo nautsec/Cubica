@@ -6,6 +6,39 @@ versionado según [SemVer](https://semver.org/lang/es/).
 
 ---
 
+---
+
+## [2.0.2] - 2026-04-20
+
+### Fixed
+
+**HOTFIX - Error en migración Isapres**
+
+- **Error:** `value too long for type character varying(10)` al insertar código 'NUEVAMASVIDA' (12 caracteres)
+- **Solución:** 
+  - Aumentado `isapres.codigo` de VARCHAR(10) a VARCHAR(15) en migración `20260420_000046_crear-tabla-isapres.js`
+  - Actualizado `IsapreModel.js` para coincidir con esquema de migración
+- **Impacto:** Permite ejecutar migración de Isapres correctamente en producción
+
+---
+
+## [2.0.1] - 2026-04-20
+
+### Fixed
+
+**HOTFIX CRÍTICO - Compatibilidad retroactiva AFP/Isapre**
+
+- **Error en producción:** `SequelizeEmpleadoRepository.listar()` y `buscarPorId()` fallaban si las migraciones AFP/Isapre no estaban ejecutadas
+- **Solución:** Agregado try/catch en métodos del repositorio que detecta si columnas `afp_id`/`isapre_id` no existen y hace fallback a query sin includes
+- **Comportamiento:** Sistema funciona correctamente tanto con migraciones ejecutadas como sin ejecutar
+- **Archivos modificados:**
+  - `src/infrastructure/repositories/SequelizeEmpleadoRepository.js`: Métodos `listar()` y `buscarPorId()` con fallback
+  - `src/infrastructure/database/models/associations.js`: Corregidas foreignKey de `afpId`/`isapreId` (camelCase) a `afp_id`/`isapre_id` (snake_case) para coincidir con PostgreSQL
+
+**Impacto:** Permite desplegar 2.0.0 sin romper el sistema si las migraciones no se ejecutan inmediatamente.
+
+---
+
 ## [2.0.0] - 2026-04-20
 
 ### Breaking Changes

@@ -1,6 +1,6 @@
 {
     "name": "cubica-erp",
-    "version": "2.0.0",
+    "version": "2.0.2",
     "description": "ERP modular para gestión empresarial — Cúbica ERP",
     "type": "module",
     "main": "src/interface/http/server.js",
