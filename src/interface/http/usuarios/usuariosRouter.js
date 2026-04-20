@@ -5,20 +5,12 @@ import {
   crear, 
   formularioEditar, 
   actualizar, 
-  eliminar,
-  perfil,
-  formularioCambiarPassword,
-  cambiarPassword
+  eliminar
 } from './UsuariosController.js';
 
 const router = Router();
 
-// Perfil y cambio de contraseña (usuario actual)
-router.get('/perfil', perfil);
-router.get('/cambiar-password', formularioCambiarPassword);
-router.post('/cambiar-password', cambiarPassword);
-
-// CRUD de usuarios (administración)
+// CRUD de usuarios (solo administradores)
 router.get('/', lista);
 router.get('/nuevo', formularioCrear);
 router.post('/nuevo', crear);

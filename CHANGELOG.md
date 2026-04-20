@@ -8,6 +8,62 @@ versionado según [SemVer](https://semver.org/lang/es/).
 
 ---
 
+## [2.0.7] - 2026-04-20
+
+### Fixed
+
+**HOTFIX - Bugs Críticos en Módulo de Usuarios**
+
+**Bug #3 - Mi Perfil redirige al login (CRÍTICO)**
+- **Error:** Al hacer click en "Mi Perfil" del dropdown, redirige al login
+- **Causa Raíz 1:** El controlador intentaba leer `req.usuario` pero el middleware `requireAuth` solo establece `res.locals.usuario`
+- **Causa Raíz 2:** Las rutas `/usuarios/perfil` estaban dentro del router usuarios, protegido por `requireRol('administracion')`
+- **Solución:** 
+  - Actualizado `perfil()` para usar `res.locals.usuario?.id`
+  - Actualizado `cambiarPassword()` para usar `res.locals.usuario?.id`
+  - Actualizado `eliminar()` para validar con `res.locals.usuario`
+  - **Movidas las rutas de perfil a `app.js`** para que estén accesibles a TODOS los usuarios autenticados
+  - Ahora `/usuarios/perfil` y `/usuarios/cambiar-password` solo requieren `requireAuth` (no rol admin)
+- **Archivos modificados:**
+  - `src/interface/http/usuarios/UsuariosController.js` (3 funciones corregidas)
+  - `src/interface/http/app.js` (rutas de perfil movidas antes del middleware de rol)
+  - `src/interface/http/usuarios/usuariosRouter.js` (eliminadas rutas de perfil duplicadas)
+
+**Bug #2 - Dropdown del menú de usuario con problemas visuales (ALTA)**
+- **Error:** El dropdown se mezclaba visualmente con otros elementos del topbar
+- **Solución:** 
+  - Aumentado `z-index` de 1000 a 9999 para asegurar que esté por encima de todo
+  - Mejorado `box-shadow` con sombra más prominente y multicapa
+  - Cambiado background a `#ffffff` sólido (no transparente) para mejor contraste
+- **Archivos modificados:**
+  - `public/css/layouts.css` (sección `.topbar__dropdown`)
+
+**Bug #4 - Botones de acción sin estilos diferenciados (MEDIA)**
+- **Error:** Los botones Editar y Eliminar no tenían estilos específicos de hover
+- **Error Adicional:** Faltaban badges `.badge--teal` y `.badge--orange` usados en la tabla de usuarios
+- **Solución:** 
+  - Agregado `.btn-icon--edit` con hover azul (accent)
+  - Agregado `.btn-icon--delete` con hover rojo (danger)
+  - Agregado tamaño de íconos SVG (18px × 18px)
+  - Agregado `border: none` y `background: none` para formularios inline
+  - Agregados badges `.badge--teal` y `.badge--orange`
+- **Archivos modificados:**
+  - `public/css/components.css` (secciones `.btn-icon` y `.badge`)
+
+**Bug #1 - Botón Cancelar sin estilo (MEDIA)**
+- **Error:** El botón "Cancelar" en cambiar-password.ejs usaba `.btn--secondary` que no existía
+- **Solución:** 
+  - Agregado `.btn--secondary` con estilo ghost (transparente, borde gris)
+  - Hover con fondo gris claro
+- **Archivos modificados:**
+  - `public/css/components.css` (después de `.btn--primary`)
+
+**Nota sobre Bug #5 (Sidebar info):**
+- Revisado el `sidebar.ejs` - El footer con información del usuario ES funcional y necesario
+- No se requiere eliminar ninguna sección, todo está correctamente implementado
+
+---
+
 ## [2.0.6] - 2026-04-20
 
 ### Fixed

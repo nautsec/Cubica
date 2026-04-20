@@ -19,6 +19,7 @@ import adminRouter from './admin/adminRouter.js';
 import bancoRouter from './banco/bancoRouter.js';
 import { SequelizeFacturaRepository } from '../../infrastructure/repositories/SequelizeFacturaRepository.js';
 import { ListarFacturas } from '../../application/facturacion/ListarFacturas.js';
+import { perfil, formularioCambiarPassword, cambiarPassword } from './usuarios/UsuariosController.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -90,6 +91,13 @@ app.get('/dashboard', requireAuth, async (_req, res) => {
     metrics: { facturasMes, montoCobrado, pendientes, vencidas },
   });
 });
+
+// Rutas de perfil de usuario (accesibles para todos los usuarios autenticados)
+app.get('/usuarios/perfil', requireAuth, perfil);
+app.get('/usuarios/cambiar-password', requireAuth, formularioCambiarPassword);
+app.post('/usuarios/cambiar-password', requireAuth, cambiarPassword);
+
+// Módulos protegidos
 app.use('/facturacion', requireAuth, facturacionRouter);
 app.use('/boletas', requireAuth, boletasRouter);
 app.use('/contabilidad', requireAuth, contabilidadRouter);
