@@ -68,15 +68,38 @@
             const btn = document.getElementById('btnTogglePass');
             const input = document.getElementById('password');
             const icon = document.getElementById('iconEye');
+            const svgNS = 'http://www.w3.org/2000/svg';
+
+            const buildIconNode = (tag, attrs) => {
+                const node = document.createElementNS(svgNS, tag);
+                Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+                return node;
+            };
+
+            const renderIcon = (visible) => {
+                if (!icon) return;
+                const nodes = visible
+                    ? [
+                        buildIconNode('path', { d: 'M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94' }),
+                        buildIconNode('path', { d: 'M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19' }),
+                        buildIconNode('line', { x1: '1', y1: '1', x2: '23', y2: '23' }),
+                    ]
+                    : [
+                        buildIconNode('path', { d: 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z' }),
+                        buildIconNode('circle', { cx: '12', cy: '12', r: '3' }),
+                    ];
+                icon.replaceChildren(...nodes);
+            };
 
             btn?.addEventListener('click', () => {
-                const visible = input.type === 'text';
-                input.type = visible ? 'password' : 'text';
-                icon.innerHTML = visible
-                    ? '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'
-                    : '<path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>';
-                btn.setAttribute('aria-label', visible ? 'Mostrar contraseña' : 'Ocultar contraseña');
+                if (!input) return;
+                const nextVisible = input.type === 'password';
+                input.type = nextVisible ? 'text' : 'password';
+                renderIcon(nextVisible);
+                btn.setAttribute('aria-label', nextVisible ? 'Ocultar contraseña' : 'Mostrar contraseña');
             });
+
+            renderIcon(false);
         })();
     </script>
 </body>

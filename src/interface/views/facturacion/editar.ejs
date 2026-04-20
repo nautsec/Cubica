@@ -1,10 +1,10 @@
 <%- include('../partials/head') %>
 
-    <body class="app">
-        <%- include('../partials/sidebar') %>
-            <div class="app__main">
-                <%- include('../partials/topbar') %>
-                    <main class="app__content">
+<body class="app">
+    <%- include('../partials/sidebar') %>
+    <div class="app__main">
+        <%- include('../partials/topbar') %>
+        <main class="app__content">
 
                         <div class="page-header">
                             <div>
@@ -17,8 +17,8 @@
                         </div>
 
                         <% if (errores && errores.length> 0) { %>
-                            <div class="alert alert--danger" style="margin-bottom:1rem">
-                                <ul style="margin:0;padding-left:1.25rem">
+                            <div class="alert alert--danger" role="alert">
+                                <ul class="alert__list">
                                     <% errores.forEach(function(e) { %>
                                         <li>
                                             <%= e %>
@@ -103,14 +103,10 @@
                                                 <thead>
                                                     <tr>
                                                         <th class="data-table__th">Descripción</th>
-                                                        <th class="data-table__th data-table__th--right"
-                                                            style="width:100px">Cantidad</th>
-                                                        <th class="data-table__th data-table__th--right"
-                                                            style="width:140px">Precio unitario</th>
-                                                        <th class="data-table__th data-table__th--right"
-                                                            style="width:120px">Importe</th>
-                                                        <th class="data-table__th data-table__th--actions"
-                                                            style="width:50px"></th>
+                                                        <th class="data-table__th data-table__th--right data-table__th--qty">Cantidad</th>
+                                                        <th class="data-table__th data-table__th--right data-table__th--price">Precio unitario</th>
+                                                        <th class="data-table__th data-table__th--right data-table__th--amount">Importe</th>
+                                                        <th class="data-table__th data-table__th--actions"></th>
                                                     </tr>
                                                 </thead>
                                                 <tbody id="itemsBody">
@@ -161,14 +157,14 @@
 
                                 </form>
 
-                                <!-- Datos iniciales de ítems para JS (JSON seguro, sin <%- %>) -->
+                                <!-- Datos iniciales de ítems para JS -->
                                 <script id="itemsData" type="application/json">
-                            <%= JSON.stringify(factura.items) %>
-                        </script>
+<%- JSON.stringify(factura.items ?? []).replace(/</g, '\\u003c') %>
+                                </script>
 
-                    </main>
-            </div>
-    </body>
+        </main>
+    </div>
     <script type="module" src="/js/facturacion/editar.js" defer></script>
+</body>
 
-    </html>
+</html>

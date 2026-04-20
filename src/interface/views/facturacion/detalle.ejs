@@ -40,23 +40,23 @@
 
             <!-- Alertas globales -->
             <% if (locals.query && query.error && query.error !=='token_no_configurado' ) { %>
-              <div class="alert alert--danger" style="margin-bottom:1rem">
+              <div class="alert alert--danger">
                 <strong>Error:</strong>
                 <%= decodeURIComponent(query.error) %>
               </div>
               <% } %>
                 <% if (locals.query && query.ok==='editada' ) { %>
-                  <div class="alert alert--success" style="margin-bottom:1rem">La factura fue
+                  <div class="alert alert--success">La factura fue
                     <strong>actualizada</strong> correctamente.
                   </div>
                   <% } %>
                     <% if (locals.query && query.ok==='pagada' ) { %>
-                      <div class="alert alert--success" style="margin-bottom:1rem">La factura fue marcada como
+                      <div class="alert alert--success">La factura fue marcada como
                         <strong>pagada</strong> y se generó el asiento contable.
                       </div>
                       <% } %>
                         <% if (locals.query && query.ok==='anulada' ) { %>
-                          <div class="alert alert--warning" style="margin-bottom:1rem">La factura ha sido
+                          <div class="alert alert--warning">La factura ha sido
                             <strong>anulada</strong> correctamente.
                           </div>
                           <% } %>
@@ -229,14 +229,12 @@
                             <% if (factura.estado !=='anulado' ) { %>
                               <div class="card card--full">
                                 <h2 class="card__title">Acciones</h2>
-                                <div class="card__actions"
-                                  style="display:flex;gap:.75rem;flex-wrap:wrap;padding:1rem 0 0">
+                                <div class="card__actions card__actions--wrap">
                                   <% if (['administracion','contador'].includes(locals.usuario?.rol)) { %>
 
                                     <% if (factura.estado==='pendiente' || factura.estado==='vencido' ) { %>
-                                      <form action="/facturacion/<%= factura.id %>/pagar" method="POST">
-                                        <button type="submit" class="btn btn--success"
-                                          onclick="return confirm('¿Confirmar pago de la factura <%= factura.numero %>? Se generará un asiento contable automáticamente.')">
+                                      <form action="/facturacion/<%= factura.id %>/pagar" method="POST" data-confirm-message="¿Confirmar pago de la factura <%= factura.numero %>? Se generará un asiento contable automáticamente.">
+                                        <button type="submit" class="btn btn--success">
                                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                             width="16" height="16">
                                             <polyline points="20 6 9 17 4 12" />
@@ -252,9 +250,8 @@
                                           <% } %>
 
                                             <% if (factura.estado !=='pagado' ) { %>
-                                              <form action="/facturacion/<%= factura.id %>/anular" method="POST">
-                                                <button type="submit" class="btn btn--danger"
-                                                  onclick="return confirm('¿Anular la factura <%= factura.numero %>? Esta acción no se puede deshacer.')">
+                                              <form action="/facturacion/<%= factura.id %>/anular" method="POST" data-confirm-message="¿Anular la factura <%= factura.numero %>? Esta acción no se puede deshacer.">
+                                                <button type="submit" class="btn btn--danger">
                                                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                                     stroke-width="2" width="16" height="16">
                                                     <line x1="18" y1="6" x2="6" y2="18" />
@@ -271,7 +268,7 @@
                               <% } else { %>
                                 <div class="card card--full">
                                   <h2 class="card__title">Acciones</h2>
-                                  <div style="padding:1rem 0 0">
+                                  <div class="card__content-spaced">
                                     <span class="status-badge status-badge--anulado status-badge--lg">✗ Anulada —
                                       Sin
                                       acciones disponibles</span>
@@ -281,6 +278,7 @@
 
           </main>
       </div>
+            <script type="module" src="/js/facturacion/detalle.js" defer></script>
   </body>
 
   </html>

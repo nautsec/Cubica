@@ -1,108 +1,111 @@
 <%- include('../partials/head') %>
 
-    <body class="app">
-        <%- include('../partials/sidebar') %>
-            <div class="app__main">
-                <%- include('../partials/topbar') %>
-                    <main class="app__content">
+<body class="app">
+    <%- include('../partials/sidebar') %>
+    <div class="app__main">
+        <%- include('../partials/topbar') %>
+        <main class="app__content">
 
-                        <div class="page-header">
-                            <div>
-                                <h1 class="page-header__title">Nuevo Cliente</h1>
-                                <span class="page-header__subtitle">Complete los datos del cliente</span>
-                            </div>
-                            <a href="/clientes" class="btn btn--ghost">← Cancelar</a>
+            <div class="page-header">
+                <div>
+                    <h1 class="page-header__title">Nuevo Cliente</h1>
+                    <span class="page-header__subtitle">Complete los datos del cliente</span>
+                </div>
+                <a href="/clientes" class="btn btn--ghost">← Cancelar</a>
+            </div>
+
+            <% if (errores && errores.length > 0) { %>
+                <div class="alert alert--error" role="alert">
+                    <ul class="alert__list">
+                        <% errores.forEach((error) => { %>
+                            <li><%= error %></li>
+                        <% }) %>
+                    </ul>
+                </div>
+            <% } %>
+
+            <form action="/clientes/nuevo" method="POST" id="formCliente" novalidate>
+                <div class="form-grid">
+
+                    <div class="card">
+                        <h2 class="card__title">Datos principales</h2>
+
+                        <div class="form-group">
+                            <label class="form-label" for="nombre">Nombre / Razón social <span class="form-label__req">*</span></label>
+                            <input class="input" type="text" id="nombre" name="nombre" placeholder="Empresa SpA" required />
                         </div>
 
-                        <form action="/clientes/nuevo" method="POST" id="formCliente" novalidate>
-                            <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="rut">RUT</label>
+                            <input class="input" type="text" id="rut" name="rut" placeholder="76.354.771-K" maxlength="12" />
+                            <span id="rutStatus" class="cliente-form__rut-status" aria-live="polite"></span>
+                        </div>
 
-                                <!-- Datos principales -->
-                                <div class="card">
-                                    <h2 class="card__title">Datos principales</h2>
+                        <div class="form-group">
+                            <label class="form-label" for="tipo">Tipo de persona <span class="form-label__req">*</span></label>
+                            <select class="input" id="tipo" name="tipo" required>
+                                <option value="persona_juridica">Persona Jurídica</option>
+                                <option value="persona_natural">Persona Natural</option>
+                            </select>
+                        </div>
 
-                                    <div class="form-group">
-                                        <label class="form-label" for="nombre">Nombre / Razón social <span
-                                                class="form-label__req">*</span></label>
-                                        <input class="input" type="text" id="nombre" name="nombre"
-                                            placeholder="Empresa SpA" required />
-                                    </div>
+                        <div class="form-group">
+                            <label class="form-label" for="giro">Giro / Actividad económica</label>
+                            <input class="input" type="text" id="giro" name="giro" placeholder="Servicios de consultoría" />
+                        </div>
 
-                                    <div class="form-group">
-                                        <label class="form-label" for="rut">RUT</label>
-                                        <input class="input" type="text" id="rut" name="rut" placeholder="76.354.771-K"
-                                            maxlength="12" />
-                                        <span id="rutStatus" class="cliente-form__rut-status" aria-live="polite"></span>
-                                        class="form-label__req">*</span></label>
-                                        <select class="input" id="tipo" name="tipo" required>
-                                            <option value="persona_juridica">Persona Jurídica</option>
-                                            <option value="persona_natural">Persona Natural</option>
-                                        </select>
-                                    </div>
+                        <div class="form-group" id="grupoContacto">
+                            <label class="form-label" for="contacto">Persona de contacto</label>
+                            <input class="input" type="text" id="contacto" name="contacto" placeholder="Nombre del representante" />
+                        </div>
+                    </div>
 
-                                    <div class="form-group">
-                                        <label class="form-label" for="giro">Giro / Actividad económica</label>
-                                        <input class="input" type="text" id="giro" name="giro"
-                                            placeholder="Servicios de consultoría" />
-                                    </div>
+                    <div class="card">
+                        <h2 class="card__title">Contacto</h2>
 
-                                    <div class="form-group" id="grupoContacto">
-                                        <label class="form-label" for="contacto">Persona de contacto</label>
-                                        <input class="input" type="text" id="contacto" name="contacto"
-                                            placeholder="Nombre del representante" />
-                                    </div>
-                                </div>
+                        <div class="form-group">
+                            <label class="form-label" for="email">Correo electrónico</label>
+                            <input class="input" type="email" id="email" name="email" placeholder="contacto@empresa.com" />
+                        </div>
 
-                                <!-- Datos de contacto -->
-                                <div class="card">
-                                    <h2 class="card__title">Contacto</h2>
+                        <div class="form-group">
+                            <label class="form-label" for="telefono">Teléfono</label>
+                            <input class="input" type="text" id="telefono" name="telefono" placeholder="+56 9 1234 5678" />
+                        </div>
 
-                                    <div class="form-group">
-                                        <label class="form-label" for="email">Correo electrónico</label>
-                                        <input class="input" type="email" id="email" name="email"
-                                            placeholder="contacto@empresa.com" />
-                                    </div>
+                        <div class="form-group">
+                            <label class="form-label" for="direccion">Dirección fiscal</label>
+                            <textarea class="input" id="direccion" name="direccion" rows="3" placeholder="Av. Providencia 1234"></textarea>
+                        </div>
 
-                                    <div class="form-group">
-                                        <label class="form-label" for="telefono">Teléfono</label>
-                                        <input class="input" type="text" id="telefono" name="telefono"
-                                            placeholder="+56 9 1234 5678" />
-                                    </div>
+                        <div class="form-group">
+                            <label class="form-label" for="comuna">Comuna</label>
+                            <input class="input" type="text" id="comuna" name="comuna" placeholder="Providencia" />
+                        </div>
 
-                                    <div class="form-group">
-                                        <label class="form-label" for="comuna">Comuna</label>
-                                        <input class="input" type="text" id="comuna" name="comuna"
-                                            placeholder="Providencia" />
-                                    </div>
+                        <div class="form-group">
+                            <label class="form-label" for="region">Región</label>
+                            <input class="input" type="text" id="region" name="region" placeholder="Región Metropolitana" />
+                        </div>
+                    </div>
 
-                                    <div class="form-group">
-                                        <label class="form-label" for="region">Región</label>
-                                        <input class="input" type="text" id="region" name="region"
-                                            placeholder="Región Metropolitana" />
-                                    </div>
-                                </div>
-                            </div>
-
-            </div>
-
-            <!-- Notas -->
-            <div class="card card--full">
-                <h2 class="card__title">Notas internas</h2>
-                <div class="form-group">
-                    <textarea class="input" id="notas" name="notas" rows="3"
-                        placeholder="Observaciones internas del cliente…"></textarea>
+                    <div class="card card--full">
+                        <h2 class="card__title">Notas internas</h2>
+                        <div class="form-group">
+                            <textarea class="input" id="notas" name="notas" rows="3" placeholder="Observaciones internas del cliente…"></textarea>
+                        </div>
+                    </div>
                 </div>
-            </div>
 
-            <div class="form-actions">
-                <button type="submit" class="btn btn--primary">Guardar cliente</button>
-                <a href="/clientes" class="btn btn--ghost">Cancelar</a>
-            </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn--primary">Guardar cliente</button>
+                    <a href="/clientes" class="btn btn--ghost">Cancelar</a>
+                </div>
             </form>
 
-            </main>
-            </div>
-    </body>
+        </main>
+    </div>
     <script type="module" src="/js/clientes/crear.js" defer></script>
+</body>
 
-    </html>
+</html>

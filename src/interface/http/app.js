@@ -24,6 +24,37 @@ import { perfil, formularioCambiarPassword, cambiarPassword } from './usuarios/U
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const app = express();
 
+function resolveActiveNavigation(pathname) {
+  if (pathname === '/dashboard') return { activeSection: 'dashboard', activeSubsection: null };
+  if (pathname.startsWith('/clientes/cotizaciones')) return { activeSection: 'cotizaciones', activeSubsection: null };
+  if (pathname.startsWith('/clientes')) return { activeSection: 'clientes', activeSubsection: null };
+  if (pathname.startsWith('/facturacion')) return { activeSection: 'facturacion', activeSubsection: null };
+  if (pathname.startsWith('/boletas')) return { activeSection: 'boletas', activeSubsection: null };
+  if (pathname.startsWith('/proveedores')) return { activeSection: 'proveedores', activeSubsection: null };
+  if (pathname.startsWith('/ordenes-compra')) return { activeSection: 'ordenes-compra', activeSubsection: null };
+  if (pathname.startsWith('/gastos')) return { activeSection: 'gastos', activeSubsection: null };
+  if (pathname.startsWith('/inventario')) return { activeSection: 'inventario', activeSubsection: null };
+  if (pathname.startsWith('/proyectos')) return { activeSection: 'proyectos', activeSubsection: null };
+  if (pathname.startsWith('/rrhh/admin/afp')) return { activeSection: 'rrhh-config', activeSubsection: 'afp' };
+  if (pathname.startsWith('/rrhh/admin/isapres')) return { activeSection: 'rrhh-config', activeSubsection: 'isapres' };
+  if (pathname.startsWith('/rrhh/asistencia')) return { activeSection: 'rrhh-asistencia', activeSubsection: null };
+  if (pathname.startsWith('/rrhh/liquidaciones')) return { activeSection: 'rrhh-liquidaciones', activeSubsection: null };
+  if (pathname.startsWith('/rrhh')) return { activeSection: 'rrhh', activeSubsection: null };
+  if (pathname.startsWith('/banco')) return { activeSection: 'banco', activeSubsection: null };
+  if (pathname.startsWith('/contabilidad/activos-fijos')) return { activeSection: 'contabilidad-activos-fijos', activeSubsection: null };
+  if (pathname.startsWith('/contabilidad/libro-diario') || pathname.startsWith('/contabilidad/asientos')) {
+    return { activeSection: 'contabilidad-asientos', activeSubsection: null };
+  }
+  if (pathname.startsWith('/contabilidad')) return { activeSection: 'contabilidad', activeSubsection: null };
+  if (pathname.startsWith('/usuarios')) return { activeSection: 'usuarios', activeSubsection: null };
+  if (pathname.startsWith('/admin/plantillas')) return { activeSection: 'admin-plantillas', activeSubsection: null };
+  if (pathname.startsWith('/admin/empresa') || pathname.startsWith('/admin/configuracion')) {
+    return { activeSection: 'admin-empresa', activeSubsection: null };
+  }
+
+  return { activeSection: null, activeSubsection: null };
+}
+
 // Confiar en el proxy inverso (Nginx) para IP real y protocolo HTTPS
 app.set('trust proxy', 1);
 
@@ -60,6 +91,10 @@ app.use(express.static(join(__dirname, '../../../public')));
 // Inyectar usuario en locals para todas las vistas (después de auth)
 app.use((req, res, next) => {
   res.locals.usuario = null;
+  res.locals.breadcrumb = [];
+  const { activeSection, activeSubsection } = resolveActiveNavigation(req.path);
+  res.locals.activeSection = activeSection;
+  res.locals.activeSubsection = activeSubsection;
   next();
 });
 

@@ -142,6 +142,20 @@
     border-bottom: none;
 }
 
+.card__actions {
+    display: flex;
+    gap: var(--space-3);
+}
+
+.card__actions--wrap {
+    flex-wrap: wrap;
+    padding-top: var(--space-4);
+}
+
+.card__content-spaced {
+    padding-top: var(--space-4);
+}
+
 /* ---- Tarjetas de métricas ---- */
 .metric-card {
     background-color: var(--color-surface);
@@ -406,6 +420,18 @@
 .data-table__th--actions {
     text-align: center;
     width: 60px;
+}
+
+.data-table__th--qty {
+    width: 100px;
+}
+
+.data-table__th--price {
+    width: 140px;
+}
+
+.data-table__th--amount {
+    width: 120px;
 }
 
 .data-table__th--sortable {
@@ -736,6 +762,10 @@ tfoot .data-table__td {
     margin-top: var(--space-2);
 }
 
+.form-inline {
+    display: inline;
+}
+
 /* ---- Radio Group ---- */
 .radio-group {
     display: flex;
@@ -833,6 +863,15 @@ tfoot .data-table__td {
     font-size: var(--font-size-sm);
 }
 
+.alert__list {
+    margin: 0;
+    padding-left: 1.25rem;
+}
+
+.alert__list li + li {
+    margin-top: var(--space-1);
+}
+
 .alert--success {
     background-color: var(--color-success-bg);
     border-color: var(--color-success);
@@ -852,6 +891,10 @@ tfoot .data-table__td {
 
 .alert--info li {
     margin-bottom: var(--space-1);
+}
+
+.input--align-right {
+    text-align: right;
 }
 
 /* ---- Print ---- */

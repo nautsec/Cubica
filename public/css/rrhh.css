@@ -184,3 +184,49 @@
     color: var(--color-text-secondary);
     font-style: italic;
 }
+
+.rrhh-liquidaciones__filter-actions {
+    align-self: flex-end;
+}
+
+.rrhh-liquidaciones__footer {
+    margin-top: var(--space-6);
+}
+
+.rrhh-asistencia__filter-actions {
+    align-self: flex-end;
+}
+
+.rrhh-asistencia__footer {
+    margin-top: var(--space-6);
+}
+
+.rrhh-liquidacion__highlight {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.rrhh-liquidacion__section-title {
+    margin: var(--space-6) 0 var(--space-3);
+}
+
+.rrhh-liquidacion__notes {
+    margin-top: var(--space-4);
+    padding: var(--space-4);
+    background: #f9fafb;
+    border-radius: var(--radius-md);
+}
+
+.rrhh-liquidacion__form-actions {
+    display: flex;
+    gap: var(--space-4);
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+
+.rrhh-liquidacion__footer-actions {
+    margin-top: var(--space-6);
+    display: flex;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+}

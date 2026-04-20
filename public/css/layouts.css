@@ -293,6 +293,11 @@
     border-color: var(--color-accent);
 }
 
+.topbar__user-icon {
+    margin-left: 4px;
+    flex-shrink: 0;
+}
+
 .topbar__dropdown {
     position: absolute;
     top: calc(100% + 8px);

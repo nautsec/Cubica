@@ -5,21 +5,32 @@
     </div>
 
     <nav class="sidebar__nav">
-        <% const t=locals.title ?? '' ; const enDashboard=t==='Dashboard' ; const enClientes=t.includes('Cliente') &&
-            !t.includes('Cotizaci'); const enCotizaciones=t.includes('Cotizaci'); const
-            enFacturacion=(t.includes('Factur') || t.includes('Cobrar')) && !t.includes('Boleta'); const
-            enBoletas=t.includes('Boleta'); const enProveedores=t.includes('Proveedor'); const
-            enOrdenesCompra=t.includes('Orden') || t.includes('Compra'); const enGastos=t.includes('Gasto') ||
-            t.includes('RCV'); const enInventario=t.includes('Inventario') || t.includes('Producto'); const
-            enProyectos=t.includes('Proyecto') || t.includes('Tarea'); const enEmpleados=(t.includes('Empleado') ||
-            t.includes('RRHH') || t.includes('empleado')) && !t.includes('Asistencia') && !t.includes('Liquidaci') &&
-            !t.includes('Nómina') && !t.includes('AFP') && !t.includes('Isapre'); const enAsistencia=t.includes('Asistencia'); const enNomina=t.includes('Liquidaci')
-            || t.includes('Nómina'); const enConfigRRHH=t.includes('AFP') || t.includes('Isapre'); const enContabilidad=(t.includes('Contabilidad') || t.includes('Cuenta') ||
-            t.includes('Balance') || t.includes('Libro')) && !t.includes('Asiento') && !t.includes('Activo'); const
-            enBanco=t.includes('Banco'); const enAsientos=t.includes('Asiento'); const
-            enActivosFijos=t.includes('Activo'); const enUsuarios=t==='Usuarios' ; const
-            enPlantillas=t.includes('Plantilla'); const enEmpresa=t.includes('Administra') || t.includes('Empresa') ||
-            t.includes('Configuración'); %>
+        <% 
+            const t = locals.title ?? '';
+            const activeSection = locals.activeSection ?? null;
+            const activeSubsection = locals.activeSubsection ?? null;
+            const enDashboard = activeSection ? activeSection === 'dashboard' : t === 'Dashboard';
+            const enClientes = activeSection ? activeSection === 'clientes' : (t.includes('Cliente') && !t.includes('Cotizaci'));
+            const enCotizaciones = activeSection ? activeSection === 'cotizaciones' : t.includes('Cotizaci');
+            const enFacturacion = activeSection ? activeSection === 'facturacion' : ((t.includes('Factur') || t.includes('Cobrar')) && !t.includes('Boleta'));
+            const enBoletas = activeSection ? activeSection === 'boletas' : t.includes('Boleta');
+            const enProveedores = activeSection ? activeSection === 'proveedores' : t.includes('Proveedor');
+            const enOrdenesCompra = activeSection ? activeSection === 'ordenes-compra' : (t.includes('Orden') || t.includes('Compra'));
+            const enGastos = activeSection ? activeSection === 'gastos' : (t.includes('Gasto') || t.includes('RCV'));
+            const enInventario = activeSection ? activeSection === 'inventario' : (t.includes('Inventario') || t.includes('Producto'));
+            const enProyectos = activeSection ? activeSection === 'proyectos' : (t.includes('Proyecto') || t.includes('Tarea'));
+            const enEmpleados = activeSection ? activeSection === 'rrhh' : ((t.includes('Empleado') || t.includes('RRHH') || t.includes('empleado')) && !t.includes('Asistencia') && !t.includes('Liquidaci') && !t.includes('Nómina') && !t.includes('AFP') && !t.includes('Isapre'));
+            const enAsistencia = activeSection ? activeSection === 'rrhh-asistencia' : t.includes('Asistencia');
+            const enNomina = activeSection ? activeSection === 'rrhh-liquidaciones' : (t.includes('Liquidaci') || t.includes('Nómina'));
+            const enConfigRRHH = activeSection ? activeSection === 'rrhh-config' : (t.includes('AFP') || t.includes('Isapre'));
+            const enContabilidad = activeSection ? activeSection === 'contabilidad' : ((t.includes('Contabilidad') || t.includes('Cuenta') || t.includes('Balance') || t.includes('Libro')) && !t.includes('Asiento') && !t.includes('Activo'));
+            const enBanco = activeSection ? activeSection === 'banco' : t.includes('Banco');
+            const enAsientos = activeSection ? activeSection === 'contabilidad-asientos' : t.includes('Asiento');
+            const enActivosFijos = activeSection ? activeSection === 'contabilidad-activos-fijos' : t.includes('Activo');
+            const enUsuarios = activeSection ? activeSection === 'usuarios' : t === 'Usuarios';
+            const enPlantillas = activeSection ? activeSection === 'admin-plantillas' : t.includes('Plantilla');
+            const enEmpresa = activeSection ? activeSection === 'admin-empresa' : (t.includes('Administra') || t.includes('Empresa') || t.includes('Configuración'));
+        %>
 
             <p class="sidebar__section-label">Principal</p>
 
@@ -172,10 +183,10 @@
                         </svg>
                     </summary>
                     <div class="sidebar__submenu">
-                        <a href="/rrhh/admin/afp" class="sidebar__sublink <%= t.includes('AFP') ? 'sidebar__sublink--active' : '' %>">
+                        <a href="/rrhh/admin/afp" class="sidebar__sublink <%= activeSubsection === 'afp' || (!activeSubsection && t.includes('AFP')) ? 'sidebar__sublink--active' : '' %>">
                             AFP
                         </a>
-                        <a href="/rrhh/admin/isapres" class="sidebar__sublink <%= t.includes('Isapre') ? 'sidebar__sublink--active' : '' %>">
+                        <a href="/rrhh/admin/isapres" class="sidebar__sublink <%= activeSubsection === 'isapres' || (!activeSubsection && t.includes('Isapre')) ? 'sidebar__sublink--active' : '' %>">
                             Isapres
                         </a>
                     </div>
