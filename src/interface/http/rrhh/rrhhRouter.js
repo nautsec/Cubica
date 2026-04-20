@@ -6,6 +6,10 @@ import {
   formularioGenerarLiquidacion, generarLiquidacionPost,
   detalleLiquidacion, cambiarEstadoLiquidacionPost,
 } from './RrhhController.js';
+import {
+  listaAfps, formularioCrearAfp, crearAfpPost, formularioEditarAfp, actualizarAfpPost,
+  listaIsapres, formularioCrearIsapre, crearIsaprePost, formularioEditarIsapre, actualizarIsaprePost,
+} from './AdminPrevisionController.js';
 import { requireRol } from '../middleware/authMiddleware.js';
 
 const router = Router();
@@ -25,6 +29,19 @@ router.get('/asistencia', listaAsistenciaGlobal);
 router.get('/liquidaciones', listaLiquidacionesGlobal);
 router.get('/liquidaciones/:liquidacionId', detalleLiquidacion);
 router.post('/liquidaciones/:liquidacionId/estado', requireRol('administracion', 'contador'), cambiarEstadoLiquidacionPost);
+
+// ── Administración de Previsión (AFP e Isapres) ──────────────────────────────
+router.get('/admin/afp', requireRol('administracion'), listaAfps);
+router.get('/admin/afp/nueva', requireRol('administracion'), formularioCrearAfp);
+router.post('/admin/afp', requireRol('administracion'), crearAfpPost);
+router.get('/admin/afp/:id/editar', requireRol('administracion'), formularioEditarAfp);
+router.post('/admin/afp/:id', requireRol('administracion'), actualizarAfpPost);
+
+router.get('/admin/isapres', requireRol('administracion'), listaIsapres);
+router.get('/admin/isapres/nueva', requireRol('administracion'), formularioCrearIsapre);
+router.post('/admin/isapres', requireRol('administracion'), crearIsaprePost);
+router.get('/admin/isapres/:id/editar', requireRol('administracion'), formularioEditarIsapre);
+router.post('/admin/isapres/:id', requireRol('administracion'), actualizarIsaprePost);
 
 // ── Empleado individual ───────────────────────────────────────────────────────
 router.get('/:id', detalle);

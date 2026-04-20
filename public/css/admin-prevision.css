@@ -1,0 +1,312 @@
+/* ========================================
+   ADMIN-PREVISION.CSS — AFP e Isapres
+   Módulo: Administración Previsión Social
+   ======================================== */
+
+/* ── Badges de comisión AFP ── */
+.afp-cotizacion {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    background: var(--color-neutral-bg);
+    color: var(--color-text-secondary);
+}
+
+.afp-comision {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.afp-comision--baja {
+    background: var(--color-success-bg);
+    color: var(--color-success);
+}
+
+.afp-comision--media {
+    background: var(--color-warning-bg);
+    color: var(--color-warning);
+}
+
+.afp-comision--alta {
+    background: var(--color-danger-bg);
+    color: var(--color-danger);
+}
+
+/* ── Vista previa de descuento ── */
+.afp-preview {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--color-accent);
+    text-align: center;
+}
+
+/* ── Métricas grid ── */
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: var(--space-4);
+}
+
+/* ── Badge de tipo de previsión ── */
+.prevision-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.prevision-badge--fonasa {
+    background: var(--color-info-bg);
+    color: var(--color-info);
+}
+
+.prevision-badge--isapre {
+    background: var(--color-accent-light);
+    color: var(--color-accent);
+}
+
+/* ── Sección de previsión en detalle ── */
+.prevision-section {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+}
+
+.prevision-section__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-4);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-border-light);
+}
+
+.prevision-section__title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-text-primary);
+    margin: 0;
+}
+
+.prevision-section__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-4);
+}
+
+@media (max-width: 768px) {
+    .prevision-section__grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ── Campos de previsión en formulario ── */
+.prevision-field {
+    padding: var(--space-4);
+    background: var(--color-bg);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-light);
+}
+
+.prevision-field__label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-text-secondary);
+    margin-bottom: var(--space-2);
+}
+
+.prevision-field__value {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-text-primary);
+}
+
+.prevision-field--highlight {
+    background: var(--color-accent-light);
+    border-color: var(--color-accent);
+}
+
+.prevision-field--highlight .prevision-field__value {
+    color: var(--color-accent);
+    font-size: 1.25rem;
+}
+
+/* ── Radio buttons personalizados para tipo de salud ── */
+.radio-group {
+    display: flex;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+}
+
+.radio-option {
+    position: relative;
+}
+
+.radio-option input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.radio-option__label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    background: var(--color-surface);
+}
+
+.radio-option__label:hover {
+    border-color: var(--color-accent);
+    background: var(--color-accent-light);
+}
+
+.radio-option input[type="radio"]:checked + .radio-option__label {
+    border-color: var(--color-accent);
+    background: var(--color-accent-light);
+    font-weight: 600;
+    color: var(--color-accent);
+}
+
+.radio-option__icon {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--color-border);
+    border-radius: 50%;
+    position: relative;
+    background: var(--color-surface);
+    transition: all 0.15s ease;
+}
+
+.radio-option input[type="radio"]:checked + .radio-option__label .radio-option__icon {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+}
+
+.radio-option input[type="radio"]:checked + .radio-option__label .radio-option__icon::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 8px;
+    height: 8px;
+    background: white;
+    border-radius: 50%;
+}
+
+/* ── Campos condicionales ── */
+.conditional-fields {
+    display: none;
+    margin-top: var(--space-4);
+    padding: var(--space-4);
+    background: var(--color-bg);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-light);
+}
+
+.conditional-fields--visible {
+    display: block;
+    animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ── Alert info mejorado ── */
+.alert {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+}
+
+.alert svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.alert--info {
+    background: var(--color-info-bg);
+    border-color: var(--color-info);
+    color: var(--color-info);
+}
+
+.alert--info p {
+    margin: 0;
+    color: var(--color-text-primary);
+}
+
+.alert--warning {
+    background: var(--color-warning-bg);
+    border-color: var(--color-warning);
+    color: var(--color-warning);
+}
+
+.alert--warning p {
+    margin: 0;
+    color: var(--color-text-primary);
+}
+
+.alert--error {
+    background: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    background: var(--color-danger-bg);
+    border-color: var(--color-danger);
+    color: var(--color-danger);
+}
+
+.alert--error p {
+    margin: 0;
+    color: var(--color-text-primary);
+}
+
+/* ── Inputs con validación visual ── */
+.input.input--valid {
+    border-color: var(--color-success);
+}
+
+.input.input--invalid {
+    border-color: var(--color-danger);
+}
+
+.form-validation {
+    display: none;
+    font-size: 0.75rem;
+    margin-top: var(--space-1);
+}
+
+.form-validation--success {
+    display: block;
+    color: var(--color-success);
+}
+
+.form-validation--error {
+    display: block;
+    color: var(--color-danger);
+}

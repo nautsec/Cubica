@@ -409,3 +409,60 @@
 .table-wrapper {
     overflow-x: auto;
 }
+
+/* ---- Sidebar dropdown (details/summary) ---- */
+.sidebar__dropdown {
+    position: relative;
+}
+
+.sidebar__dropdown summary {
+    list-style: none;
+    cursor: pointer;
+    position: relative;
+}
+
+.sidebar__dropdown summary::-webkit-details-marker {
+    display: none;
+}
+
+.sidebar__dropdown-icon {
+    width: 14px;
+    height: 14px;
+    margin-left: auto;
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+}
+
+.sidebar__dropdown[open] .sidebar__dropdown-icon {
+    transform: rotate(180deg);
+}
+
+.sidebar__submenu {
+    display: flex;
+    flex-direction: column;
+    margin-top: 2px;
+}
+
+.sidebar__sublink {
+    display: block;
+    padding: var(--space-2) var(--space-5);
+    padding-left: calc(var(--space-5) + 1.5rem);
+    color: var(--color-sidebar-text-dim);
+    font-size: var(--font-size-xs);
+    text-decoration: none;
+    transition: background-color 0.15s, color 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.sidebar__sublink:hover {
+    background-color: var(--color-sidebar-hover);
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.sidebar__sublink--active {
+    background-color: var(--color-sidebar-hover);
+    color: #ffffff;
+    border-left-color: var(--color-sidebar-active);
+    font-weight: 500;
+}

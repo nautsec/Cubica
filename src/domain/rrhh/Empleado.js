@@ -43,10 +43,19 @@ export class Empleado {
     genero,
     direccion,
     comunaResidencia,
-    // Previsión
-    afp,
+    // Previsión AFP
+    afp, // DEPRECADO: nombre como STRING
+    afpId,
+    afpRelacion, // Objeto Afp cargado desde relación Sequelize
     tasaAfp,
-    previsionSalud,
+    // Previsión Salud
+    previsionSalud, // DEPRECADO: nombre como STRING
+    tipoPrevision,
+    isapreId,
+    isapreRelacion, // Objeto Isapre cargado desde relación
+    planIsapre,
+    cotizacionPactadaIsapre,
+    cotizacionUfIsapre,
     tasaSalud,
     // Pago
     banco,
@@ -76,10 +85,19 @@ export class Empleado {
     this.genero = genero ?? null;
     this.direccion = direccion ?? null;
     this.comunaResidencia = comunaResidencia ?? null;
-    // Previsión (10% AFP + 7% Salud por defecto según normativa DT)
-    this.afp = afp ?? null;
+    // Previsión AFP
+    this.afp = afp ?? null; // DEPRECADO
+    this.afpId = afpId ?? null;
+    this.afpRelacion = afpRelacion ?? null; // Objeto Afp
     this.tasaAfp = Number(tasaAfp ?? TASA_AFP_LEGAL);
-    this.previsionSalud = previsionSalud ?? 'Fonasa';
+    // Previsión Salud
+    this.previsionSalud = previsionSalud ?? 'Fonasa'; // DEPRECADO
+    this.tipoPrevision = tipoPrevision ?? 'fonasa';
+    this.isapreId = isapreId ?? null;
+    this.isapreRelacion = isapreRelacion ?? null; // Objeto Isapre
+    this.planIsapre = planIsapre ?? null;
+    this.cotizacionPactadaIsapre = Number(cotizacionPactadaIsapre ?? 0);
+    this.cotizacionUfIsapre = Number(cotizacionUfIsapre ?? 0);
     this.tasaSalud = Number(tasaSalud ?? TASA_SALUD_LEGAL);
     // Pago
     this.banco = banco ?? null;
@@ -100,12 +118,28 @@ export class Empleado {
   /** Monto descuento AFP en CLP */
   get montoAfp() {
     if (this.tipoContrato === 'honorarios') return 0;
+    
+    // Si tiene AFP relacionada (objeto Afp), usar su método calcularDescuento
+    if (this.afpRelacion && typeof this.afpRelacion.calcularDescuento === 'function') {
+      return this.afpRelacion.calcularDescuento(this.sueldoBase);
+    }
+    
+    // Fallback: usar tasa AFP almacenada
     return Math.round(this.sueldoBase * this.tasaAfp);
   }
 
   /** Monto descuento salud en CLP */
   get montoSalud() {
     if (this.tipoContrato === 'honorarios') return 0;
+    
+    // Si es Isapre con cotización pactada
+    if (this.tipoPrevision === 'isapre' && this.cotizacionPactadaIsapre > 0) {
+      const montoIsapre = Math.round(this.sueldoBase * this.cotizacionPactadaIsapre);
+      // TODO: agregar monto fijo UF si existe (cotizacionUfIsapre * valorUF)
+      return montoIsapre;
+    }
+    
+    // Fonasa o sin cotización pactada: 7%
     return Math.round(this.sueldoBase * this.tasaSalud);
   }
 

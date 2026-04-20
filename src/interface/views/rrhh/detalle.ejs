@@ -147,35 +147,77 @@
                                 </div>
                             </div>
 
-                            <!-- Previsión y datos de pago -->
+                            <!-- Previsión Social -->
                             <% if (empleado.tipoContrato !=='honorarios' ) { %>
                                 <div class="detail-card">
-                                    <h2 class="detail-card__section-title">Previsión</h2>
+                                    <h2 class="detail-card__section-title">Previsión Social</h2>
                                     <div class="detail-card__grid">
+                                        <!-- AFP -->
                                         <div class="detail-card__field">
                                             <span class="detail-card__label">AFP</span>
                                             <span class="detail-card__value">
-                                                <%= empleado.afp || '—' %>
+                                                <% if (empleado.afpRelacion) { %>
+                                                    <%= empleado.afpRelacion.nombre %>
+                                                    <span class="badge badge--blue">
+                                                        Comisión: <%= (empleado.afpRelacion.comision * 100).toFixed(2) %>%
+                                                    </span>
+                                                <% } else { %>
+                                                    <%= empleado.afp || '—' %>
+                                                <% } %>
                                             </span>
                                         </div>
                                         <div class="detail-card__field">
-                                            <span class="detail-card__label">Tasa AFP</span>
+                                            <span class="detail-card__label">Descuento AFP Total</span>
                                             <span class="detail-card__value">
-                                                <%= ((empleado.tasaAfp || 0.10) * 100).toFixed(2) %>%
+                                                <%= empleado.montoAfp.toLocaleString('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 }) %>
+                                                <% if (empleado.afpRelacion) { %>
+                                                    <span class="badge">10% + <%= (empleado.afpRelacion.comision * 100).toFixed(2) %>%</span>
+                                                <% } else { %>
+                                                    <span class="badge"><%= ((empleado.tasaAfp || 0.10) * 100).toFixed(2) %>%</span>
+                                                <% } %>
                                             </span>
                                         </div>
+
+                                        <!-- Salud -->
                                         <div class="detail-card__field">
-                                            <span class="detail-card__label">Previsión de salud</span>
+                                            <span class="detail-card__label">Tipo Previsión Salud</span>
                                             <span class="detail-card__value">
-                                                <%= empleado.previsionSalud || 'Fonasa' %>
+                                                <% if (empleado.tipoPrevision === 'fonasa') { %>
+                                                    <span class="badge badge--green">Fonasa (7%)</span>
+                                                <% } else if (empleado.tipoPrevision === 'isapre') { %>
+                                                    <span class="badge badge--purple">Isapre</span>
+                                                <% } else { %>
+                                                    <%= empleado.previsionSalud || 'Fonasa' %>
+                                                <% } %>
                                             </span>
                                         </div>
+
+                                        <% if (empleado.tipoPrevision === 'isapre' && empleado.isapreRelacion) { %>
+                                            <div class="detail-card__field">
+                                                <span class="detail-card__label">Institución Isapre</span>
+                                                <span class="detail-card__value"><%= empleado.isapreRelacion.nombre %></span>
+                                            </div>
+                                            
+                                            <div class="detail-card__field">
+                                                <span class="detail-card__label">Plan Contratado</span>
+                                                <span class="detail-card__value"><%= empleado.planIsapre || 'N/A' %></span>
+                                            </div>
+                                            
+                                            <div class="detail-card__field">
+                                                <span class="detail-card__label">Cotización Pactada</span>
+                                                <span class="detail-card__value">
+                                                    <%= (empleado.cotizacionPactadaIsapre * 100).toFixed(2) %>%
+                                                </span>
+                                            </div>
+                                        <% } %>
+
                                         <div class="detail-card__field">
-                                            <span class="detail-card__label">Tasa salud</span>
+                                            <span class="detail-card__label">Descuento Salud</span>
                                             <span class="detail-card__value">
-                                                <%= ((empleado.tasaSalud || 0.07) * 100).toFixed(2) %>%
+                                                <%= empleado.montoSalud.toLocaleString('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 }) %>
                                             </span>
                                         </div>
+
                                         <% if (empleado.banco) { %>
                                             <div class="detail-card__field">
                                                 <span class="detail-card__label">Banco</span>

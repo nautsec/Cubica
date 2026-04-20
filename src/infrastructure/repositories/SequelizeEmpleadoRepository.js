@@ -1,10 +1,46 @@
 import { IEmpleadoRepository } from '../../domain/rrhh/IEmpleadoRepository.js';
 import { Empleado } from '../../domain/rrhh/Empleado.js';
+import { Afp } from '../../domain/rrhh/Afp.js';
+import { Isapre } from '../../domain/rrhh/Isapre.js';
 import EmpleadoModel from '../database/models/EmpleadoModel.js';
+import AfpModel from '../database/models/AfpModel.js';
+import IsapreModel from '../database/models/IsapreModel.js';
 
 export class SequelizeEmpleadoRepository extends IEmpleadoRepository {
   #toEntity(model) {
-    return new Empleado(model.toJSON());
+    const json = model.toJSON();
+
+    // Mapear relación AFP (si existe)
+    let afp = null;
+    if (json.afpRelacion) {
+      afp = new Afp({
+        id: json.afpRelacion.id,
+        codigo: json.afpRelacion.codigo,
+        nombre: json.afpRelacion.nombre,
+        cotizacionObligatoria: json.afpRelacion.cotizacionObligatoria,
+        comision: json.afpRelacion.comision,
+        estado: json.afpRelacion.estado,
+        vigenciaDesde: json.afpRelacion.vigenciaDesde,
+        vigenciaHasta: json.afpRelacion.vigenciaHasta,
+      });
+    }
+
+    // Mapear relación Isapre (si existe)
+    let isapre = null;
+    if (json.isapreRelacion) {
+      isapre = new Isapre({
+        id: json.isapreRelacion.id,
+        codigo: json.isapreRelacion.codigo,
+        nombre: json.isapreRelacion.nombre,
+        estado: json.isapreRelacion.estado,
+      });
+    }
+
+    return new Empleado({
+      ...json,
+      afp, // Entidad Afp del dominio
+      isapre, // Entidad Isapre del dominio
+    });
   }
 
   /** @returns {Promise<number>} */
@@ -32,10 +68,17 @@ export class SequelizeEmpleadoRepository extends IEmpleadoRepository {
       genero: empleado.genero ?? null,
       direccion: empleado.direccion ?? null,
       comunaResidencia: empleado.comunaResidencia ?? null,
-      // Previsión
-      afp: empleado.afp ?? null,
+      // Previsión AFP (campos nuevos + deprecados para compatibilidad)
+      afp: empleado.afp ?? null, // DEPRECADO: mantener para migración
+      afpId: empleado.afpId ?? null,
       tasaAfp: empleado.tasaAfp ?? 0.1,
-      previsionSalud: empleado.previsionSalud ?? 'Fonasa',
+      // Previsión Salud (campos nuevos + deprecados)
+      previsionSalud: empleado.previsionSalud ?? 'Fonasa', // DEPRECADO
+      tipoPrevision: empleado.tipoPrevision ?? 'fonasa',
+      isapreId: empleado.isapreId ?? null,
+      planIsapre: empleado.planIsapre ?? null,
+      cotizacionPactadaIsapre: empleado.cotizacionPactadaIsapre ?? null,
+      cotizacionUfIsapre: empleado.cotizacionUfIsapre ?? null,
       tasaSalud: empleado.tasaSalud ?? 0.07,
       // Datos de pago
       banco: empleado.banco ?? null,
@@ -61,7 +104,12 @@ export class SequelizeEmpleadoRepository extends IEmpleadoRepository {
   }
 
   async buscarPorId(id) {
-    const model = await EmpleadoModel.findByPk(id);
+    const model = await EmpleadoModel.findByPk(id, {
+      include: [
+        { model: AfpModel, as: 'afpRelacion' },
+        { model: IsapreModel, as: 'isapreRelacion' },
+      ],
+    });
     return model ? this.#toEntity(model) : null;
   }
 
@@ -69,7 +117,14 @@ export class SequelizeEmpleadoRepository extends IEmpleadoRepository {
     const where = {};
     if (filtros.estado) where.estado = filtros.estado;
     if (filtros.departamento) where.departamento = filtros.departamento;
-    const rows = await EmpleadoModel.findAll({ where, order: [['apellidoPaterno', 'ASC'], ['nombre', 'ASC']] });
+    const rows = await EmpleadoModel.findAll({
+      where,
+      include: [
+        { model: AfpModel, as: 'afpRelacion' },
+        { model: IsapreModel, as: 'isapreRelacion' },
+      ],
+      order: [['apellidoPaterno', 'ASC'], ['nombre', 'ASC']],
+    });
     return rows.map((r) => this.#toEntity(r));
   }
 

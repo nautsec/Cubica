@@ -1,0 +1,148 @@
+<%- include('../../partials/head') %>
+
+    <body class="app">
+        <%- include('../../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Administrar Isapres</h1>
+                                <span class="page-header__subtitle">Gestión de Instituciones de Salud Previsional</span>
+                            </div>
+                            <% if (locals.usuario?.rol==='administracion' ) { %>
+                                <a href="/rrhh/admin/isapres/nueva" class="btn btn--primary">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                        width="16" height="16">
+                                        <line x1="12" y1="5" x2="12" y2="19" />
+                                        <line x1="5" y1="12" x2="19" y2="12" />
+                                    </svg>
+                                    Nueva Isapre
+                                </a>
+                                <% } %>
+                        </div>
+
+                        <!-- Resumen -->
+                        <div class="status-bar">
+                            <a href="/rrhh/admin/isapres"
+                                class="status-bar__item <%= filtroEstado === '' ? 'status-bar__item--active' : '' %>">
+                                Todas <span class="badge">
+                                    <%= resumen.total %>
+                                </span>
+                            </a>
+                            <a href="/rrhh/admin/isapres?estado=activa"
+                                class="status-bar__item <%= filtroEstado === 'activa' ? 'status-bar__item--active' : '' %>">
+                                Activas <span class="badge badge--green">
+                                    <%= resumen.activas %>
+                                </span>
+                            </a>
+                            <a href="/rrhh/admin/isapres?estado=inactiva"
+                                class="status-bar__item <%= filtroEstado === 'inactiva' ? 'status-bar__item--active' : '' %>">
+                                Inactivas <span class="badge badge--red">
+                                    <%= resumen.inactivas %>
+                                </span>
+                            </a>
+                        </div>
+
+                        <!-- Estadísticas -->
+                        <div class="metrics-grid" style="margin-bottom: var(--space-5);">
+                            <div class="metric-card metric-card--blue">
+                                <div class="metric-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+                                        <circle cx="9" cy="7" r="4" />
+                                        <path d="M23 21v-2a4 4 0 00-3-3.87" />
+                                        <path d="M16 3.13a4 4 0 010 7.75" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="metric-card__label">Empleados con Isapre</p>
+                                    <p class="metric-card__value"><%= resumen.empleadosIsapre %></p>
+                                </div>
+                            </div>
+
+                            <div class="metric-card metric-card--green">
+                                <div class="metric-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="metric-card__label">Empleados con Fonasa</p>
+                                    <p class="metric-card__value"><%= resumen.empleadosFonasa %></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Información del sistema -->
+                        <div class="alert alert--info" style="margin-bottom: var(--space-5);">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                                <circle cx="12" cy="12" r="10" />
+                                <line x1="12" y1="16" x2="12" y2="12" />
+                                <line x1="12" y1="8" x2="12.01" y2="8" />
+                            </svg>
+                            <p><strong>Cotización de salud:</strong> 7% mínimo legal. Los trabajadores con Isapre pueden pactar un porcentaje superior según su plan de salud.</p>
+                        </div>
+
+                        <!-- Tabla -->
+                        <div class="table-card">
+                            <div class="table-card__toolbar">
+                                <input type="search" id="buscador" class="input input--search"
+                                    placeholder="Buscar por código o nombre de Isapre…" />
+                                <span class="table-card__count">
+                                    <%= isapres.length %> Isapres
+                                </span>
+                            </div>
+
+                            <div class="table-wrapper">
+                                <table class="data-table" id="tablaIsapres">
+                                    <thead>
+                                        <tr>
+                                            <th class="data-table__th">Código</th>
+                                            <th class="data-table__th data-table__th--sortable">Nombre</th>
+                                            <th class="data-table__th">Estado</th>
+                                            <th class="data-table__th data-table__th--actions">Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% if (isapres.length===0) { %>
+                                            <tr>
+                                                <td colspan="4" class="data-table__empty">No hay Isapres registradas.</td>
+                                            </tr>
+                                            <% } else { %>
+                                                <% isapres.forEach(isapre=> { %>
+                                                    <tr class="data-table__row"
+                                                        data-search="<%= isapre.codigo.toLowerCase() %> <%= isapre.nombre.toLowerCase() %>">
+                                                        <td class="data-table__td data-table__td--mono">
+                                                            <%= isapre.codigo %>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <a href="/rrhh/admin/isapres/<%= isapre.id %>/editar" class="link">
+                                                                <%= isapre.nombre %>
+                                                            </a>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <span
+                                                                class="badge badge--<%= isapre.estado === 'activa' ? 'green' : 'red' %>">
+                                                                <%= isapre.estado==='activa' ? 'Activa' : 'Inactiva' %>
+                                                            </span>
+                                                        </td>
+                                                        <td class="data-table__td data-table__td--actions">
+                                                            <a href="/rrhh/admin/isapres/<%= isapre.id %>/editar"
+                                                                class="btn btn--ghost btn--sm">Editar</a>
+                                                        </td>
+                                                    </tr>
+                                                    <% }) %>
+                                                        <% } %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </main>
+            </div>
+    </body>
+    <script type="module" src="/js/rrhh/admin-isapres.js"></script>
+
+    </html>

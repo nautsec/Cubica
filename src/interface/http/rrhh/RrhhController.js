@@ -11,10 +11,17 @@ import { ObtenerLiquidacion } from '../../../application/rrhh/ObtenerLiquidacion
 import { CambiarEstadoLiquidacion } from '../../../application/rrhh/CambiarEstadoLiquidacion.js';
 import { SequelizeAsistenciaRepository } from '../../../infrastructure/repositories/SequelizeAsistenciaRepository.js';
 import { SequelizeLiquidacionRepository } from '../../../infrastructure/repositories/SequelizeLiquidacionRepository.js';
+// Integración previsión social
+import { SequelizeAfpRepository } from '../../../infrastructure/repositories/SequelizeAfpRepository.js';
+import { SequelizeIsapreRepository } from '../../../infrastructure/repositories/SequelizeIsapreRepository.js';
+import { ListarAfps } from '../../../application/rrhh/ListarAfps.js';
+import { ListarIsapres } from '../../../application/rrhh/ListarIsapres.js';
 
 const repo = new SequelizeEmpleadoRepository();
 const asistenciaRepo = new SequelizeAsistenciaRepository();
 const liquidacionRepo = new SequelizeLiquidacionRepository();
+const afpRepo = new SequelizeAfpRepository();
+const isapreRepo = new SequelizeIsapreRepository();
 
 const listarEmpleados = new ListarEmpleados(repo);
 const crearEmpleado = new CrearEmpleado(repo);
@@ -26,6 +33,8 @@ const generarLiquidacion = new GenerarLiquidacion(liquidacionRepo, repo, asisten
 const listarLiquidaciones = new ListarLiquidaciones(liquidacionRepo);
 const obtenerLiquidacion = new ObtenerLiquidacion(liquidacionRepo);
 const cambiarEstadoLiquidacion = new CambiarEstadoLiquidacion(liquidacionRepo);
+const listarAfps = new ListarAfps(afpRepo);
+const listarIsapres = new ListarIsapres(isapreRepo);
 
 const BREADCRUMB_BASE = [
   { label: 'Dashboard', href: '/dashboard' },
@@ -63,12 +72,18 @@ export const lista = async (req, res) => {
   });
 };
 
-export const formularioCrear = (_req, res) => {
+export const formularioCrear = async (_req, res) => {
+  // Cargar AFP e Isapres activas para los selectores
+  const afps = await listarAfps.ejecutar({ estado: 'activa' });
+  const isapres = await listarIsapres.ejecutar({ estado: 'activa' });
+
   res.render('rrhh/crear', {
     title: 'Nuevo Empleado',
     extraCss: EXTRA_CSS,
     breadcrumb: [...BREADCRUMB_BASE, { label: 'Nuevo empleado', href: '/rrhh/nuevo' }],
     departamentos: DEPARTAMENTOS,
+    afps,
+    isapres,
     errores: [],
   });
 };
@@ -77,7 +92,37 @@ export const crear = async (req, res) => {
   const {
     rut, nombre, apellidoPaterno, apellidoMaterno, email, telefono,
     cargo, departamento, fechaIngreso, tipoContrato, sueldoBase,
+    afpId, tipoPrevision, isapreId, planIsapre, cotizacionPactadaIsapre,
   } = req.body;
+
+  // Validaciones de previsión social
+  const errores = [];
+
+  if (tipoPrevision === 'isapre') {
+    if (!isapreId || isapreId === '') {
+      errores.push('Debe seleccionar una Isapre cuando el tipo de previsión es Isapre');
+    }
+    if (!planIsapre || planIsapre.trim() === '') {
+      errores.push('Debe especificar el plan contratado con la Isapre');
+    }
+    if (!cotizacionPactadaIsapre || Number(cotizacionPactadaIsapre) < 7) {
+      errores.push('La cotización pactada con Isapre debe ser igual o mayor al 7%');
+    }
+  }
+
+  if (errores.length > 0) {
+    const afps = await listarAfps.ejecutar({ estado: 'activa' });
+    const isapres = await listarIsapres.ejecutar({ estado: 'activa' });
+    return res.status(400).render('rrhh/crear', {
+      title: 'Nuevo Empleado',
+      extraCss: EXTRA_CSS,
+      breadcrumb: [...BREADCRUMB_BASE, { label: 'Nuevo empleado', href: '/rrhh/nuevo' }],
+      departamentos: DEPARTAMENTOS,
+      afps,
+      isapres,
+      errores,
+    });
+  }
 
   const dto = {
     rut: rut || null,
@@ -91,6 +136,12 @@ export const crear = async (req, res) => {
     fechaIngreso: new Date(fechaIngreso),
     tipoContrato,
     sueldoBase: Number(sueldoBase) || 0,
+    // Previsión social
+    afpId: afpId ? Number(afpId) : null,
+    tipoPrevision: tipoPrevision || 'fonasa',
+    isapreId: tipoPrevision === 'isapre' && isapreId ? Number(isapreId) : null,
+    planIsapre: tipoPrevision === 'isapre' ? planIsapre : null,
+    cotizacionPactadaIsapre: tipoPrevision === 'isapre' && cotizacionPactadaIsapre ? Number(cotizacionPactadaIsapre) / 100 : null,
   };
 
   await crearEmpleado.ejecutar(dto);
@@ -119,6 +170,11 @@ export const formularioEditar = async (req, res) => {
   if (!empleado) {
     return res.status(404).render('404', { title: 'Empleado no encontrado', breadcrumb: BREADCRUMB_BASE });
   }
+
+  // Cargar AFP e Isapres para los selectores
+  const afps = await listarAfps.ejecutar({ estado: 'activa' });
+  const isapres = await listarIsapres.ejecutar({ estado: 'activa' });
+
   res.render('rrhh/editar', {
     title: `Editar — ${empleado.nombre} ${empleado.apellidoPaterno}`,
     extraCss: EXTRA_CSS,
@@ -129,6 +185,8 @@ export const formularioEditar = async (req, res) => {
     ],
     empleado,
     departamentos: DEPARTAMENTOS,
+    afps,
+    isapres,
     errores: [],
   });
 };
@@ -137,7 +195,43 @@ export const actualizar = async (req, res) => {
   const {
     rut, nombre, apellidoPaterno, apellidoMaterno, email, telefono,
     cargo, departamento, fechaIngreso, fechaSalida, estado, tipoContrato, sueldoBase,
+    afpId, tipoPrevision, isapreId, planIsapre, cotizacionPactadaIsapre,
   } = req.body;
+
+  // Validaciones de previsión social
+  const errores = [];
+
+  if (tipoPrevision === 'isapre') {
+    if (!isapreId || isapreId === '') {
+      errores.push('Debe seleccionar una Isapre cuando el tipo de previsión es Isapre');
+    }
+    if (!planIsapre || planIsapre.trim() === '') {
+      errores.push('Debe especificar el plan contratado con la Isapre');
+    }
+    if (!cotizacionPactadaIsapre || Number(cotizacionPactadaIsapre) < 7) {
+      errores.push('La cotización pactada con Isapre debe ser igual o mayor al 7%');
+    }
+  }
+
+  if (errores.length > 0) {
+    const empleado = await obtenerEmpleado.ejecutar(req.params.id);
+    const afps = await listarAfps.ejecutar({ estado: 'activa' });
+    const isapres = await listarIsapres.ejecutar({ estado: 'activa' });
+    return res.status(400).render('rrhh/editar', {
+      title: `Editar — ${empleado.nombre} ${empleado.apellidoPaterno}`,
+      extraCss: EXTRA_CSS,
+      breadcrumb: [
+        ...BREADCRUMB_BASE,
+        { label: 'Listado', href: '/rrhh' },
+        { label: 'Editar', href: `/rrhh/${req.params.id}/editar` },
+      ],
+      empleado,
+      departamentos: DEPARTAMENTOS,
+      afps,
+      isapres,
+      errores,
+    });
+  }
 
   const cambios = {
     rut: rut || null,
@@ -153,6 +247,12 @@ export const actualizar = async (req, res) => {
     estado,
     tipoContrato,
     sueldoBase: Number(sueldoBase) || 0,
+    // Previsión social
+    afpId: afpId ? Number(afpId) : null,
+    tipoPrevision: tipoPrevision || 'fonasa',
+    isapreId: tipoPrevision === 'isapre' && isapreId ? Number(isapreId) : null,
+    planIsapre: tipoPrevision === 'isapre' ? planIsapre : null,
+    cotizacionPactadaIsapre: tipoPrevision === 'isapre' && cotizacionPactadaIsapre ? Number(cotizacionPactadaIsapre) / 100 : null,
   };
 
   await actualizarEmpleado.ejecutar(req.params.id, cambios);

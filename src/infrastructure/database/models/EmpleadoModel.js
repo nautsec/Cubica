@@ -30,10 +30,38 @@ const EmpleadoModel = sequelize.define('Empleado', {
   genero: { type: DataTypes.STRING(20), allowNull: true },
   direccion: { type: DataTypes.STRING(250), allowNull: true },
   comunaResidencia: { type: DataTypes.STRING(100), allowNull: true },
-  // Previsión
-  afp: { type: DataTypes.STRING(80), allowNull: true },
+  // Previsión AFP
+  afp: { type: DataTypes.STRING(80), allowNull: true }, // DEPRECADO: usar afp_id
+  afpId: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    field: 'afp_id',
+  },
   tasaAfp: { type: DataTypes.DECIMAL(5, 4), allowNull: false, defaultValue: 0.1000 },
-  previsionSalud: { type: DataTypes.STRING(80), allowNull: true, defaultValue: 'Fonasa' },
+  // Previsión Salud
+  previsionSalud: { type: DataTypes.STRING(80), allowNull: true, defaultValue: 'Fonasa' }, // DEPRECADO
+  tipoPrevision: {
+    type: DataTypes.ENUM('fonasa', 'isapre'),
+    allowNull: false,
+    defaultValue: 'fonasa',
+    field: 'tipo_prevision',
+  },
+  isapreId: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    field: 'isapre_id',
+  },
+  planIsapre: { type: DataTypes.STRING(150), allowNull: true, field: 'plan_isapre' },
+  cotizacionPactadaIsapre: {
+    type: DataTypes.DECIMAL(6, 4),
+    allowNull: true,
+    field: 'cotizacion_pactada_isapre',
+  },
+  cotizacionUfIsapre: {
+    type: DataTypes.DECIMAL(6, 2),
+    allowNull: true,
+    field: 'cotizacion_uf_isapre',
+  },
   tasaSalud: { type: DataTypes.DECIMAL(5, 4), allowNull: false, defaultValue: 0.0700 },
   // Pago
   banco: { type: DataTypes.STRING(80), allowNull: true },

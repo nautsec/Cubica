@@ -21,6 +21,10 @@ const FacturaModel = sequelize.define('Factura', {
   dvReceptor: { type: DataTypes.STRING(1), allowNull: true },
   fechaConsultaDte: { type: DataTypes.DATE, allowNull: true },
   sfTrackId: { type: DataTypes.STRING(50), allowNull: true },
+  // Campos DTE respuesta SII (preparados para futura reintegración)
+  estadoDte: { type: DataTypes.STRING(3), allowNull: true, comment: 'Estado DTE SII: DOK|DNK|FAU|etc' },
+  glosaEstadoDte: { type: DataTypes.STRING(238), allowNull: true, comment: 'Glosa descriptiva del estado' },
+  errCodeDte: { type: DataTypes.INTEGER, allowNull: true, comment: 'ERR_CODE retornado por SII (0-15)' },
   notas: { type: DataTypes.TEXT, allowNull: true },
 }, {
   tableName: 'facturas',

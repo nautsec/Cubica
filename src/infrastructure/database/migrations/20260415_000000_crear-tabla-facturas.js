@@ -27,7 +27,7 @@ export const up = async (queryInterface) => {
     },
     cliente_id: {
       type: DataTypes.INTEGER,
-      allowNull: false,
+      allowNull: false, // Modificado a allowNull: true en migración 000042 (soporte boletas SII)
     },
     cliente_nombre: {
       type: DataTypes.STRING(200),

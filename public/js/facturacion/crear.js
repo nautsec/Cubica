@@ -45,36 +45,107 @@
     const i = itemIndex++;
     const tr = document.createElement('tr');
     tr.className = 'data-table__row';
-    tr.innerHTML = `
-      <td class="data-table__td">
-        <input class="input input--sm" type="text"
-          name="items[${i}][descripcion]" placeholder="Descripción del servicio o producto" required />
-      </td>
-      <td class="data-table__td data-table__td--right">
-        <input class="input input--sm" type="number" min="1"
-          name="items[${i}][cantidad]" value="1" data-field="cantidad" style="text-align:right" required />
-      </td>
-      <td class="data-table__td data-table__td--right">
-        <input class="input input--sm" type="number" min="0" step="0.01"
-          name="items[${i}][precioUnitario]" value="0" data-field="precio" style="text-align:right" required />
-      </td>
-      <td class="data-table__td data-table__td--right data-table__td--mono" data-field="importe">$0</td>
-      <td class="data-table__td data-table__td--actions">
-        <button type="button" class="btn-icon btn-eliminar" title="Eliminar concepto" aria-label="Eliminar concepto">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
-            <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/>
-            <path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/>
-          </svg>
-        </button>
-      </td>`;
 
-    tr.querySelectorAll('input[data-field]').forEach((input) => {
-      input.addEventListener('input', recalcular);
-    });
-    tr.querySelector('.btn-eliminar')?.addEventListener('click', () => {
+    // Columna: Descripción
+    const tdDesc = document.createElement('td');
+    tdDesc.className = 'data-table__td';
+    const inputDesc = document.createElement('input');
+    inputDesc.className = 'input input--sm';
+    inputDesc.type = 'text';
+    inputDesc.name = `items[${i}][descripcion]`;
+    inputDesc.placeholder = 'Descripción del servicio o producto';
+    inputDesc.required = true;
+    tdDesc.appendChild(inputDesc);
+
+    // Columna: Cantidad
+    const tdQty = document.createElement('td');
+    tdQty.className = 'data-table__td data-table__td--right';
+    const inputQty = document.createElement('input');
+    inputQty.className = 'input input--sm';
+    inputQty.type = 'number';
+    inputQty.min = '1';
+    inputQty.name = `items[${i}][cantidad]`;
+    inputQty.value = '1';
+    inputQty.dataset.field = 'cantidad';
+    inputQty.style.textAlign = 'right';
+    inputQty.required = true;
+    inputQty.addEventListener('input', recalcular);
+    tdQty.appendChild(inputQty);
+
+    // Columna: Precio Unitario
+    const tdPrice = document.createElement('td');
+    tdPrice.className = 'data-table__td data-table__td--right';
+    const inputPrice = document.createElement('input');
+    inputPrice.className = 'input input--sm';
+    inputPrice.type = 'number';
+    inputPrice.min = '0';
+    inputPrice.step = '0.01';
+    inputPrice.name = `items[${i}][precioUnitario]`;
+    inputPrice.value = '0';
+    inputPrice.dataset.field = 'precio';
+    inputPrice.style.textAlign = 'right';
+    inputPrice.required = true;
+    inputPrice.addEventListener('input', recalcular);
+    tdPrice.appendChild(inputPrice);
+
+    // Columna: Importe
+    const tdImporte = document.createElement('td');
+    tdImporte.className = 'data-table__td data-table__td--right data-table__td--mono';
+    tdImporte.dataset.field = 'importe';
+    tdImporte.textContent = '$0';
+
+    // Columna: Acciones
+    const tdActions = document.createElement('td');
+    tdActions.className = 'data-table__td data-table__td--actions';
+    const btnEliminar = document.createElement('button');
+    btnEliminar.type = 'button';
+    btnEliminar.className = 'btn-icon btn-eliminar';
+    btnEliminar.title = 'Eliminar concepto';
+    btnEliminar.setAttribute('aria-label', 'Eliminar concepto');
+
+    // Crear SVG de papelera sin innerHTML
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('width', '14');
+    svg.setAttribute('height', '14');
+
+    const polyline = document.createElementNS(svgNS, 'polyline');
+    polyline.setAttribute('points', '3 6 5 6 21 6');
+    svg.appendChild(polyline);
+
+    const path1 = document.createElementNS(svgNS, 'path');
+    path1.setAttribute('d', 'M19 6l-1 14H6L5 6');
+    svg.appendChild(path1);
+
+    const path2 = document.createElementNS(svgNS, 'path');
+    path2.setAttribute('d', 'M10 11v6');
+    svg.appendChild(path2);
+
+    const path3 = document.createElementNS(svgNS, 'path');
+    path3.setAttribute('d', 'M14 11v6');
+    svg.appendChild(path3);
+
+    const path4 = document.createElementNS(svgNS, 'path');
+    path4.setAttribute('d', 'M9 6V4h6v2');
+    svg.appendChild(path4);
+
+    btnEliminar.appendChild(svg);
+    btnEliminar.addEventListener('click', () => {
       tr.remove();
       recalcular();
     });
+    tdActions.appendChild(btnEliminar);
+
+    // Ensamblar fila
+    tr.appendChild(tdDesc);
+    tr.appendChild(tdQty);
+    tr.appendChild(tdPrice);
+    tr.appendChild(tdImporte);
+    tr.appendChild(tdActions);
 
     itemsBody?.appendChild(tr);
     recalcular();
