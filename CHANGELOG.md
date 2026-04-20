@@ -8,6 +8,25 @@ versionado según [SemVer](https://semver.org/lang/es/).
 
 ---
 
+## [2.0.3] - 2026-04-20
+
+### Fixed
+
+**HOTFIX - Rutas incorrectas en vistas admin AFP/Isapres**
+
+- **Error:** `Could not find the include file "../../partials/head"` en vistas de administración
+- **Solución:** Corregidas rutas de includes de `../../partials/` a `../partials/` en 6 vistas:
+  - `admin-afp-lista.ejs`
+  - `admin-afp-crear.ejs`
+  - `admin-afp-editar.ejs`
+  - `admin-isapres-lista.ejs`
+  - `admin-isapres-crear.ejs`
+  - `admin-isapres-editar.ejs`
+- **Causa:** Vistas están en `views/rrhh/` no en `views/rrhh/admin/`, por lo tanto los partials están 1 nivel arriba, no 2
+- **Impacto:** Vistas de administración AFP/Isapres ahora renderizan correctamente
+
+---
+
 ## [2.0.2] - 2026-04-20
 
 ### Fixed

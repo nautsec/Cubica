@@ -104,28 +104,52 @@ export class SequelizeEmpleadoRepository extends IEmpleadoRepository {
   }
 
   async buscarPorId(id) {
-    const model = await EmpleadoModel.findByPk(id, {
-      include: [
-        { model: AfpModel, as: 'afpRelacion' },
-        { model: IsapreModel, as: 'isapreRelacion' },
-      ],
-    });
-    return model ? this.#toEntity(model) : null;
+    try {
+      const model = await EmpleadoModel.findByPk(id, {
+        include: [
+          { model: AfpModel, as: 'afpRelacion', required: false },
+          { model: IsapreModel, as: 'isapreRelacion', required: false },
+        ],
+      });
+      return model ? this.#toEntity(model) : null;
+    } catch (error) {
+      // Fallback si las migraciones AFP/Isapre no están ejecutadas
+      if (error.message?.includes('afp_id') || error.message?.includes('isapre_id')) {
+        console.warn('[WARNING] AFP/Isapre columns not found. Running without previsión includes.');
+        const model = await EmpleadoModel.findByPk(id);
+        return model ? this.#toEntity(model) : null;
+      }
+      throw error;
+    }
   }
 
   async listar(filtros = {}) {
     const where = {};
     if (filtros.estado) where.estado = filtros.estado;
     if (filtros.departamento) where.departamento = filtros.departamento;
-    const rows = await EmpleadoModel.findAll({
-      where,
-      include: [
-        { model: AfpModel, as: 'afpRelacion' },
-        { model: IsapreModel, as: 'isapreRelacion' },
-      ],
-      order: [['apellidoPaterno', 'ASC'], ['nombre', 'ASC']],
-    });
-    return rows.map((r) => this.#toEntity(r));
+    
+    try {
+      const rows = await EmpleadoModel.findAll({
+        where,
+        include: [
+          { model: AfpModel, as: 'afpRelacion', required: false },
+          { model: IsapreModel, as: 'isapreRelacion', required: false },
+        ],
+        order: [['apellidoPaterno', 'ASC'], ['nombre', 'ASC']],
+      });
+      return rows.map((r) => this.#toEntity(r));
+    } catch (error) {
+      // Fallback si las migraciones AFP/Isapre no están ejecutadas
+      if (error.message?.includes('afp_id') || error.message?.includes('isapre_id') || error.message?.includes('column') || error.message?.includes('does not exist')) {
+        console.warn('[WARNING] AFP/Isapre columns not found. Running without previsión includes.');
+        const rows = await EmpleadoModel.findAll({
+          where,
+          order: [['apellidoPaterno', 'ASC'], ['nombre', 'ASC']],
+        });
+        return rows.map((r) => this.#toEntity(r));
+      }
+      throw error;
+    }
   }
 
   async eliminar(id) {
