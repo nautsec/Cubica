@@ -67,7 +67,7 @@
     inputQty.name = `items[${i}][cantidad]`;
     inputQty.value = '1';
     inputQty.dataset.field = 'cantidad';
-    inputQty.style.textAlign = 'right';
+    inputQty.classList.add('input--align-right');
     inputQty.required = true;
     inputQty.addEventListener('input', recalcular);
     tdQty.appendChild(inputQty);
@@ -83,7 +83,7 @@
     inputPrice.name = `items[${i}][precioUnitario]`;
     inputPrice.value = '0';
     inputPrice.dataset.field = 'precio';
-    inputPrice.style.textAlign = 'right';
+    inputPrice.classList.add('input--align-right');
     inputPrice.required = true;
     inputPrice.addEventListener('input', recalcular);
     tdPrice.appendChild(inputPrice);

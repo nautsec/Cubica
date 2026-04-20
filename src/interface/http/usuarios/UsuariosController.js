@@ -124,8 +124,8 @@ export async function eliminar(req, res) {
   try {
     const { id } = req.params;
     
-    // No permitir eliminar el usuario actual
-    if (req.usuario && req.usuario.id === parseInt(id)) {
+    // No permitir eliminar el usuario actual (desde res.locals)
+    if (res.locals.usuario && res.locals.usuario.id === parseInt(id)) {
       return res.status(400).json({ error: 'No puedes eliminar tu propio usuario' });
     }
 
@@ -169,8 +169,8 @@ export async function cambiarPassword(req, res) {
       return res.status(400).json({ error: 'La contraseña debe tener al menos 8 caracteres' });
     }
 
-    // Obtener usuario actual (asumiendo que req.usuario está disponible del middleware de auth)
-    const usuarioId = req.usuario?.id || req.session?.usuarioId;
+    // Obtener usuario actual desde res.locals (establecido por requireAuth middleware)
+    const usuarioId = res.locals.usuario?.id;
     if (!usuarioId) {
       return res.status(401).json({ error: 'No autenticado' });
     }
@@ -200,7 +200,8 @@ export async function cambiarPassword(req, res) {
 
 export async function perfil(req, res) {
   try {
-    const usuarioId = req.usuario?.id || req.session?.usuarioId;
+    // Obtener usuario actual desde res.locals (establecido por requireAuth middleware)
+    const usuarioId = res.locals.usuario?.id;
     if (!usuarioId) {
       return res.redirect('/login');
     }

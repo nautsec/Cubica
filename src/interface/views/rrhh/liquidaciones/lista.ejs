@@ -1,10 +1,10 @@
 <%- include('../../partials/head') %>
 
-    <body class="app">
-        <%- include('../../partials/sidebar') %>
-            <div class="app__main">
-                <%- include('../../partials/topbar') %>
-                    <main class="app__content">
+<body class="app">
+    <%- include('../../partials/sidebar') %>
+    <div class="app__main">
+        <%- include('../../partials/topbar') %>
+        <main class="app__content">
 
                         <div class="page-header">
                             <div>
@@ -44,7 +44,7 @@
                                                 >Pagada</option>
                                         </select>
                                     </div>
-                                    <div class="form-group" style="align-self:flex-end;">
+                                    <div class="form-group rrhh-liquidaciones__filter-actions">
                                         <button type="submit" class="btn btn--primary">Filtrar</button>
                                         <a href="/rrhh/liquidaciones" class="btn btn--ghost">Limpiar</a>
                                     </div>
@@ -52,85 +52,88 @@
                             </form>
                             <% } %>
 
-                                <% if (liquidaciones.length===0) { %>
-                                    <div class="empty-state">
-                                        <p>No hay liquidaciones registradas.</p>
+                                <div class="table-card">
+                                    <div class="table-card__toolbar">
+                                        <span class="table-card__count">
+                                            <%= liquidaciones.length %> liquidaci<%= liquidaciones.length === 1 ? 'ón' : 'ones' %>
+                                        </span>
                                     </div>
-                                    <% } else { %>
-                                        <div class="table-wrapper">
-                                            <table class="table">
-                                                <thead>
+
+                                    <div class="table-wrapper">
+                                        <table class="data-table">
+                                            <thead>
+                                                <tr>
+                                                    <th class="data-table__th">Período</th>
+                                                    <% if (!locals.empleado) { %>
+                                                        <th class="data-table__th">Empleado</th>
+                                                    <% } %>
+                                                    <th class="data-table__th">Días Trab.</th>
+                                                    <th class="data-table__th data-table__th--right">Total Haberes</th>
+                                                    <th class="data-table__th data-table__th--right">Total Desctos.</th>
+                                                    <th class="data-table__th data-table__th--right">Líquido a Pagar</th>
+                                                    <th class="data-table__th">Estado</th>
+                                                    <th class="data-table__th data-table__th--actions">Acciones</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <% if (liquidaciones.length === 0) { %>
                                                     <tr>
-                                                        <th>Período</th>
-                                                        <% if (!locals.empleado) { %>
-                                                            <th>Empleado</th>
-                                                            <% } %>
-                                                                <th>Días Trab.</th>
-                                                                <th>Total Haberes</th>
-                                                                <th>Total Desctos.</th>
-                                                                <th>Líquido a Pagar</th>
-                                                                <th>Estado</th>
-                                                                <th></th>
+                                                        <td colspan="<%= locals.empleado ? 7 : 8 %>" class="data-table__empty">
+                                                            No hay liquidaciones registradas.
+                                                        </td>
                                                     </tr>
-                                                </thead>
-                                                <tbody>
-                                                    <% const badgeEstado={ borrador: 'badge--warning' ,
-                                                        emitida: 'badge--info' , pagada: 'badge--success' }; %>
-                                                        <% liquidaciones.forEach(l=> { %>
-                                                            <tr>
-                                                                <td>
-                                                                    <%= l.periodo.slice(0,4) %>-<%= l.periodo.slice(4,6)
-                                                                            %>
+                                                <% } else { %>
+                                                    <% const badgeEstado = { borrador: 'badge--yellow', emitida: 'badge--blue', pagada: 'badge--green' }; %>
+                                                    <% liquidaciones.forEach((l) => { %>
+                                                        <tr class="data-table__row">
+                                                            <td class="data-table__td data-table__td--mono">
+                                                                <%= l.periodo.slice(0, 4) %>-<%= l.periodo.slice(4, 6) %>
+                                                            </td>
+                                                            <% if (!locals.empleado) { %>
+                                                                <td class="data-table__td">
+                                                                    <%= l.empleado?.nombreCompleto ?? l.empleadoId %>
                                                                 </td>
-                                                                <% if (!locals.empleado) { %>
-                                                                    <td>
-                                                                        <%= l.empleado?.nombreCompleto ?? l.empleadoId
-                                                                            %>
-                                                                    </td>
-                                                                    <% } %>
-                                                                        <td>
-                                                                            <%= l.diasTrabajados %> / <%= l.diasHabiles
-                                                                                    %>
-                                                                        </td>
-                                                                        <td>$<%= Number(l.totalHaberes).toLocaleString('es-CL')
-                                                                                %>
-                                                                        </td>
-                                                                        <td>$<%= Number(l.totalDescuentos).toLocaleString('es-CL')
-                                                                                %>
-                                                                        </td>
-                                                                        <td><strong>$<%=
-                                                                                    Number(l.montoLiquido).toLocaleString('es-CL')
-                                                                                    %></strong></td>
-                                                                        <td>
-                                                                            <span
-                                                                                class="badge <%= badgeEstado[l.estado] %>">
-                                                                                <%= l.estado %>
-                                                                            </span>
-                                                                        </td>
-                                                                        <td>
-                                                                            <a href="/rrhh/liquidaciones/<%= l.id %>"
-                                                                                class="btn btn--ghost btn--sm">
-                                                                                Ver
-                                                                            </a>
-                                                                        </td>
-                                                            </tr>
-                                                            <% }); %>
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                        <% } %>
+                                                            <% } %>
+                                                            <td class="data-table__td">
+                                                                <%= l.diasTrabajados %> / <%= l.diasHabiles %>
+                                                            </td>
+                                                            <td class="data-table__td data-table__td--right data-table__td--mono">
+                                                                $<%= Number(l.totalHaberes).toLocaleString('es-CL', { maximumFractionDigits: 0 }) %>
+                                                            </td>
+                                                            <td class="data-table__td data-table__td--right data-table__td--mono">
+                                                                $<%= Number(l.totalDescuentos).toLocaleString('es-CL', { maximumFractionDigits: 0 }) %>
+                                                            </td>
+                                                            <td class="data-table__td data-table__td--right data-table__td--mono">
+                                                                <strong>$<%= Number(l.montoLiquido).toLocaleString('es-CL', { maximumFractionDigits: 0 }) %></strong>
+                                                            </td>
+                                                            <td class="data-table__td">
+                                                                <span class="badge <%= badgeEstado[l.estado] ?? 'badge' %>">
+                                                                    <%= l.estado %>
+                                                                </span>
+                                                            </td>
+                                                            <td class="data-table__td data-table__td--actions">
+                                                                <a href="/rrhh/liquidaciones/<%= l.id %>" class="btn btn--ghost btn--sm">
+                                                                    Ver
+                                                                </a>
+                                                            </td>
+                                                        </tr>
+                                                    <% }) %>
+                                                <% } %>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
 
-                                            <div style="margin-top:1.5rem;">
-                                                <% if (locals.empleado) { %>
-                                                    <a href="/rrhh/<%= empleado.id %>" class="btn btn--ghost">← Volver
-                                                        al empleado</a>
-                                                    <% } else { %>
-                                                        <a href="/rrhh" class="btn btn--ghost">← Volver a RRHH</a>
-                                                        <% } %>
-                                            </div>
+                                <div class="rrhh-liquidaciones__footer">
+                                    <% if (locals.empleado) { %>
+                                        <a href="/rrhh/<%= empleado.id %>" class="btn btn--ghost">← Volver al empleado</a>
+                                    <% } else { %>
+                                        <a href="/rrhh" class="btn btn--ghost">← Volver a RRHH</a>
+                                    <% } %>
+                                </div>
 
-                    </main>
-            </div>
-    </body>
+        </main>
+    </div>
+</body>
 
-    </html>
+</html>

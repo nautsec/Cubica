@@ -1,10 +1,10 @@
 <%- include('../../partials/head') %>
 
-    <body class="app">
-        <%- include('../../partials/sidebar') %>
-            <div class="app__main">
-                <%- include('../../partials/topbar') %>
-                    <main class="app__content">
+<body class="app">
+    <%- include('../../partials/sidebar') %>
+    <div class="app__main">
+        <%- include('../../partials/topbar') %>
+        <main class="app__content">
 
                         <div class="page-header">
                             <div>
@@ -27,66 +27,69 @@
                                     <input type="text" id="periodo" name="periodo" class="form-input"
                                         placeholder="Ej: 202506" maxlength="6" value="<%= filtroPeriodo %>">
                                 </div>
-                                <div class="form-group" style="align-self:flex-end;">
+                                <div class="form-group rrhh-asistencia__filter-actions">
                                     <button type="submit" class="btn btn--primary">Filtrar</button>
                                     <a href="/rrhh/<%= empleado.id %>/asistencia" class="btn btn--ghost">Limpiar</a>
                                 </div>
                             </div>
                         </form>
 
-                        <% if (registros.length===0) { %>
-                            <div class="empty-state">
-                                <p>No hay registros de asistencia para este período.</p>
-                                <a href="/rrhh/<%= empleado.id %>/asistencia/registrar" class="btn btn--primary">
-                                    Registrar asistencia
-                                </a>
+                        <div class="table-card">
+                            <div class="table-card__toolbar">
+                                <span class="table-card__count">
+                                    <%= registros.length %> registro<%= registros.length === 1 ? '' : 's' %>
+                                </span>
                             </div>
-                            <% } else { %>
-                                <div class="table-wrapper">
-                                    <table class="table">
-                                        <thead>
+
+                            <div class="table-wrapper">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th class="data-table__th">Fecha</th>
+                                            <th class="data-table__th">Tipo</th>
+                                            <th class="data-table__th">Horas Extra</th>
+                                            <th class="data-table__th">Observaciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% if (registros.length === 0) { %>
                                             <tr>
-                                                <th>Fecha</th>
-                                                <th>Tipo</th>
-                                                <th>Horas Extra</th>
-                                                <th>Observaciones</th>
+                                                <td colspan="4" class="data-table__empty">
+                                                    No hay registros de asistencia para este período.
+                                                </td>
                                             </tr>
-                                        </thead>
-                                        <tbody>
-                                            <% registros.forEach(r=> { %>
-                                                <% const badgeMap={ presente: 'badge--success' , ausente: 'badge--error'
-                                                    , licencia_medica: 'badge--warning' , vacaciones: 'badge--info' ,
-                                                    feriado: 'badge--neutral' , permiso: 'badge--warning' }; %>
-                                                    <tr>
-                                                        <td>
-                                                            <%= r.fecha %>
-                                                        </td>
-                                                        <td>
-                                                            <span
-                                                                class="badge <%= badgeMap[r.tipo] ?? 'badge--neutral' %>">
-                                                                <%= r.tipo.replace('_', ' ' ) %>
-                                                            </span>
-                                                        </td>
-                                                        <td>
-                                                            <%= r.horasExtra> 0 ? r.horasExtra + ' hrs' : '—' %>
-                                                        </td>
-                                                        <td>
-                                                            <%= r.observaciones || '—' %>
-                                                        </td>
-                                                    </tr>
-                                                    <% }); %>
-                                        </tbody>
-                                    </table>
-                                </div>
-                                <% } %>
+                                        <% } else { %>
+                                            <% const badgeMap = { presente: 'badge--green', ausente: 'badge--red', licencia_medica: 'badge--yellow', vacaciones: 'badge--blue', feriado: 'badge', permiso: 'badge--yellow' }; %>
+                                            <% registros.forEach((r) => { %>
+                                                <tr class="data-table__row">
+                                                    <td class="data-table__td data-table__td--mono">
+                                                        <%= r.fecha %>
+                                                    </td>
+                                                    <td class="data-table__td">
+                                                        <span class="badge <%= badgeMap[r.tipo] ?? 'badge' %>">
+                                                            <%= r.tipo.replace('_', ' ') %>
+                                                        </span>
+                                                    </td>
+                                                    <td class="data-table__td">
+                                                        <%= r.horasExtra > 0 ? r.horasExtra + ' hrs' : '—' %>
+                                                    </td>
+                                                    <td class="data-table__td">
+                                                        <%= r.observaciones || '—' %>
+                                                    </td>
+                                                </tr>
+                                            <% }) %>
+                                        <% } %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
 
-                                    <div style="margin-top:1.5rem;">
-                                        <a href="/rrhh/<%= empleado.id %>" class="btn btn--ghost">← Volver al
-                                            empleado</a>
-                                    </div>
+                        <div class="rrhh-asistencia__footer">
+                            <a href="/rrhh/<%= empleado.id %>" class="btn btn--ghost">← Volver al empleado</a>
+                        </div>
 
-                    </main>
-            </div>
-    </body>
+        </main>
+    </div>
+</body>
 
-    </html>
+</html>

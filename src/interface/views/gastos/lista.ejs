@@ -169,7 +169,7 @@
                                                         </td>
                                                         <td class="data-table__td data-table__td--actions">
                                                             <form action="/gastos/<%= g.id %>/eliminar" method="POST"
-                                                                class="form-eliminar" style="display:inline;">
+                                                                class="form-eliminar form-inline">
                                                                 <button type="button"
                                                                     class="btn-icon btn-icon--danger btn-eliminar"
                                                                     title="Eliminar">
@@ -194,9 +194,6 @@
 
                     </main>
             </div>
-    </body>
-
-    </html>
 
     <script type="module">
         document.querySelectorAll('.btn-eliminar').forEach(btn => {
@@ -207,3 +204,6 @@
             });
         });
     </script>
+    </body>
+
+    </html>

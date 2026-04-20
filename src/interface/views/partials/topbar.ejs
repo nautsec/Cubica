@@ -1,9 +1,10 @@
 <header class="topbar">
     <nav class="topbar__breadcrumb" aria-label="Ruta de navegación">
-        <% breadcrumb.forEach((crumb, i)=> { %>
+        <% const crumbs = Array.isArray(breadcrumb) ? breadcrumb : []; %>
+        <% crumbs.forEach((crumb, i)=> { %>
             <% if (i> 0) { %><span class="topbar__separator">›</span>
                 <% } %>
-                    <% if (i===breadcrumb.length - 1) { %>
+                    <% if (i===crumbs.length - 1) { %>
                         <span class="topbar__crumb topbar__crumb--active">
                             <%= crumb.label %>
                         </span>
@@ -21,13 +22,13 @@
         </span>
         <% if (locals.usuario) { %>
             <div class="topbar__user-menu">
-                <button class="topbar__user" title="<%= locals.usuario.email %>" onclick="toggleUserMenu(event)">
+                <button class="topbar__user" type="button" title="<%= locals.usuario.email %>">
                     <%= locals.usuario.nombre ?? locals.usuario.email %>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="margin-left: 4px;">
+                    <svg class="topbar__user-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
                         <polyline points="6 9 12 15 18 9"/>
                     </svg>
                 </button>
-                <div class="topbar__dropdown" id="userDropdown">
+                <div class="topbar__dropdown" data-user-dropdown>
                     <a href="/usuarios/perfil" class="topbar__dropdown-item">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
                             <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
@@ -61,17 +62,22 @@
 </header>
 
 <script>
-function toggleUserMenu(e) {
-    e.stopPropagation();
-    const dropdown = document.getElementById('userDropdown');
-    dropdown.classList.toggle('topbar__dropdown--active');
-}
+(() => {
+    const menu = document.querySelector('.topbar__user-menu');
+    const button = menu?.querySelector('.topbar__user');
+    const dropdown = menu?.querySelector('[data-user-dropdown]');
 
-// Cerrar dropdown al hacer click fuera
-document.addEventListener('click', function(e) {
-    const dropdown = document.getElementById('userDropdown');
-    if (dropdown && !e.target.closest('.topbar__user-menu')) {
-        dropdown.classList.remove('topbar__dropdown--active');
-    }
-});
+    if (!button || !dropdown) return;
+
+    button.addEventListener('click', (event) => {
+        event.stopPropagation();
+        dropdown.classList.toggle('topbar__dropdown--active');
+    });
+
+    document.addEventListener('click', (event) => {
+        if (!event.target.closest('.topbar__user-menu')) {
+            dropdown.classList.remove('topbar__dropdown--active');
+        }
+    });
+})();
 </script>
