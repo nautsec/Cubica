@@ -7,7 +7,7 @@ import { DataTypes } from 'sequelize';
 export async function up(queryInterface) {
   await queryInterface.createTable('isapres', {
     id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true, allowNull: false },
-    codigo: { type: DataTypes.STRING(10), allowNull: false, unique: true }, // ej: 'BANMEDICA'
+    codigo: { type: DataTypes.STRING(15), allowNull: false, unique: true }, // ej: 'NUEVAMASVIDA' (12 chars)
     nombre: { type: DataTypes.STRING(100), allowNull: false, unique: true }, // ej: 'Isapre Banmédica'
     estado: {
       type: DataTypes.ENUM('activa', 'inactiva'),
