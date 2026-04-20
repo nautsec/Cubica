@@ -8,6 +8,85 @@ versionado según [SemVer](https://semver.org/lang/es/).
 
 ---
 
+## [2.0.5] - 2026-04-20
+
+### Added
+
+**Perfil de Usuario y Cambio de Contraseña**
+
+- ✅ **Vista de Perfil:** `/usuarios/perfil` - Información personal, rol y auditoría
+- ✅ **Cambio de Contraseña:** `/usuarios/cambiar-password` - Formulario seguro con validaciones
+- ✅ **Menú Dropdown:** Topbar ahora incluye menú de usuario con opciones:
+  - Mi Perfil
+  - Cambiar Contraseña
+  - Cerrar Sesión (movido al dropdown)
+- ✅ **Validaciones de Seguridad:**
+  - Verificación de contraseña actual antes del cambio
+  - Mínimo 8 caracteres
+  - Confirmación de contraseña nueva
+  - Validación client-side y server-side
+- ✅ **UX Mejorado:** Dropdown interactivo con animaciones CSS
+
+**Nuevas Vistas EJS:**
+- `usuarios/perfil.ejs` - Vista de perfil del usuario actual
+- `usuarios/cambiar-password.ejs` - Formulario de cambio de contraseña
+
+**Nuevas Rutas:**
+- `GET /usuarios/perfil` - Ver perfil del usuario actual
+- `GET /usuarios/cambiar-password` - Mostrar formulario de cambio
+- `POST /usuarios/cambiar-password` - Procesar cambio de contraseña
+
+**Archivos Modificados:**
+- `src/interface/http/usuarios/UsuariosController.js` (+90 líneas - 3 nuevas funciones)
+- `src/interface/http/usuarios/usuariosRouter.js` (3 rutas nuevas)
+- `src/interface/views/partials/topbar.ejs` (dropdown con JavaScript inline)
+- `public/css/layouts.css` (+75 líneas - estilos dropdown)
+- `public/css/components.css` (+90 líneas - info-grid, alerts)
+
+### Security
+
+- **Contraseñas:** bcrypt hash con factor 12
+- **Autenticación:** Validación de contraseña actual obligatoria
+- **Sesión:** Solo el usuario autenticado puede cambiar su contraseña
+
+---
+
+## [2.0.4] - 2026-04-20
+
+### Added
+
+**CRUD Completo de Usuarios**
+
+- ✅ **Crear usuarios:** Formulario completo con validaciones (nombre, email, contraseña, rol, estado)
+- ✅ **Editar usuarios:** Actualización de datos, cambio opcional de contraseña
+- ✅ **Eliminar usuarios:** Confirmación antes de eliminar, protección contra auto-eliminación
+- ✅ **Hash de contraseñas:** bcrypt con factor 12 para seguridad
+- ✅ **Validación email único:** Previene duplicados en base de datos
+- ✅ **Roles disponibles:** administracion, contador, comercial, bodega, operaciones
+- ✅ **Estados:** Activo/Inactivo con radio buttons
+
+**Nuevas Vistas EJS:**
+- `usuarios/crear.ejs` - Formulario de creación
+- `usuarios/editar.ejs` - Formulario de edición con auditoría
+
+**Nuevas Rutas:**
+- `GET /usuarios/nuevo` - Mostrar formulario crear
+- `POST /usuarios/nuevo` - Procesar creación
+- `GET /usuarios/:id/editar` - Mostrar formulario editar
+- `POST /usuarios/:id/editar` - Procesar actualización
+- `POST /usuarios/:id/eliminar` - Eliminar usuario
+
+**Archivos Modificados:**
+- `src/interface/http/usuarios/UsuariosController.js` (+135 líneas)
+- `src/interface/http/usuarios/usuariosRouter.js` (6 rutas)
+- `src/interface/views/usuarios/lista.ejs` (botón "Nuevo Usuario" + acciones editar/eliminar)
+
+### Removed
+
+- ❌ **hotfix-migrations.js:** Archivo temporal innecesario (fallback ya implementado en repositorio)
+
+---
+
 ## [2.0.3] - 2026-04-20
 
 ### Fixed
