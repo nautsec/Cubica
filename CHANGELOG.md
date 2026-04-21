@@ -8,6 +8,34 @@ versionado según [SemVer](https://semver.org/lang/es/).
 
 ---
 
+## [2.2.0] - 2026-04-21
+
+### Added
+
+**Plantillas ODT — Integración Carbone**
+- Soporte para plantillas de documentos en formato ODT como alternativa a EJS, procesadas con Carbone y exportadas a PDF.
+- Integración de `carbone ^3.8.2` y `multer ^2.1.1` como nuevas dependencias de producción.
+- Upload de archivos ODT vía Multer con validación de extensión `.odt` y límite de 10 MB.
+- Entidad `PlantillaDocumento` actualizada: campo `formato` auto-detectado (`ejs` | `odt`), nueva propiedad `rutaOdt`.
+- `AdminController` ampliado con rutas de subida y renderizado ODT (Carbone) y rutas EJS existentes.
+- Migración `20260421_000049_plantillas-soporte-odt`: columna `ruta_odt VARCHAR(500) NULL` en `plantillas_documentos`; `contenido_ejs` pasa a nullable para compatibilidad ODT.
+- Vistas de plantillas (crear/editar/lista) actualizadas con selector de formato y campo de carga de archivo ODT.
+
+### Fixed
+
+**Mejoras de UX — Múltiples módulos**
+- Vistas de RRHH (AFP, Isapres, asistencia, empleados, edición) refactorizadas con estilos BEM consistentes.
+- Vistas de Proyectos (crear/editar) con formularios mejorados.
+- Vista de Gastos — Órdenes de compra: formulario de creación actualizado.
+- Correcciones menores en vistas de Facturación, Boletas, Inventario, Integraciones y Clientes.
+
+**Correcciones de Casos de Uso**
+- `ConvertirCotizacionAFactura`: corrección de lógica de conversión.
+- `EliminarCliente`: validaciones adicionales.
+- `CambiarEstadoFactura`: ajuste en flujo de cambio de estado.
+
+---
+
 ## [2.1.0] - 2026-04-21
 
 ### Added

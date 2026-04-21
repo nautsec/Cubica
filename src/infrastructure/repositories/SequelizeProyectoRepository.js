@@ -12,6 +12,11 @@ export class SequelizeProyectoRepository extends IProyectoRepository {
     return ProyectoModel.count();
   }
 
+  /** @param {string|number} clienteId @returns {Promise<number>} */
+  async contarPorClienteId(clienteId) {
+    return ProyectoModel.count({ where: { clienteId } });
+  }
+
   async #siguienteNumero() {
     const maxId = (await ProyectoModel.max('id')) ?? 0;
     return `PRY-${String(maxId + 1).padStart(6, '0')}`;

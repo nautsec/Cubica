@@ -9,7 +9,7 @@
                         <div class="page-header">
                             <div>
                                 <h1 class="page-header__title">Plantillas de Documentos</h1>
-                                <span class="page-header__subtitle">Plantillas EJS para impresión y PDF de documentos
+                                <span class="page-header__subtitle">Plantillas ODT para generación de PDF de documentos
                                     tributarios</span>
                             </div>
                             <a href="/admin/plantillas/nueva" class="btn btn--primary">
@@ -35,6 +35,7 @@
                                         <tr>
                                             <th class="data-table__th">Nombre</th>
                                             <th class="data-table__th">Tipo</th>
+                                            <th class="data-table__th">Formato</th>
                                             <th class="data-table__th">Estado</th>
                                             <th class="data-table__th">Default</th>
                                             <th class="data-table__th data-table__th--actions">Acciones</th>
@@ -43,7 +44,7 @@
                                     <tbody>
                                         <% if (plantillas.length===0) { %>
                                             <tr>
-                                                <td colspan="5" class="data-table__td data-table__td--empty">
+                                                <td colspan="6" class="data-table__td data-table__td--empty">
                                                     No hay plantillas registradas. <a
                                                         href="/admin/plantillas/nueva">Crear la primera</a>.
                                                 </td>
@@ -58,6 +59,13 @@
                                                             <span class="badge badge--blue">
                                                                 <%= p.tipo.replace(/_/g, ' ' ) %>
                                                             </span>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <% if (p.rutaOdt) { %>
+                                                                <span class="badge badge--purple">ODT</span>
+                                                                <% } else { %>
+                                                                    <span class="badge badge--gray">EJS</span>
+                                                                    <% } %>
                                                         </td>
                                                         <td class="data-table__td">
                                                             <% if (p.activa) { %>
@@ -97,6 +105,5 @@
                     </main>
             </div>
     </body>
-    <script type="module" src="/js/admin/plantillas.js" defer></script>
 
     </html>

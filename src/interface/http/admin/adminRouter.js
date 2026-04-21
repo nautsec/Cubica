@@ -17,6 +17,7 @@ import {
   editarUsuario,
   actualizarUsuario,
   cambiarRolUsuario,
+  uploadOdt,
 } from './AdminController.js';
 
 const router = Router();
@@ -36,11 +37,11 @@ router.post('/configuracion', guardarConfiguracion);
 // Plantillas de documentos
 router.get('/plantillas', plantillas);
 router.get('/plantillas/nueva', nuevaPlantilla);
-router.post('/plantillas/nueva', guardarPlantilla);
+router.post('/plantillas/nueva', uploadOdt.single('archivoOdt'), guardarPlantilla);
 router.post('/plantillas/preview-live', previsualizarPlantillaLive);
 router.get('/plantillas/:id/preview', previsualizarPlantilla);
 router.get('/plantillas/:id/editar', editarPlantilla);
-router.post('/plantillas/:id/editar', actualizarPlantillaCtrl);
+router.post('/plantillas/:id/editar', uploadOdt.single('archivoOdt'), actualizarPlantillaCtrl);
 router.post('/plantillas/:id/default', establecerDefault);
 
 // Gestión de usuarios

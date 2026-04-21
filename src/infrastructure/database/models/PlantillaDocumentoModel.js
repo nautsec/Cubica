@@ -10,9 +10,15 @@ const PlantillaDocumentoModel = sequelize.define('PlantillaDocumento', {
   nombre: { type: DataTypes.STRING(100), allowNull: false },
   contenidoEjs: {
     type: DataTypes.TEXT,
-    allowNull: false,
-    defaultValue: '',
+    allowNull: true,
+    defaultValue: null,
     field: 'contenido_ejs',
+  },
+  rutaOdt: {
+    type: DataTypes.STRING(500),
+    allowNull: true,
+    defaultValue: null,
+    field: 'ruta_odt',
   },
   esDefault: {
     type: DataTypes.BOOLEAN,

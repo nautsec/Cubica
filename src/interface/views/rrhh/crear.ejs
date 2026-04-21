@@ -128,20 +128,23 @@
                                     <!-- SECCIÓN NUEVA: Previsión Social -->
                                     <div class="form-card__section">
                                         <h2 class="form-card__section-title">Previsión Social</h2>
-                                        
+
                                         <div class="form-grid form-grid--2">
                                             <!-- AFP -->
                                             <div class="form-group">
                                                 <label class="form-label" for="afpId">AFP</label>
                                                 <select id="afpId" name="afpId" class="input input--select">
                                                     <option value="">Seleccione AFP</option>
-                                                    <% afps.forEach(afp => { %>
-                                                        <option value="<%= afp.id %>" data-comision="<%= afp.comision %>">
-                                                            <%= afp.nombre %> (Comisión: <%= (afp.comision * 100).toFixed(2) %>%)
+                                                    <% afps.forEach(afp=> { %>
+                                                        <option value="<%= afp.id %>"
+                                                            data-comision="<%= afp.comision %>">
+                                                            <%= afp.nombre %> (Comisión: <%= (afp.comision *
+                                                                    100).toFixed(2) %>%)
                                                         </option>
-                                                    <% }); %>
+                                                        <% }); %>
                                                 </select>
-                                                <span class="form-hint">Cotización obligatoria 10% + comisión variable</span>
+                                                <span class="form-hint">Cotización obligatoria 10% + comisión
+                                                    variable</span>
                                             </div>
 
                                             <!-- Tipo de Previsión Salud -->
@@ -167,22 +170,26 @@
                                                     <label class="form-label" for="isapreId">Institución Isapre</label>
                                                     <select id="isapreId" name="isapreId" class="input input--select">
                                                         <option value="">Seleccione Isapre</option>
-                                                        <% isapres.forEach(isapre => { %>
-                                                            <option value="<%= isapre.id %>"><%= isapre.nombre %></option>
-                                                        <% }); %>
+                                                        <% isapres.forEach(isapre=> { %>
+                                                            <option value="<%= isapre.id %>">
+                                                                <%= isapre.nombre %>
+                                                            </option>
+                                                            <% }); %>
                                                     </select>
                                                 </div>
-                                                
+
                                                 <div class="form-group">
                                                     <label class="form-label" for="planIsapre">Plan Contratado</label>
-                                                    <input type="text" id="planIsapre" name="planIsapre" class="input" 
-                                                           placeholder="Ej: Plan Gold">
+                                                    <input type="text" id="planIsapre" name="planIsapre" class="input"
+                                                        placeholder="Ej: Plan Gold">
                                                 </div>
-                                                
+
                                                 <div class="form-group">
-                                                    <label class="form-label" for="cotizacionPactadaIsapre">Cotización Pactada (%)</label>
-                                                    <input type="number" id="cotizacionPactadaIsapre" name="cotizacionPactadaIsapre" 
-                                                           class="input" min="7" max="100" step="0.1" placeholder="Mínimo 7%">
+                                                    <label class="form-label" for="cotizacionPactadaIsapre">Cotización
+                                                        Pactada (%)</label>
+                                                    <input type="number" id="cotizacionPactadaIsapre"
+                                                        name="cotizacionPactadaIsapre" class="input" min="7" max="100"
+                                                        step="0.1" placeholder="Mínimo 7%">
                                                     <span class="form-hint">Debe ser igual o mayor al 7%</span>
                                                 </div>
                                             </div>
@@ -198,20 +205,9 @@
 
                     </main>
             </div>
+            <script type="module" src="/js/rrhh/crear.js"></script>
     </body>
-    <script type="module" src="/js/rrhh/crear.js"></script>
-    <script type="module">
-        // Toggle campos Isapre
-        document.querySelectorAll('input[name="tipoPrevision"]').forEach(radio => {
-            radio.addEventListener('change', (e) => {
-                const camposIsapre = document.getElementById('camposIsapre');
-                if (e.target.value === 'isapre') {
-                    camposIsapre.style.display = 'block';
-                } else {
-                    camposIsapre.style.display = 'none';
-                }
-            });
-        });
-    </script>
+
+    </html>
 
     </html>

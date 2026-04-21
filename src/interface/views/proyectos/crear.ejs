@@ -93,17 +93,17 @@
 
                     </main>
             </div>
-    </body>
 
-    <script type="module">
-        (() => {
-            const selectCliente = document.getElementById('clienteId');
-            const inputNombre = document.getElementById('clienteNombre');
-            selectCliente?.addEventListener('change', () => {
-                const opt = selectCliente.options[selectCliente.selectedIndex];
-                if (inputNombre) inputNombre.value = opt.dataset.nombre ?? '';
-            });
-        })();
-    </script>
+            <script type="module">
+                (() => {
+                    const selectCliente = document.getElementById('clienteId');
+                    const inputNombre = document.getElementById('clienteNombre');
+                    selectCliente?.addEventListener('change', () => {
+                        const opt = selectCliente.options[selectCliente.selectedIndex];
+                        if (inputNombre) inputNombre.value = opt.dataset.nombre ?? '';
+                    });
+                })();
+            </script>
+    </body>
 
     </html>

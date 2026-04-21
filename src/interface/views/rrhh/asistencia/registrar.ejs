@@ -83,36 +83,36 @@
 
                     </main>
             </div>
+
+            <script>
+                (function () {
+                    const inputFecha = document.getElementById('fecha');
+                    const selectTipo = document.getElementById('tipo');
+                    const hint = document.getElementById('hint-fin-semana');
+
+                    function esFinDeSemana(fechaStr) {
+                        if (!fechaStr) return false;
+                        const d = new Date(fechaStr + 'T12:00:00');
+                        const dia = d.getDay();
+                        return dia === 0 || dia === 6;
+                    }
+
+                    function actualizarHint() {
+                        const finDeSemana = esFinDeSemana(inputFecha.value);
+                        hint.style.display = finDeSemana ? 'block' : 'none';
+                        if (finDeSemana && selectTipo.value === 'presente') {
+                            selectTipo.value = 'trabajo_fin_de_semana';
+                        }
+                        if (!finDeSemana && selectTipo.value === 'trabajo_fin_de_semana') {
+                            selectTipo.value = 'presente';
+                        }
+                    }
+
+                    inputFecha.addEventListener('change', actualizarHint);
+                    // Ejecutar al cargar por si viene con fecha predefinida
+                    actualizarHint();
+                })();
+            </script>
     </body>
-
-    <script>
-        (function () {
-            const inputFecha = document.getElementById('fecha');
-            const selectTipo = document.getElementById('tipo');
-            const hint = document.getElementById('hint-fin-semana');
-
-            function esFinDeSemana(fechaStr) {
-                if (!fechaStr) return false;
-                const d = new Date(fechaStr + 'T12:00:00');
-                const dia = d.getDay();
-                return dia === 0 || dia === 6;
-            }
-
-            function actualizarHint() {
-                const finDeSemana = esFinDeSemana(inputFecha.value);
-                hint.style.display = finDeSemana ? 'block' : 'none';
-                if (finDeSemana && selectTipo.value === 'presente') {
-                    selectTipo.value = 'trabajo_fin_de_semana';
-                }
-                if (!finDeSemana && selectTipo.value === 'trabajo_fin_de_semana') {
-                    selectTipo.value = 'presente';
-                }
-            }
-
-            inputFecha.addEventListener('change', actualizarHint);
-            // Ejecutar al cargar por si viene con fecha predefinida
-            actualizarHint();
-        })();
-    </script>
 
     </html>

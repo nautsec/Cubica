@@ -1,4 +1,10 @@
 import ejs from 'ejs';
+import multer from 'multer';
+import carbone from 'carbone';
+import { promisify } from 'util';
+import { existsSync, mkdirSync, unlinkSync } from 'fs';
+import { fileURLToPath } from 'url';
+import { dirname, join, extname } from 'path';
 import { ObtenerEmpresa } from '../../../application/admin/ObtenerEmpresa.js';
 import { ActualizarEmpresa } from '../../../application/admin/ActualizarEmpresa.js';
 import { ObtenerConfiguracion } from '../../../application/admin/ObtenerConfiguracion.js';
@@ -13,6 +19,35 @@ import { SequelizeConfiguracionRepository } from '../../../infrastructure/reposi
 import { SequelizePlantillaRepository } from '../../../infrastructure/repositories/SequelizePlantillaRepository.js';
 import { SequelizeUsuarioRepository } from '../../../infrastructure/repositories/SequelizeUsuarioRepository.js';
 import UsuarioModel from '../../../infrastructure/database/models/UsuarioModel.js';
+
+// ── Directorio de almacenamiento de archivos ODT ──────────────────────────────
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const UPLOADS_DIR = join(__dirname, '../../../../uploads/plantillas');
+if (!existsSync(UPLOADS_DIR)) mkdirSync(UPLOADS_DIR, { recursive: true });
+
+// Multer — almacenamiento en disco, solo archivos ODT
+const uploadOdt = multer({
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => cb(null, UPLOADS_DIR),
+    filename: (_req, file, cb) => {
+      const ts = Date.now();
+      // Nombre seguro: solo alfanuméricos, guiones y puntos
+      const safe = file.originalname.replace(/[^a-zA-Z0-9._-]/g, '_');
+      cb(null, `plantilla-${ts}-${safe}`);
+    },
+  }),
+  fileFilter: (_req, file, cb) => {
+    const ext = extname(file.originalname).toLowerCase();
+    if (ext !== '.odt') {
+      return cb(new Error('Solo se permiten archivos con extensión .odt'));
+    }
+    cb(null, true);
+  },
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10 MB máximo
+});
+export { uploadOdt };
+
+const carboneRender = promisify(carbone.render.bind(carbone));
 
 const empresaRepo = new SequelizeEmpresaRepository();
 const configRepo = new SequelizeConfiguracionRepository();
@@ -136,13 +171,18 @@ export const guardarPlantilla = async (req, res) => {
   const dto = {
     tipo: req.body.tipo,
     nombre: req.body.nombre,
-    contenidoEjs: req.body.contenidoEjs,
     activa: req.body.activa === 'on' || req.body.activa === 'true' || req.body.activa === '1',
+    rutaOdt: req.file ? req.file.path : null,
+    contenidoEjs: null,
   };
 
   const { plantilla, errores } = await crearPlantilla.ejecutar(dto);
 
   if (errores.length > 0) {
+    // Si el archivo fue subido pero hay errores de validación, eliminarlo
+    if (req.file) {
+      try { unlinkSync(req.file.path); } catch { /* ignorar */ }
+    }
     return res.status(400).render('admin/plantillas/crear', {
       title: 'Nueva Plantilla',
       breadcrumb: [
@@ -178,17 +218,23 @@ export const editarPlantilla = async (req, res) => {
 
 export const actualizarPlantillaCtrl = async (req, res) => {
   const { id } = req.params;
+  const existente = await plantillaRepo.buscarPorId(Number(id));
+
   const dto = {
     tipo: req.body.tipo,
     nombre: req.body.nombre,
-    contenidoEjs: req.body.contenidoEjs,
     activa: req.body.activa === 'on' || req.body.activa === 'true' || req.body.activa === '1',
+    // Si se sube nuevo archivo ODT, reemplazar; si no, mantener el existente
+    rutaOdt: req.file ? req.file.path : (existente?.rutaOdt ?? null),
+    contenidoEjs: null,
   };
 
   const { plantilla, errores } = await actualizarPlantilla.ejecutar(Number(id), dto);
 
   if (errores.length > 0) {
-    const existente = await plantillaRepo.buscarPorId(Number(id));
+    if (req.file) {
+      try { unlinkSync(req.file.path); } catch { /* ignorar */ }
+    }
     return res.status(400).render('admin/plantillas/editar', {
       title: 'Editar Plantilla',
       breadcrumb: [
@@ -199,6 +245,11 @@ export const actualizarPlantillaCtrl = async (req, res) => {
       plantilla: existente,
       errores,
     });
+  }
+
+  // Si se subió un archivo nuevo y había uno anterior, eliminar el anterior
+  if (req.file && existente?.rutaOdt && existente.rutaOdt !== req.file.path) {
+    try { unlinkSync(existente.rutaOdt); } catch { /* ignorar */ }
   }
 
   res.redirect('/admin/plantillas');
@@ -378,14 +429,33 @@ export const previsualizarPlantilla = async (req, res) => {
     return res.status(404).send('<p style="font-family:sans-serif;color:red">Plantilla no encontrada.</p>');
   }
 
-  try {
-    const datos = await datosPreview();
-    const html = ejs.render(plantilla.contenidoEjs, datos, { escape: (s) => String(s ?? '') });
-    res.send(html);
-  } catch (err) {
-    res.status(400).send(
-      `<pre style="font-family:monospace;color:red;padding:1rem">Error al renderizar la plantilla:\n${err.message}</pre>`
-    );
+  const datos = await datosPreview();
+
+  if (plantilla.formato === 'odt') {
+    // Renderizar ODT → PDF con Carbone
+    if (!existsSync(plantilla.rutaOdt)) {
+      return res.status(404).send('<p style="font-family:sans-serif;color:red">Archivo ODT no encontrado en disco.</p>');
+    }
+    try {
+      const pdfBuffer = await carboneRender(plantilla.rutaOdt, datos, { convertTo: 'pdf', lang: 'es' });
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', 'inline; filename="preview.pdf"');
+      res.send(pdfBuffer);
+    } catch (err) {
+      res.status(500).send(
+        `<pre style="font-family:monospace;color:red;padding:1rem">Error al generar PDF:\n${err.message}\n\nVerifica que LibreOffice esté instalado: sudo apt install libreoffice</pre>`
+      );
+    }
+  } else {
+    // Renderizar EJS → HTML (modo legado)
+    try {
+      const html = ejs.render(plantilla.contenidoEjs ?? '', datos, { escape: (s) => String(s ?? '') });
+      res.send(html);
+    } catch (err) {
+      res.status(400).send(
+        `<pre style="font-family:monospace;color:red;padding:1rem">Error al renderizar la plantilla:\n${err.message}</pre>`
+      );
+    }
   }
 };
 

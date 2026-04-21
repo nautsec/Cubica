@@ -9,7 +9,9 @@
                         <div class="page-header">
                             <div>
                                 <h1 class="page-header__title">Editar Isapre</h1>
-                                <span class="page-header__subtitle"><%= isapre.nombre %></span>
+                                <span class="page-header__subtitle">
+                                    <%= isapre.nombre %>
+                                </span>
                             </div>
                             <div class="page-header__actions">
                                 <a href="/rrhh/admin/isapres" class="btn btn--ghost">← Volver</a>
@@ -18,116 +20,137 @@
 
                         <% if (errores.length> 0) { %>
                             <div class="alert alert--error">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18"
+                                    height="18">
                                     <circle cx="12" cy="12" r="10" />
                                     <line x1="15" y1="9" x2="9" y2="15" />
                                     <line x1="9" y1="9" x2="15" y2="15" />
                                 </svg>
                                 <div>
                                     <% errores.forEach(err=> { %>
-                                        <p><%= err %></p>
-                                    <% }) %>
+                                        <p>
+                                            <%= err %>
+                                        </p>
+                                        <% }) %>
                                 </div>
                             </div>
-                        <% } %>
+                            <% } %>
 
-                        <% if (empleadosActivos > 0) { %>
-                            <div class="alert alert--warning">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
-                                    <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
-                                    <line x1="12" y1="9" x2="12" y2="13" />
-                                    <line x1="12" y1="17" x2="12.01" y2="17" />
-                                </svg>
-                                <p><strong>Atención:</strong> Esta Isapre tiene <%= empleadosActivos %> empleado(s) activo(s) afiliado(s). Los cambios afectarán las liquidaciones futuras.</p>
-                            </div>
-                        <% } %>
-
-                        <form action="/rrhh/admin/isapres/<%= isapre.id %>" method="POST" class="form-card" id="formIsapre">
-
-                            <div class="form-card__section">
-                                <h2 class="form-card__section-title">Información Básica</h2>
-                                <div class="form-grid form-grid--2">
-                                    <div class="form-group">
-                                        <label class="form-label" for="codigo">Código Isapre <span
-                                                class="form-label__req">*</span></label>
-                                        <input type="text" id="codigo" name="codigo" class="input" required
-                                            maxlength="10" value="<%= isapre.codigo %>" />
-                                        <span class="form-hint">Código identificador (máx. 10 caracteres)</span>
+                                <% if (empleadosActivos> 0) { %>
+                                    <div class="alert alert--warning">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                            width="18" height="18">
+                                            <path
+                                                d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                                            <line x1="12" y1="9" x2="12" y2="13" />
+                                            <line x1="12" y1="17" x2="12.01" y2="17" />
+                                        </svg>
+                                        <p><strong>Atención:</strong> Esta Isapre tiene <%= empleadosActivos %>
+                                                empleado(s) activo(s) afiliado(s). Los cambios afectarán las
+                                                liquidaciones futuras.</p>
                                     </div>
+                                    <% } %>
 
-                                    <div class="form-group">
-                                        <label class="form-label" for="nombre">Nombre Completo <span
-                                                class="form-label__req">*</span></label>
-                                        <input type="text" id="nombre" name="nombre" class="input" required
-                                            maxlength="100" value="<%= isapre.nombre %>" />
-                                        <span class="form-hint">Razón social completa de la Isapre</span>
-                                    </div>
-                                </div>
-                            </div>
+                                        <form action="/rrhh/admin/isapres/<%= isapre.id %>" method="POST"
+                                            class="form-card" id="formIsapre">
 
-                            <div class="form-card__section">
-                                <h2 class="form-card__section-title">Estado</h2>
-                                <div class="form-grid form-grid--2">
-                                    <div class="form-group">
-                                        <label class="form-label" for="estado">Estado <span
-                                                class="form-label__req">*</span></label>
-                                        <select id="estado" name="estado" class="input input--select" required>
-                                            <option value="activa" <%= isapre.estado==='activa' ? 'selected' : '' %>>Activa</option>
-                                            <option value="inactiva" <%= isapre.estado==='inactiva' ? 'selected' : '' %>>Inactiva</option>
-                                        </select>
-                                        <span class="form-hint">Solo Isapres activas pueden asignarse a empleados</span>
-                                    </div>
-                                </div>
-                            </div>
+                                            <div class="form-card__section">
+                                                <h2 class="form-card__section-title">Información Básica</h2>
+                                                <div class="form-grid form-grid--2">
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="codigo">Código Isapre <span
+                                                                class="form-label__req">*</span></label>
+                                                        <input type="text" id="codigo" name="codigo" class="input"
+                                                            required maxlength="10" value="<%= isapre.codigo %>" />
+                                                        <span class="form-hint">Código identificador (máx. 10
+                                                            caracteres)</span>
+                                                    </div>
 
-                            <div class="form-card__section">
-                                <h2 class="form-card__section-title">Información del Registro</h2>
-                                <div class="form-grid form-grid--3">
-                                    <div class="form-group">
-                                        <label class="form-label">ID del Sistema</label>
-                                        <div class="input input--readonly"><%= isapre.id %></div>
-                                    </div>
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="nombre">Nombre Completo <span
+                                                                class="form-label__req">*</span></label>
+                                                        <input type="text" id="nombre" name="nombre" class="input"
+                                                            required maxlength="100" value="<%= isapre.nombre %>" />
+                                                        <span class="form-hint">Razón social completa de la
+                                                            Isapre</span>
+                                                    </div>
+                                                </div>
+                                            </div>
 
-                                    <div class="form-group">
-                                        <label class="form-label">Empleados Afiliados</label>
-                                        <div class="input input--readonly">
-                                            <%= totalEmpleados %> (<%= empleadosActivos %> activos)
-                                        </div>
-                                    </div>
+                                            <div class="form-card__section">
+                                                <h2 class="form-card__section-title">Estado</h2>
+                                                <div class="form-grid form-grid--2">
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="estado">Estado <span
+                                                                class="form-label__req">*</span></label>
+                                                        <select id="estado" name="estado" class="input input--select"
+                                                            required>
+                                                            <option value="activa" <%=isapre.estado==='activa'
+                                                                ? 'selected' : '' %>>Activa</option>
+                                                            <option value="inactiva" <%=isapre.estado==='inactiva'
+                                                                ? 'selected' : '' %>>Inactiva</option>
+                                                        </select>
+                                                        <span class="form-hint">Solo Isapres activas pueden asignarse a
+                                                            empleados</span>
+                                                    </div>
+                                                </div>
+                                            </div>
 
-                                    <div class="form-group">
-                                        <label class="form-label">Fecha Creación</label>
-                                        <div class="input input--readonly">
-                                            <%= new Date(isapre.createdAt).toLocaleDateString('es-CL', { year: 'numeric', month: 'short', day: 'numeric' }) %>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                                            <div class="form-card__section">
+                                                <h2 class="form-card__section-title">Información del Registro</h2>
+                                                <div class="form-grid form-grid--3">
+                                                    <div class="form-group">
+                                                        <label class="form-label">ID del Sistema</label>
+                                                        <div class="input input--readonly">
+                                                            <%= isapre.id %>
+                                                        </div>
+                                                    </div>
 
-                            <div class="alert alert--info">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-                                    <circle cx="12" cy="12" r="10" />
-                                    <line x1="12" y1="16" x2="12" y2="12" />
-                                    <line x1="12" y1="8" x2="12.01" y2="8" />
-                                </svg>
-                                <p><strong>Nota:</strong> Los planes específicos y cotizaciones pactadas se configuran individualmente en la ficha de cada empleado, no a nivel de Isapre.</p>
-                            </div>
+                                                    <div class="form-group">
+                                                        <label class="form-label">Empleados Afiliados</label>
+                                                        <div class="input input--readonly">
+                                                            <%= totalEmpleados %> (<%= empleadosActivos %> activos)
+                                                        </div>
+                                                    </div>
 
-                            <div class="form-card__actions">
-                                <a href="/rrhh/admin/isapres" class="btn btn--ghost">Cancelar</a>
-                                <% if (empleadosActivos > 0 && isapre.estado === 'activa') { %>
-                                    <button type="button" class="btn btn--danger" id="btnDesactivar">
-                                        Desactivar Isapre
-                                    </button>
-                                <% } %>
-                                <button type="submit" class="btn btn--primary">Guardar Cambios</button>
-                            </div>
+                                                    <div class="form-group">
+                                                        <label class="form-label">Fecha Creación</label>
+                                                        <div class="input input--readonly">
+                                                            <%= new Date(isapre.createdAt).toLocaleDateString('es-CL', {
+                                                                year: 'numeric' , month: 'short' , day: 'numeric' }) %>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
 
-                        </form>
+                                            <div class="alert alert--info">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                    stroke-width="2" width="16" height="16">
+                                                    <circle cx="12" cy="12" r="10" />
+                                                    <line x1="12" y1="16" x2="12" y2="12" />
+                                                    <line x1="12" y1="8" x2="12.01" y2="8" />
+                                                </svg>
+                                                <p><strong>Nota:</strong> Los planes específicos y cotizaciones pactadas
+                                                    se configuran individualmente en la ficha de cada empleado, no a
+                                                    nivel de Isapre.</p>
+                                            </div>
+
+                                            <div class="form-card__actions">
+                                                <a href="/rrhh/admin/isapres" class="btn btn--ghost">Cancelar</a>
+                                                <% if (empleadosActivos> 0 && isapre.estado === 'activa') { %>
+                                                    <button type="button" class="btn btn--danger" id="btnDesactivar">
+                                                        Desactivar Isapre
+                                                    </button>
+                                                    <% } %>
+                                                        <button type="submit" class="btn btn--primary">Guardar
+                                                            Cambios</button>
+                                            </div>
+
+                                        </form>
 
                     </main>
             </div>
+            <script type="module" src="/js/rrhh/admin-isapres.js"></script>
     </body>
-    <script type="module" src="/js/rrhh/admin-isapres.js"></script>
 
     </html>

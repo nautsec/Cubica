@@ -23,6 +23,9 @@ import { SequelizeFacturaRepository } from '../../infrastructure/repositories/Se
 import { ListarFacturas } from '../../application/facturacion/ListarFacturas.js';
 import { perfil, formularioCambiarPassword, cambiarPassword } from './usuarios/UsuariosController.js';
 
+const _facturaRepoApp = new SequelizeFacturaRepository();
+const _listarFacturasApp = new ListarFacturas(_facturaRepoApp);
+
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const app = express();
 
@@ -101,16 +104,13 @@ app.use((req, res, next) => {
   next();
 });
 
-const facturaRepo = new SequelizeFacturaRepository();
-const listarFacturas = new ListarFacturas(facturaRepo);
-
 // Rutas públicas (sin auth)
 app.use(authRouter);
 app.get('/', (_req, res) => res.redirect('/dashboard'));
 
 // Rutas protegidas
 app.get('/dashboard', requireAuth, async (_req, res) => {
-  const todasFacturas = await listarFacturas.ejecutar({});
+  const todasFacturas = await _listarFacturasApp.ejecutar({});
   const ahora = new Date();
   const inicioMes = new Date(ahora.getFullYear(), ahora.getMonth(), 1);
 

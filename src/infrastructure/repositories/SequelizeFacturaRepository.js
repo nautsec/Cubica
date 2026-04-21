@@ -9,9 +9,14 @@ export class SequelizeFacturaRepository extends IFacturaRepository {
     return new Factura(model.toJSON());
   }
 
-  /** Genera el siguiente número correlativo usando prefijo y contador de la tabla configuracion */
+  /** @returns {Promise<number>} */
   async contarTotal() {
     return FacturaModel.count();
+  }
+
+  /** @param {string|number} clienteId @returns {Promise<number>} */
+  async contarPorClienteId(clienteId) {
+    return FacturaModel.count({ where: { clienteId } });
   }
 
   async guardar(factura) {
@@ -71,13 +76,6 @@ export class SequelizeFacturaRepository extends IFacturaRepository {
     );
 
     return `${prefijo}-${String(siguiente).padStart(6, '0')}`;
-  }
-
-  /** @deprecated Usa #siguienteNumeroConTransaccion en su lugar */
-  async #siguienteNumero() {
-    return sequelize.transaction(async (t) => {
-      return this.#siguienteNumeroConTransaccion(t);
-    });
   }
 
   async buscarPorId(id) {

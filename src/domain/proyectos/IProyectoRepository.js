@@ -17,4 +17,7 @@ export class IProyectoRepository {
 
   /** @returns {Promise<number>} Cantidad total de registros (para generar siguiente código) */
   async contarTotal() { throw new Error('No implementado'); }
+
+  /** @param {string|number} clienteId @returns {Promise<number>} */
+  async contarPorClienteId(clienteId) { throw new Error('No implementado'); }
 }

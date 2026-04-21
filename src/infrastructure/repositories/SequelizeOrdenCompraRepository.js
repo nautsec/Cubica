@@ -14,8 +14,7 @@ export class SequelizeOrdenCompraRepository extends IOrdenCompraRepository {
   }
 
   async guardar(orden) {
-    const t = await sequelize.transaction();
-    try {
+    return sequelize.transaction(async (t) => {
       let modelOrden;
       if (orden.id) {
         await OrdenCompraModel.update(
@@ -63,12 +62,8 @@ export class SequelizeOrdenCompraRepository extends IOrdenCompraRepository {
         );
       }
 
-      await t.commit();
       return this.buscarPorId(modelOrden.id);
-    } catch (err) {
-      await t.rollback();
-      throw err;
-    }
+    });
   }
 
   async buscarPorId(id) {

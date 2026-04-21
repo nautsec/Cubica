@@ -29,7 +29,7 @@ const listarClientes = new ListarClientes(repo);
 const crearCliente = new CrearCliente(repo);
 const obtenerCliente = new ObtenerCliente(repo, facturaRepo, proyectoRepo);
 const actualizarCliente = new ActualizarCliente(repo);
-const eliminarCliente = new EliminarCliente(repo);
+const eliminarCliente = new EliminarCliente(repo, facturaRepo, proyectoRepo);
 
 const crearOportunidad = new CrearOportunidad(oportunidadRepo, repo);
 const actualizarOportunidad = new ActualizarOportunidad(oportunidadRepo);
@@ -41,7 +41,7 @@ const actualizarCotizacion = new ActualizarCotizacion(cotizacionRepo);
 const listarCotizaciones = new ListarCotizaciones(cotizacionRepo);
 const obtenerCotizacion = new ObtenerCotizacion(cotizacionRepo);
 const cambiarEstadoCotizacion = new CambiarEstadoCotizacion(cotizacionRepo);
-const convertirCotizacionAFactura = new ConvertirCotizacionAFactura(cotizacionRepo, repo);
+const convertirCotizacionAFactura = new ConvertirCotizacionAFactura(cotizacionRepo, repo, facturaRepo);
 
 const BREADCRUMB_BASE = [{ label: 'Dashboard', href: '/dashboard' }, { label: 'Clientes', href: '/clientes' }];
 const EXTRA_CSS = ['/css/clientes.css'];

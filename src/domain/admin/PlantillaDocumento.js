@@ -1,7 +1,9 @@
 /**
  * Entidad de dominio: PlantillaDocumento
- * Representa una plantilla EJS para la generación de documentos tributarios.
- * No depende de ninguna capa de infraestructura.
+ * Representa una plantilla para la generación de documentos tributarios.
+ * Soporta dos formatos:
+ *   - 'ejs'  → contenido EJS almacenado en contenidoEjs, renderizado a HTML
+ *   - 'odt'  → archivo ODT en disco (rutaOdt), procesado por Carbone → PDF
  *
  * Tipos soportados:
  *   factura      → DTE tipo 33 (Factura electrónica)
@@ -10,18 +12,25 @@
  */
 export class PlantillaDocumento {
   static TIPOS_VALIDOS = ['factura', 'nota_de_venta', 'presupuesto'];
+  static FORMATOS_VALIDOS = ['ejs', 'odt'];
 
-  constructor({ id, tipo, nombre, contenidoEjs, esDefault, activa }) {
+  constructor({ id, tipo, nombre, contenidoEjs, rutaOdt, esDefault, activa }) {
     this.id = id ?? null;
     this.tipo = tipo;
     this.nombre = nombre?.trim() ?? '';
-    this.contenidoEjs = contenidoEjs ?? '';
+    this.contenidoEjs = contenidoEjs ?? null;
+    this.rutaOdt = rutaOdt ?? null;
     this.esDefault = esDefault ?? false;
     this.activa = activa ?? true;
   }
 
+  /** @returns {'ejs'|'odt'} */
+  get formato() {
+    return this.rutaOdt ? 'odt' : 'ejs';
+  }
+
   /**
-   * Valida los campos obligatorios.
+   * Valida los campos obligatorios según el formato.
    * @returns {{ valido: boolean, errores: string[] }}
    */
   validar() {
@@ -33,7 +42,12 @@ export class PlantillaDocumento {
     }
 
     if (!this.nombre) errores.push('El nombre de la plantilla es obligatorio.');
-    if (!this.contenidoEjs?.trim()) errores.push('El contenido EJS de la plantilla es obligatorio.');
+
+    if (this.formato === 'odt') {
+      if (!this.rutaOdt) errores.push('Debe subir un archivo ODT.');
+    } else {
+      if (!this.contenidoEjs?.trim()) errores.push('El contenido EJS de la plantilla es obligatorio.');
+    }
 
     return { valido: errores.length === 0, errores };
   }
