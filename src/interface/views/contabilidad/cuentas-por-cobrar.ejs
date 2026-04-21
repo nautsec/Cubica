@@ -97,9 +97,10 @@
                                                         </td>
                                                         <td
                                                             class="data-table__td data-table__td--right data-table__td--mono">
-                                                            <%= (typeof f.calcularTotal==='function' ? f.calcularTotal()
-                                                                : 0).toLocaleString('es-CL', { style: 'currency' ,
-                                                                currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                                            <%= (f.total ?? (typeof f.calcularTotal==='function' ?
+                                                                f.calcularTotal() : 0)).toLocaleString('es-CL', {
+                                                                style: 'currency' , currency: 'CLP' ,
+                                                                maximumFractionDigits: 0 }) %>
                                                         </td>
                                                         <td class="data-table__td">
                                                             <span class="badge badge--estado-<%= f.estado %>">

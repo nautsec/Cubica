@@ -79,7 +79,9 @@
                                                         <option value="<%= f.id %>" <%=mov.facturaId===f.id ? 'selected'
                                                             : '' %>>
                                                             <%= f.numero %> · <%= f.nombreCliente %> ·
-                                                                    $<%= f.calcularTotal().toLocaleString('es-CL') %> ·
+                                                                    $<%= (typeof f.calcularTotal==='function' ?
+                                                                        f.calcularTotal() : (f.total ??
+                                                                        0)).toLocaleString('es-CL') %> ·
                                                                         <%= f.estado %>
                                                         </option>
                                                         <% }); %>

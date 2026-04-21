@@ -42,13 +42,21 @@
                                             <label class="form-label form-label--required" for="tipo">Tipo de
                                                 asistencia</label>
                                             <select id="tipo" name="tipo" class="form-select" required>
-                                                <option value="presente">Presente</option>
+                                                <option value="presente">Presente (día hábil)</option>
                                                 <option value="ausente">Ausente</option>
                                                 <option value="licencia_medica">Licencia médica</option>
                                                 <option value="vacaciones">Vacaciones</option>
-                                                <option value="feriado">Feriado</option>
+                                                <option value="feriado">Feriado nacional</option>
                                                 <option value="permiso">Permiso</option>
+                                                <option value="trabajo_fin_de_semana">Trabajo fin de semana (art. 38 CT)
+                                                </option>
                                             </select>
+                                            <span class="form-hint" id="hint-fin-semana"
+                                                style="display:none;color:var(--color-warning,#b45309)">
+                                                ⚠ Fecha de fin de semana — use "Trabajo fin de semana" si el empleado
+                                                trabajó con pacto expreso (art. 38 CT). Tiene derecho a descanso
+                                                compensatorio.
+                                            </span>
                                         </div>
 
                                         <div class="form-group">
@@ -76,5 +84,35 @@
                     </main>
             </div>
     </body>
+
+    <script>
+        (function () {
+            const inputFecha = document.getElementById('fecha');
+            const selectTipo = document.getElementById('tipo');
+            const hint = document.getElementById('hint-fin-semana');
+
+            function esFinDeSemana(fechaStr) {
+                if (!fechaStr) return false;
+                const d = new Date(fechaStr + 'T12:00:00');
+                const dia = d.getDay();
+                return dia === 0 || dia === 6;
+            }
+
+            function actualizarHint() {
+                const finDeSemana = esFinDeSemana(inputFecha.value);
+                hint.style.display = finDeSemana ? 'block' : 'none';
+                if (finDeSemana && selectTipo.value === 'presente') {
+                    selectTipo.value = 'trabajo_fin_de_semana';
+                }
+                if (!finDeSemana && selectTipo.value === 'trabajo_fin_de_semana') {
+                    selectTipo.value = 'presente';
+                }
+            }
+
+            inputFecha.addEventListener('change', actualizarHint);
+            // Ejecutar al cargar por si viene con fecha predefinida
+            actualizarHint();
+        })();
+    </script>
 
     </html>

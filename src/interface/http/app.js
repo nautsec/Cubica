@@ -17,6 +17,8 @@ import { requireAuth, requireRol } from './middleware/authMiddleware.js';
 import usuariosRouter from './usuarios/usuariosRouter.js';
 import adminRouter from './admin/adminRouter.js';
 import bancoRouter from './banco/bancoRouter.js';
+import integracionesRouter from './integraciones/integracionesRouter.js';
+import apiV1Router from './api/v1/apiRouter.js';
 import { SequelizeFacturaRepository } from '../../infrastructure/repositories/SequelizeFacturaRepository.js';
 import { ListarFacturas } from '../../application/facturacion/ListarFacturas.js';
 import { perfil, formularioCambiarPassword, cambiarPassword } from './usuarios/UsuariosController.js';
@@ -51,6 +53,7 @@ function resolveActiveNavigation(pathname) {
   if (pathname.startsWith('/admin/empresa') || pathname.startsWith('/admin/configuracion')) {
     return { activeSection: 'admin-empresa', activeSubsection: null };
   }
+  if (pathname.startsWith('/integraciones')) return { activeSection: 'integraciones', activeSubsection: null };
 
   return { activeSection: null, activeSubsection: null };
 }
@@ -146,6 +149,8 @@ app.use('/ordenes-compra', requireAuth, ordenesCompraRouter);
 app.use('/usuarios', requireAuth, requireRol('administracion'), usuariosRouter);
 app.use('/admin', requireAuth, requireRol('administracion'), adminRouter);
 app.use('/banco', requireAuth, bancoRouter);
+app.use('/integraciones', integracionesRouter);
+app.use('/api/v1', apiV1Router);
 
 // Acceso denegado (rol insuficiente)
 app.get('/sin-acceso', requireAuth, (_req, res) => {

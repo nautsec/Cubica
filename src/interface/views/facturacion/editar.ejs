@@ -1,10 +1,10 @@
 <%- include('../partials/head') %>
 
-<body class="app">
-    <%- include('../partials/sidebar') %>
-    <div class="app__main">
-        <%- include('../partials/topbar') %>
-        <main class="app__content">
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
 
                         <div class="page-header">
                             <div>
@@ -103,9 +103,15 @@
                                                 <thead>
                                                     <tr>
                                                         <th class="data-table__th">Descripción</th>
-                                                        <th class="data-table__th data-table__th--right data-table__th--qty">Cantidad</th>
-                                                        <th class="data-table__th data-table__th--right data-table__th--price">Precio unitario</th>
-                                                        <th class="data-table__th data-table__th--right data-table__th--amount">Importe</th>
+                                                        <th
+                                                            class="data-table__th data-table__th--right data-table__th--qty">
+                                                            Cantidad</th>
+                                                        <th
+                                                            class="data-table__th data-table__th--right data-table__th--price">
+                                                            Precio unitario</th>
+                                                        <th
+                                                            class="data-table__th data-table__th--right data-table__th--amount">
+                                                            Importe</th>
                                                         <th class="data-table__th data-table__th--actions"></th>
                                                     </tr>
                                                 </thead>
@@ -115,7 +121,8 @@
                                                 <tfoot>
                                                     <tr>
                                                         <td colspan="3" class="data-table__td data-table__td--right">
-                                                            <strong>Subtotal</strong></td>
+                                                            <strong>Subtotal</strong>
+                                                        </td>
                                                         <td class="data-table__td data-table__td--right data-table__td--mono"
                                                             id="subtotalDisplay">$0</td>
                                                         <td></td>
@@ -129,7 +136,8 @@
                                                     </tr>
                                                     <tr class="data-table__row data-table__row--total">
                                                         <td colspan="3" class="data-table__td data-table__td--right">
-                                                            <strong>Total</strong></td>
+                                                            <strong>Total</strong>
+                                                        </td>
                                                         <td class="data-table__td data-table__td--right data-table__td--mono data-table__td--total"
                                                             id="totalDisplay">$0</td>
                                                         <td></td>
@@ -159,12 +167,12 @@
 
                                 <!-- Datos iniciales de ítems para JS -->
                                 <script id="itemsData" type="application/json">
-<%- JSON.stringify(factura.items ?? []).replace(/</g, '\\u003c') %>
+<%- JSON.stringify(factura.items ?? []).replace(/</g, '\\u003c').replace(/>/g, '\\u003e') %>
                                 </script>
 
-        </main>
-    </div>
-    <script type="module" src="/js/facturacion/editar.js" defer></script>
-</body>
+                    </main>
+            </div>
+            <script type="module" src="/js/facturacion/editar.js" defer></script>
+    </body>
 
-</html>
+    </html>

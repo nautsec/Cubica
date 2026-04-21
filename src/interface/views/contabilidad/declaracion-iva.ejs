@@ -131,21 +131,22 @@
                                                                     </td>
                                                                     <td
                                                                         class="data-table__td data-table__td--right data-table__td--mono">
-                                                                        <%= v.neto.toLocaleString('es-CL', {
+                                                                        <%= (v.neto ?? 0).toLocaleString('es-CL', {
                                                                             style: 'currency' , currency: 'CLP' ,
                                                                             maximumFractionDigits: 0 }) %>
                                                                     </td>
                                                                     <td
                                                                         class="data-table__td data-table__td--right data-table__td--mono">
-                                                                        <%= v.iva.toLocaleString('es-CL', {
+                                                                        <%= (v.iva ?? 0).toLocaleString('es-CL', {
                                                                             style: 'currency' , currency: 'CLP' ,
                                                                             maximumFractionDigits: 0 }) %>
                                                                     </td>
                                                                     <td
                                                                         class="data-table__td data-table__td--right data-table__td--mono">
-                                                                        <%= (typeof v.calcularTotal==='function' ?
+                                                                        <%= (v.total ?? (typeof
+                                                                            v.calcularTotal==='function' ?
                                                                             v.calcularTotal() :
-                                                                            0).toLocaleString('es-CL', {
+                                                                            0)).toLocaleString('es-CL', {
                                                                             style: 'currency' , currency: 'CLP' ,
                                                                             maximumFractionDigits: 0 }) %>
                                                                     </td>
@@ -159,7 +160,8 @@
 
                                                 <!-- Detalle Compras -->
                                                 <h2 class="section-title" style="margin-top:2rem">Compras del Período (
-                                                    <%= declaracion.compras.length %>)</h2>
+                                                    <%= declaracion.compras.length %>)
+                                                </h2>
                                                 <% if (declaracion.compras.length===0) { %>
                                                     <p class="empty-state__text">Sin compras registradas en este
                                                         período.</p>

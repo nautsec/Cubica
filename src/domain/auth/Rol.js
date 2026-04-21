@@ -5,26 +5,29 @@
  *
  * Roles del sistema Cúbica ERP:
  *   - administracion : acceso total
- *   - contador       : Contabilidad, Gastos, Reportes
- *   - comercial      : Clientes, Facturación, Proyectos
+ *   - contador       : Contabilidad, Gastos, Facturación, Boletas, Banco, RRHH (lectura), Proyectos
+ *   - comercial      : Clientes, Facturación, Boletas, Proyectos
+ *   - rrhh           : Recursos Humanos completo (empleados, asistencia, liquidaciones)
  *   - bodega         : Inventario
- *   - operaciones    : acceso básico (dashboard)
+ *   - operaciones    : Inventario (lectura) y gestión de tareas en Proyectos
  */
 export const ROLES = Object.freeze({
   ADMINISTRACION: 'administracion',
   CONTADOR: 'contador',
   COMERCIAL: 'comercial',
+  RRHH: 'rrhh',
   BODEGA: 'bodega',
   OPERACIONES: 'operaciones',
 });
 
 /** @type {Record<string, string[]>} módulos accesibles por cada rol */
 export const PERMISOS_MODULO = Object.freeze({
-  administracion: ['admin', 'contabilidad', 'gastos', 'clientes', 'facturacion', 'proyectos', 'rrhh', 'inventario', 'usuarios'],
-  contador: ['contabilidad', 'gastos'],
-  comercial: ['clientes', 'facturacion', 'proyectos'],
+  administracion: ['admin', 'contabilidad', 'gastos', 'clientes', 'facturacion', 'boletas', 'proyectos', 'rrhh', 'inventario', 'banco', 'usuarios', 'integraciones'],
+  contador: ['contabilidad', 'gastos', 'facturacion', 'boletas', 'banco', 'rrhh', 'proyectos'],
+  comercial: ['clientes', 'facturacion', 'boletas', 'proyectos'],
+  rrhh: ['rrhh'],
   bodega: ['inventario'],
-  operaciones: [],
+  operaciones: ['inventario', 'proyectos'],
 });
 
 export class Rol {

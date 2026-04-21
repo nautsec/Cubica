@@ -1,5 +1,6 @@
 import { Liquidacion } from '../../domain/rrhh/Liquidacion.js';
 import { valorHoraExtra } from '../../domain/rrhh/Empleado.js';
+import { calcularDiasHabiles } from '../../domain/rrhh/calendarioLaboral.js';
 
 export class GenerarLiquidacion {
   /**
@@ -20,7 +21,7 @@ export class GenerarLiquidacion {
    * @param {{
    *   empleadoId: number,
    *   periodo: string,        // AAAAMM
-   *   diasHabiles?: number,   // Días hábiles del mes (default 30)
+   *   tipoJornada?: 'jornada5'|'jornada6', // default 'jornada5' (lunes-viernes, art. 22 CT)
    *   bonoProduccion?: number,
    *   bonoAsistencia?: number,
    *   otrosHaberes?: number,
@@ -51,7 +52,11 @@ export class GenerarLiquidacion {
 
     const diasTrabajados = registrosAsistencia.filter((a) => a.esDiaTrabajado).length;
     const totalHorasExtra = registrosAsistencia.reduce((sum, a) => sum + a.horasExtra, 0);
-    const diasHabiles = Number(dto.diasHabiles ?? 30);
+
+    // Calcular días hábiles reales del período según Código del Trabajo (art. 22):
+    // jornada5 = lunes a viernes (estándar), jornada6 = lunes a sábado (pacto expreso).
+    const tipoJornada = dto.tipoJornada ?? 'jornada5';
+    const diasHabiles = calcularDiasHabiles(dto.periodo, tipoJornada);
 
     // Calcular valor hora extra según Código del Trabajo (art. 32)
     const valorHoraExtraCalculado = valorHoraExtra(empleado.sueldoBase);
