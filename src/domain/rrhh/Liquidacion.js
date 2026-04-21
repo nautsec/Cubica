@@ -6,7 +6,8 @@
  *   - AFP: 10% cotización obligatoria (tasaAfp configurable por empleado)
  *   - Salud: 7% Fonasa o plan Isapre (tasaSalud configurable)
  *   - Horas extra diurnas: recargo 50% sobre valor hora normal (art. 32 CT)
- *   - Valor hora normal: sueldoBase / 30 / 8
+ *   - Valor hora normal: sueldoBase / diasHabiles / 8
+ *   - diasHabiles se calcula automáticamente (lunes-viernes del período, art. 22 CT)
  *   - Todos los montos en CLP (integer)
  *
  * Estados:

@@ -1,0 +1,240 @@
+<%- include('../partials/head', { extraCss: ['/css/admin.css'] }) %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Integraciones API</h1>
+                                <span class="page-header__subtitle">Gestiona accesos externos a la API de Cúbica
+                                    ERP</span>
+                            </div>
+                            <button class="btn btn--primary" id="btnNuevaIntegracion">+ Nueva Integración</button>
+                        </div>
+
+                        <% if (exito) { %>
+                            <div class="alert alert--success">
+                                <%= exito %>
+                            </div>
+                            <% } %>
+                                <% if (errores && errores.length> 0) { %>
+                                    <div class="alert alert--error">
+                                        <ul class="alert__list">
+                                            <% errores.forEach(function(e) { %>
+                                                <li>
+                                                    <%= e %>
+                                                </li>
+                                                <% }) %>
+                                        </ul>
+                                    </div>
+                                    <% } %>
+
+                                        <% if (apiKeyGenerada) { %>
+                                            <div class="alert alert--warning">
+                                                <strong>¡Guarda esta API Key ahora!</strong> No se volverá a mostrar.
+                                                <div class="integraciones__api-key-row">
+                                                    <code class="integraciones__api-key-code"
+                                                        id="apiKeyValue"><%= apiKeyGenerada.apiKey %></code>
+                                                    <button class="btn btn--sm btn--ghost" type="button"
+                                                        id="btnCopiarApiKey">Copiar</button>
+                                                </div>
+                                            </div>
+                                            <% } %>
+
+                                                <% if (integraciones.length===0) { %>
+                                                    <div class="empty-state">
+                                                        <p class="empty-state__text">No hay integraciones configuradas.
+                                                        </p>
+                                                    </div>
+                                                    <% } else { %>
+                                                        <div class="table-card">
+                                                            <div class="table-card__toolbar">
+                                                                <span class="table-card__count">
+                                                                    <%= integraciones.length %> integración<%=
+                                                                            integraciones.length !==1 ? 'es' : '' %>
+                                                                </span>
+                                                            </div>
+                                                            <div class="table-wrapper">
+                                                                <table class="data-table">
+                                                                    <thead>
+                                                                        <tr>
+                                                                            <th class="data-table__th">Nombre</th>
+                                                                            <th class="data-table__th">Descripción</th>
+                                                                            <th class="data-table__th">Permisos</th>
+                                                                            <th class="data-table__th">Estado</th>
+                                                                            <th class="data-table__th">Último uso</th>
+                                                                            <th
+                                                                                class="data-table__th data-table__th--actions">
+                                                                                Acciones</th>
+                                                                        </tr>
+                                                                    </thead>
+                                                                    <tbody>
+                                                                        <% integraciones.forEach(function(int) { %>
+                                                                            <tr>
+                                                                                <td class="data-table__td"><strong>
+                                                                                        <%= int.nombre %>
+                                                                                    </strong></td>
+                                                                                <td class="data-table__td">
+                                                                                    <%= int.descripcion ?? '—' %>
+                                                                                </td>
+                                                                                <td class="data-table__td">
+                                                                                    <% (int.permisos ||
+                                                                                        []).forEach(function(p) { %>
+                                                                                        <span class="badge badge--blue">
+                                                                                            <%= p %>
+                                                                                        </span>
+                                                                                        <% }) %>
+                                                                                </td>
+                                                                                <td class="data-table__td">
+                                                                                    <% if (int.activo) { %>
+                                                                                        <span
+                                                                                            class="badge badge--green">Activa</span>
+                                                                                        <% } else { %>
+                                                                                            <span
+                                                                                                class="badge badge--gray">Revocada</span>
+                                                                                            <% } %>
+                                                                                </td>
+                                                                                <td class="data-table__td">
+                                                                                    <%= int.ultimoUso ? new
+                                                                                        Date(int.ultimoUso).toLocaleString('es-CL')
+                                                                                        : '—' %>
+                                                                                </td>
+                                                                                <td
+                                                                                    class="data-table__td data-table__td--actions">
+                                                                                    <% if (int.activo) { %>
+                                                                                        <form method="POST"
+                                                                                            action="/integraciones/<%= int.id %>/regenerar"
+                                                                                            style="display:inline">
+                                                                                            <button
+                                                                                                class="btn btn--sm btn--ghost"
+                                                                                                type="submit"
+                                                                                                onclick="return confirm('¿Regenerar API Key? La anterior quedará inválida.')">
+                                                                                                Regenerar Key
+                                                                                            </button>
+                                                                                        </form>
+                                                                                        <form method="POST"
+                                                                                            action="/integraciones/<%= int.id %>/revocar"
+                                                                                            style="display:inline">
+                                                                                            <button
+                                                                                                class="btn btn--sm btn--danger"
+                                                                                                type="submit"
+                                                                                                onclick="return confirm('¿Revocar acceso a esta integración?')">
+                                                                                                Revocar
+                                                                                            </button>
+                                                                                        </form>
+                                                                                        <% } else { %>
+                                                                                            <form method="POST"
+                                                                                                action="/integraciones/<%= int.id %>/eliminar"
+                                                                                                style="display:inline">
+                                                                                                <button
+                                                                                                    class="btn btn--sm btn--danger"
+                                                                                                    type="submit"
+                                                                                                    onclick="return confirm('¿Eliminar definitivamente esta integración?')">
+                                                                                                    Eliminar
+                                                                                                </button>
+                                                                                            </form>
+                                                                                            <% } %>
+                                                                                </td>
+                                                                            </tr>
+                                                                            <% }) %>
+                                                                    </tbody>
+                                                                </table>
+                                                            </div>
+                                                        </div>
+                                                        <% } %>
+
+                                                            <!-- Modal Nueva Integración -->
+                                                            <div class="modal-overlay" id="modalNuevaIntegracion">
+                                                                <div class="modal">
+                                                                    <div class="modal__header">
+                                                                        <h3 class="modal__title">Nueva Integración</h3>
+                                                                        <button type="button" class="modal__close"
+                                                                            id="modalCerrar">✕</button>
+                                                                    </div>
+                                                                    <form method="POST" action="/integraciones"
+                                                                        id="formNuevaIntegracion">
+                                                                        <div class="modal__body">
+                                                                            <div class="form-group">
+                                                                                <label class="form-label"
+                                                                                    for="nombre">Nombre <span
+                                                                                        class="form-label__req">*</span></label>
+                                                                                <input class="input" type="text"
+                                                                                    id="nombre" name="nombre"
+                                                                                    placeholder="Ej: Conector ERP externo"
+                                                                                    required maxlength="150">
+                                                                            </div>
+                                                                            <div class="form-group">
+                                                                                <label class="form-label"
+                                                                                    for="descripcion">Descripción</label>
+                                                                                <textarea class="input input--textarea"
+                                                                                    id="descripcion" name="descripcion"
+                                                                                    rows="2"
+                                                                                    placeholder="Descripción breve del sistema que usará este acceso"></textarea>
+                                                                            </div>
+                                                                            <div class="form-group">
+                                                                                <label class="form-label">Permisos de
+                                                                                    módulo</label>
+                                                                                <div
+                                                                                    class="integraciones__permisos-grid">
+                                                                                    <% permisosDisponibles.forEach(function(p)
+                                                                                        { %>
+                                                                                        <label
+                                                                                            class="integraciones__permiso-label">
+                                                                                            <input type="checkbox"
+                                                                                                name="permisos"
+                                                                                                value="<%= p %>">
+                                                                                            <span>
+                                                                                                <%= p %>
+                                                                                            </span>
+                                                                                        </label>
+                                                                                        <% }) %>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="modal__footer">
+                                                                            <button type="submit"
+                                                                                class="btn btn--primary">Crear
+                                                                                Integración</button>
+                                                                            <button type="button" class="btn btn--ghost"
+                                                                                id="modalCancelar">Cancelar</button>
+                                                                        </div>
+                                                                    </form>
+                                                                </div>
+                                                            </div>
+
+                    </main>
+            </div>
+    </body>
+
+    <script type="module">
+        const overlay = document.getElementById('modalNuevaIntegracion');
+        document.getElementById('btnNuevaIntegracion')?.addEventListener('click', function () {
+            overlay?.classList.add('modal-overlay--visible');
+        });
+        document.getElementById('modalCerrar')?.addEventListener('click', function () {
+            overlay?.classList.remove('modal-overlay--visible');
+        });
+        document.getElementById('modalCancelar')?.addEventListener('click', function () {
+            overlay?.classList.remove('modal-overlay--visible');
+        });
+        overlay?.addEventListener('click', function (e) {
+            if (e.target === overlay) overlay.classList.remove('modal-overlay--visible');
+        });
+
+        document.getElementById('btnCopiarApiKey')?.addEventListener('click', function () {
+            const val = document.getElementById('apiKeyValue');
+            if (val) {
+                navigator.clipboard.writeText(val.textContent.trim()).then(function () {
+                    document.getElementById('btnCopiarApiKey').textContent = '¡Copiado!';
+                    setTimeout(function () {
+                        document.getElementById('btnCopiarApiKey').textContent = 'Copiar';
+                    }, 2000);
+                });
+            }
+        });
+    </script>
+
+    </html>

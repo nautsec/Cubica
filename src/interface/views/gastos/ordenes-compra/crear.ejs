@@ -150,13 +150,54 @@
         function nuevaFila() {
             const fila = document.createElement('tr');
             fila.className = 'linea-row';
-            fila.innerHTML = `
-                <td><input type="text" name="lineas[descripcion]" class="form-input" placeholder="Descripción del ítem" required></td>
-                <td><input type="number" name="lineas[cantidad]" class="form-input linea-cantidad" value="1" min="0.001" step="0.001" required></td>
-                <td><input type="number" name="lineas[precioUnitario]" class="form-input linea-precio" value="0" min="0" required></td>
-                <td class="linea-subtotal text-right">$0</td>
-                <td><button type="button" class="btn btn--sm btn--ghost btn-eliminar-linea">✕</button></td>
-            `;
+
+            const tdDesc = document.createElement('td');
+            const inputDesc = document.createElement('input');
+            inputDesc.type = 'text';
+            inputDesc.name = 'lineas[descripcion]';
+            inputDesc.className = 'form-input';
+            inputDesc.placeholder = 'Descripción del ítem';
+            inputDesc.required = true;
+            tdDesc.appendChild(inputDesc);
+
+            const tdCant = document.createElement('td');
+            const inputCant = document.createElement('input');
+            inputCant.type = 'number';
+            inputCant.name = 'lineas[cantidad]';
+            inputCant.className = 'form-input linea-cantidad';
+            inputCant.value = '1';
+            inputCant.min = '0.001';
+            inputCant.step = '0.001';
+            inputCant.required = true;
+            tdCant.appendChild(inputCant);
+
+            const tdPrecio = document.createElement('td');
+            const inputPrecio = document.createElement('input');
+            inputPrecio.type = 'number';
+            inputPrecio.name = 'lineas[precioUnitario]';
+            inputPrecio.className = 'form-input linea-precio';
+            inputPrecio.value = '0';
+            inputPrecio.min = '0';
+            inputPrecio.required = true;
+            tdPrecio.appendChild(inputPrecio);
+
+            const tdSubtotal = document.createElement('td');
+            tdSubtotal.className = 'linea-subtotal text-right';
+            tdSubtotal.textContent = '$0';
+
+            const tdEliminar = document.createElement('td');
+            const btnEliminar = document.createElement('button');
+            btnEliminar.type = 'button';
+            btnEliminar.className = 'btn btn--sm btn--ghost btn-eliminar-linea';
+            btnEliminar.textContent = '✕';
+            tdEliminar.appendChild(btnEliminar);
+
+            fila.appendChild(tdDesc);
+            fila.appendChild(tdCant);
+            fila.appendChild(tdPrecio);
+            fila.appendChild(tdSubtotal);
+            fila.appendChild(tdEliminar);
+
             body.appendChild(fila);
             actualizarTotales();
         }

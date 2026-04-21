@@ -1,10 +1,10 @@
 <%- include('../../partials/head') %>
 
-<body class="app">
-    <%- include('../../partials/sidebar') %>
-    <div class="app__main">
-        <%- include('../../partials/topbar') %>
-        <main class="app__content">
+    <body class="app">
+        <%- include('../../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../../partials/topbar') %>
+                    <main class="app__content">
 
                         <div class="page-header">
                             <div>
@@ -35,61 +35,105 @@
                         </form>
 
                         <div class="table-card">
-                            <div class="table-card__toolbar">
-                                <span class="table-card__count">
-                                    <%= registros.length %> registro<%= registros.length === 1 ? '' : 's' %>
-                                </span>
-                            </div>
+                            <% // Resumen de días hábiles cuando se filtra por período var resumenHabiles=null; if
+                                (filtroPeriodo && /^\d{6}$/.test(filtroPeriodo)) { var
+                                diasTrabajados=registros.filter(function(r) { return
+                                ['presente','vacaciones','feriado','permiso','trabajo_fin_de_semana'].includes(r.tipo);
+                                }).length; var diasAusente=registros.filter(function(r) { return r.tipo==='ausente' ;
+                                }).length; var diasLicencia=registros.filter(function(r) { return
+                                r.tipo==='licencia_medica' ; }).length; var finDeSemana=registros.filter(function(r) {
+                                return r.tipo==='trabajo_fin_de_semana' ; }).length; resumenHabiles={ diasTrabajados,
+                                diasAusente, diasLicencia, finDeSemana }; } %>
+                                <% if (resumenHabiles) { %>
+                                    <div class="rrhh-asistencia__resumen">
+                                        <span class="rrhh-asistencia__resumen-item">
+                                            <strong>
+                                                <%= resumenHabiles.diasTrabajados %>
+                                            </strong> días trabajados
+                                        </span>
+                                        <span class="rrhh-asistencia__resumen-sep">·</span>
+                                        <span class="rrhh-asistencia__resumen-item">
+                                            <strong>
+                                                <%= resumenHabiles.diasAusente %>
+                                            </strong> ausencias
+                                        </span>
+                                        <span class="rrhh-asistencia__resumen-sep">·</span>
+                                        <span class="rrhh-asistencia__resumen-item">
+                                            <strong>
+                                                <%= resumenHabiles.diasLicencia %>
+                                            </strong> días licencia médica
+                                        </span>
+                                        <% if (resumenHabiles.finDeSemana> 0) { %>
+                                            <span class="rrhh-asistencia__resumen-sep">·</span>
+                                            <span class="rrhh-asistencia__resumen-item">
+                                                <strong>
+                                                    <%= resumenHabiles.finDeSemana %>
+                                                </strong> fin de semana trabajado (art. 38 CT)
+                                            </span>
+                                            <% } %>
+                                    </div>
+                                    <% } %>
+                                        <div class="table-card__toolbar">
+                                            <span class="table-card__count">
+                                                <%= registros.length %> registro<%= registros.length===1 ? '' : 's' %>
+                                            </span>
+                                        </div>
 
-                            <div class="table-wrapper">
-                                <table class="data-table">
-                                    <thead>
-                                        <tr>
-                                            <th class="data-table__th">Fecha</th>
-                                            <th class="data-table__th">Tipo</th>
-                                            <th class="data-table__th">Horas Extra</th>
-                                            <th class="data-table__th">Observaciones</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <% if (registros.length === 0) { %>
-                                            <tr>
-                                                <td colspan="4" class="data-table__empty">
-                                                    No hay registros de asistencia para este período.
-                                                </td>
-                                            </tr>
-                                        <% } else { %>
-                                            <% const badgeMap = { presente: 'badge--green', ausente: 'badge--red', licencia_medica: 'badge--yellow', vacaciones: 'badge--blue', feriado: 'badge', permiso: 'badge--yellow' }; %>
-                                            <% registros.forEach((r) => { %>
-                                                <tr class="data-table__row">
-                                                    <td class="data-table__td data-table__td--mono">
-                                                        <%= r.fecha %>
-                                                    </td>
-                                                    <td class="data-table__td">
-                                                        <span class="badge <%= badgeMap[r.tipo] ?? 'badge' %>">
-                                                            <%= r.tipo.replace('_', ' ') %>
-                                                        </span>
-                                                    </td>
-                                                    <td class="data-table__td">
-                                                        <%= r.horasExtra > 0 ? r.horasExtra + ' hrs' : '—' %>
-                                                    </td>
-                                                    <td class="data-table__td">
-                                                        <%= r.observaciones || '—' %>
-                                                    </td>
-                                                </tr>
-                                            <% }) %>
-                                        <% } %>
-                                    </tbody>
-                                </table>
-                            </div>
+                                        <div class="table-wrapper">
+                                            <table class="data-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="data-table__th">Fecha</th>
+                                                        <th class="data-table__th">Tipo</th>
+                                                        <th class="data-table__th">Horas Extra</th>
+                                                        <th class="data-table__th">Observaciones</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <% if (registros.length===0) { %>
+                                                        <tr>
+                                                            <td colspan="4" class="data-table__empty">
+                                                                No hay registros de asistencia para este período.
+                                                            </td>
+                                                        </tr>
+                                                        <% } else { %>
+                                                            <% const badgeMap={ presente: 'badge--green' ,
+                                                                ausente: 'badge--red' , licencia_medica: 'badge--yellow'
+                                                                , vacaciones: 'badge--blue' , feriado: 'badge' ,
+                                                                permiso: 'badge--yellow' ,
+                                                                trabajo_fin_de_semana: 'badge--orange' }; %>
+                                                                <% registros.forEach((r)=> { %>
+                                                                    <tr class="data-table__row">
+                                                                        <td class="data-table__td data-table__td--mono">
+                                                                            <%= r.fecha %>
+                                                                        </td>
+                                                                        <td class="data-table__td">
+                                                                            <span
+                                                                                class="badge <%= badgeMap[r.tipo] ?? 'badge' %>">
+                                                                                <%= r.tipo.replace('_', ' ' ) %>
+                                                                            </span>
+                                                                        </td>
+                                                                        <td class="data-table__td">
+                                                                            <%= r.horasExtra> 0 ? r.horasExtra + ' hrs'
+                                                                                : '—' %>
+                                                                        </td>
+                                                                        <td class="data-table__td">
+                                                                            <%= r.observaciones || '—' %>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <% }) %>
+                                                                        <% } %>
+                                                </tbody>
+                                            </table>
+                                        </div>
                         </div>
 
                         <div class="rrhh-asistencia__footer">
                             <a href="/rrhh/<%= empleado.id %>" class="btn btn--ghost">← Volver al empleado</a>
                         </div>
 
-        </main>
-    </div>
-</body>
+                    </main>
+            </div>
+    </body>
 
-</html>
+    </html>

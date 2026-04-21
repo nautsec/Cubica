@@ -158,23 +158,28 @@
                                             <span class="detail-card__value">
                                                 <% if (empleado.afpRelacion) { %>
                                                     <%= empleado.afpRelacion.nombre %>
-                                                    <span class="badge badge--blue">
-                                                        Comisión: <%= (empleado.afpRelacion.comision * 100).toFixed(2) %>%
-                                                    </span>
-                                                <% } else { %>
-                                                    <%= empleado.afp || '—' %>
-                                                <% } %>
+                                                        <span class="badge badge--blue">
+                                                            Comisión: <%= (empleado.afpRelacion.comision *
+                                                                100).toFixed(2) %>%
+                                                        </span>
+                                                        <% } else { %>
+                                                            <%= empleado.afp || '—' %>
+                                                                <% } %>
                                             </span>
                                         </div>
                                         <div class="detail-card__field">
                                             <span class="detail-card__label">Descuento AFP Total</span>
                                             <span class="detail-card__value">
-                                                <%= empleado.montoAfp.toLocaleString('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 }) %>
-                                                <% if (empleado.afpRelacion) { %>
-                                                    <span class="badge">10% + <%= (empleado.afpRelacion.comision * 100).toFixed(2) %>%</span>
-                                                <% } else { %>
-                                                    <span class="badge"><%= ((empleado.tasaAfp || 0.10) * 100).toFixed(2) %>%</span>
-                                                <% } %>
+                                                <%= (empleado.montoAfp ?? 0).toLocaleString('es-CL', { style: 'currency'
+                                                    , currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                                    <% if (empleado.afpRelacion) { %>
+                                                        <span class="badge">10% + <%= (empleado.afpRelacion.comision *
+                                                                100).toFixed(2) %>%</span>
+                                                        <% } else { %>
+                                                            <span class="badge">
+                                                                <%= ((empleado.tasaAfp || 0.10) * 100).toFixed(2) %>%
+                                                            </span>
+                                                            <% } %>
                                             </span>
                                         </div>
 
@@ -182,56 +187,62 @@
                                         <div class="detail-card__field">
                                             <span class="detail-card__label">Tipo Previsión Salud</span>
                                             <span class="detail-card__value">
-                                                <% if (empleado.tipoPrevision === 'fonasa') { %>
+                                                <% if (empleado.tipoPrevision==='fonasa' ) { %>
                                                     <span class="badge badge--green">Fonasa (7%)</span>
-                                                <% } else if (empleado.tipoPrevision === 'isapre') { %>
-                                                    <span class="badge badge--purple">Isapre</span>
-                                                <% } else { %>
-                                                    <%= empleado.previsionSalud || 'Fonasa' %>
-                                                <% } %>
+                                                    <% } else if (empleado.tipoPrevision==='isapre' ) { %>
+                                                        <span class="badge badge--purple">Isapre</span>
+                                                        <% } else { %>
+                                                            <%= empleado.previsionSalud || 'Fonasa' %>
+                                                                <% } %>
                                             </span>
                                         </div>
 
-                                        <% if (empleado.tipoPrevision === 'isapre' && empleado.isapreRelacion) { %>
+                                        <% if (empleado.tipoPrevision==='isapre' && empleado.isapreRelacion) { %>
                                             <div class="detail-card__field">
                                                 <span class="detail-card__label">Institución Isapre</span>
-                                                <span class="detail-card__value"><%= empleado.isapreRelacion.nombre %></span>
+                                                <span class="detail-card__value">
+                                                    <%= empleado.isapreRelacion.nombre %>
+                                                </span>
                                             </div>
-                                            
+
                                             <div class="detail-card__field">
                                                 <span class="detail-card__label">Plan Contratado</span>
-                                                <span class="detail-card__value"><%= empleado.planIsapre || 'N/A' %></span>
+                                                <span class="detail-card__value">
+                                                    <%= empleado.planIsapre || 'N/A' %>
+                                                </span>
                                             </div>
-                                            
+
                                             <div class="detail-card__field">
                                                 <span class="detail-card__label">Cotización Pactada</span>
                                                 <span class="detail-card__value">
                                                     <%= (empleado.cotizacionPactadaIsapre * 100).toFixed(2) %>%
                                                 </span>
                                             </div>
-                                        <% } %>
-
-                                        <div class="detail-card__field">
-                                            <span class="detail-card__label">Descuento Salud</span>
-                                            <span class="detail-card__value">
-                                                <%= empleado.montoSalud.toLocaleString('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 }) %>
-                                            </span>
-                                        </div>
-
-                                        <% if (empleado.banco) { %>
-                                            <div class="detail-card__field">
-                                                <span class="detail-card__label">Banco</span>
-                                                <span class="detail-card__value">
-                                                    <%= empleado.banco %>
-                                                </span>
-                                            </div>
-                                            <div class="detail-card__field">
-                                                <span class="detail-card__label">Tipo de cuenta</span>
-                                                <span class="detail-card__value">
-                                                    <%= empleado.tipoCuenta || '—' %>
-                                                </span>
-                                            </div>
                                             <% } %>
+
+                                                <div class="detail-card__field">
+                                                    <span class="detail-card__label">Descuento Salud</span>
+                                                    <span class="detail-card__value">
+                                                        <%= (empleado.montoSalud ?? 0).toLocaleString('es-CL', {
+                                                            style: 'currency' , currency: 'CLP' , maximumFractionDigits:
+                                                            0 }) %>
+                                                    </span>
+                                                </div>
+
+                                                <% if (empleado.banco) { %>
+                                                    <div class="detail-card__field">
+                                                        <span class="detail-card__label">Banco</span>
+                                                        <span class="detail-card__value">
+                                                            <%= empleado.banco %>
+                                                        </span>
+                                                    </div>
+                                                    <div class="detail-card__field">
+                                                        <span class="detail-card__label">Tipo de cuenta</span>
+                                                        <span class="detail-card__value">
+                                                            <%= empleado.tipoCuenta || '—' %>
+                                                        </span>
+                                                    </div>
+                                                    <% } %>
                                     </div>
                                 </div>
                                 <% } %>

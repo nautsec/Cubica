@@ -145,15 +145,15 @@
                                                                 ).toLocaleDateString('es-CL') : '—' %>
                                                         </td>
                                                         <td class="data-table__td data-table__td--right">
-                                                            $<%= g.montoNeto.toLocaleString('es-CL', {
+                                                            $<%= (g.montoNeto ?? 0).toLocaleString('es-CL', {
                                                                 minimumFractionDigits: 0 }) %>
                                                         </td>
                                                         <td class="data-table__td data-table__td--right">
-                                                            $<%= g.montoIva.toLocaleString('es-CL', {
+                                                            $<%= (g.montoIva ?? 0).toLocaleString('es-CL', {
                                                                 minimumFractionDigits: 0 }) %>
                                                         </td>
                                                         <td class="data-table__td data-table__td--right">
-                                                            <strong>$<%= g.montoTotal.toLocaleString('es-CL', {
+                                                            <strong>$<%= (g.montoTotal ?? 0).toLocaleString('es-CL', {
                                                                     minimumFractionDigits: 0 }) %></strong>
                                                         </td>
                                                         <td class="data-table__td">
@@ -195,15 +195,15 @@
                     </main>
             </div>
 
-    <script type="module">
-        document.querySelectorAll('.btn-eliminar').forEach(btn => {
-            btn?.addEventListener('click', () => {
-                if (confirm('¿Eliminar este gasto?')) {
-                    btn.closest('form').submit();
-                }
-            });
-        });
-    </script>
+            <script type="module">
+                document.querySelectorAll('.btn-eliminar').forEach(btn => {
+                    btn?.addEventListener('click', () => {
+                        if (confirm('¿Eliminar este gasto?')) {
+                            btn.closest('form').submit();
+                        }
+                    });
+                });
+            </script>
     </body>
 
     </html>

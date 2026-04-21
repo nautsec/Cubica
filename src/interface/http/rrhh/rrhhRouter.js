@@ -14,13 +14,13 @@ import { requireRol } from '../middleware/authMiddleware.js';
 
 const router = Router();
 
-// Todo el módulo RRHH requiere al menos rol contador
-router.use(requireRol('administracion', 'contador'));
+// Todo el módulo RRHH requiere al menos rol contador o rrhh
+router.use(requireRol('administracion', 'contador', 'rrhh'));
 
 // ── Empleados ────────────────────────────────────────────────────────────────
 router.get('/', lista);
-router.get('/nuevo', requireRol('administracion'), formularioCrear);
-router.post('/nuevo', requireRol('administracion'), crear);
+router.get('/nuevo', requireRol('administracion', 'rrhh'), formularioCrear);
+router.post('/nuevo', requireRol('administracion', 'rrhh'), crear);
 
 // ── Asistencia global (debe ir antes de /:id para no ser capturada) ─────────
 router.get('/asistencia', listaAsistenciaGlobal);
@@ -28,7 +28,7 @@ router.get('/asistencia', listaAsistenciaGlobal);
 // ── Liquidaciones globales (deben ir antes de /:id) ─────────────────────────
 router.get('/liquidaciones', listaLiquidacionesGlobal);
 router.get('/liquidaciones/:liquidacionId', detalleLiquidacion);
-router.post('/liquidaciones/:liquidacionId/estado', requireRol('administracion', 'contador'), cambiarEstadoLiquidacionPost);
+router.post('/liquidaciones/:liquidacionId/estado', requireRol('administracion', 'contador', 'rrhh'), cambiarEstadoLiquidacionPost);
 
 // ── Administración de Previsión (AFP e Isapres) ──────────────────────────────
 router.get('/admin/afp', requireRol('administracion'), listaAfps);
@@ -45,17 +45,17 @@ router.post('/admin/isapres/:id', requireRol('administracion'), actualizarIsapre
 
 // ── Empleado individual ───────────────────────────────────────────────────────
 router.get('/:id', detalle);
-router.get('/:id/editar', requireRol('administracion'), formularioEditar);
-router.post('/:id/editar', requireRol('administracion'), actualizar);
+router.get('/:id/editar', requireRol('administracion', 'rrhh'), formularioEditar);
+router.post('/:id/editar', requireRol('administracion', 'rrhh'), actualizar);
 
 // ── Asistencia ───────────────────────────────────────────────────────────────
 router.get('/:id/asistencia', listaAsistencia);
-router.get('/:id/asistencia/registrar', requireRol('administracion', 'contador'), formularioRegistrarAsistencia);
-router.post('/:id/asistencia/registrar', requireRol('administracion', 'contador'), registrarAsistenciaPost);
+router.get('/:id/asistencia/registrar', requireRol('administracion', 'contador', 'rrhh'), formularioRegistrarAsistencia);
+router.post('/:id/asistencia/registrar', requireRol('administracion', 'contador', 'rrhh'), registrarAsistenciaPost);
 
 // ── Liquidaciones por empleado ────────────────────────────────────────────────
 router.get('/:id/liquidaciones', listaLiquidacionesEmpleado);
-router.get('/:id/liquidaciones/generar', requireRol('administracion', 'contador'), formularioGenerarLiquidacion);
-router.post('/:id/liquidaciones/generar', requireRol('administracion', 'contador'), generarLiquidacionPost);
+router.get('/:id/liquidaciones/generar', requireRol('administracion', 'contador', 'rrhh'), formularioGenerarLiquidacion);
+router.post('/:id/liquidaciones/generar', requireRol('administracion', 'contador', 'rrhh'), generarLiquidacionPost);
 
 export default router;

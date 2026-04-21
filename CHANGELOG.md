@@ -8,6 +8,49 @@ versionado según [SemVer](https://semver.org/lang/es/).
 
 ---
 
+## [2.1.0] - 2026-04-21
+
+### Added
+
+**Módulo Integraciones API**
+- Nuevo módulo `integraciones` con arquitectura hexagonal completa (domain, application, infrastructure, interface).
+- Entidad `Integracion` con gestión de permisos por módulo y estado activo/revocado.
+- Use cases: `CrearIntegracion`, `ListarIntegraciones`, `RevocarIntegracion`, `RegenerarApiKey`.
+- Migración `20260421_000048_crear-tabla-integraciones` — tabla `integraciones` en PostgreSQL.
+- Middleware `apiKeyMiddleware.js` con `requireApiKey` (validación JWT + BD) y `requirePermiso(modulo)`.
+- API pública v1 (`/api/v1`) con 11 endpoints: clientes, facturas, cotizaciones, proyectos, inventario, gastos y RRHH.
+- UI de gestión de integraciones (`/admin/integraciones`) con tabla de API keys y modales BEM.
+- `API.md` con documentación completa de la API pública, incluyendo autenticación, permisos y ejemplos cURL.
+
+**API v1 — Módulo RRHH**
+- `GET /api/v1/rrhh/colaboradores` — lista colaboradores activos, soporta filtros `?q` y `?departamento`.
+- `GET /api/v1/rrhh/colaboradores/:id` — detalle de colaborador.
+- `POST /api/v1/rrhh/asistencia` — registra asistencia individual o batch desde sistemas externos (reloj biométrico, app móvil). Retorna `guardados[]` + `errores[]`.
+- `GET /api/v1/rrhh/asistencia` — consulta registros por `?empleadoId` y `?periodo=AAAAMM`.
+
+**Rol RRHH + Sidebar por rol**
+- Nuevo rol `rrhh` con acceso exclusivo al módulo de recursos humanos.
+- Sidebar filtrado dinámicamente según los permisos del rol autenticado.
+- Vista de edición de usuarios actualizada para asignar rol `rrhh`.
+
+**RRHH — Cumplimiento Código del Trabajo Chile**
+- Nuevo módulo `src/domain/rrhh/calendarioLaboral.js` con `calcularDiasHabiles()`, `esFindeSemana()`, `esSabado()`, `esDomingo()`.
+- Nuevo tipo de asistencia `trabajo_fin_de_semana` (art. 38 CT — trabajo en día de descanso con pacto expreso).
+- `GenerarLiquidacion` actualizado: días hábiles calculados automáticamente por `calcularDiasHabiles(periodo, tipoJornada)` en lugar de valor fijo 30.
+- Soporte para `tipoJornada: 'jornada5'` (lunes-viernes) y `'jornada6'` (lunes-sábado).
+- Vista de registro de asistencia detecta automáticamente fechas de fin de semana y selecciona el tipo correcto.
+- Badges `badge--orange` para marcar registros de fin de semana en listados.
+
+### Fixed
+
+**Bugs EJS — Seguridad y UX**
+- Corregidos 22 bugs en vistas EJS: uso incorrecto de `<%- %>` con datos de usuario (XSS), rutas de edición rotas, estados de facturas/boletas inconsistentes, botones inaccesibles y badges faltantes.
+- Corregido import de `requireRol` (estaba en `authMiddleware.js`, no en archivo separado).
+- Corregido nombre de export `requireAuth` en routers de integraciones.
+- Corregidas rutas relativas en `apiRouter.js` (profundidad `../../../../`).
+
+---
+
 ## [2.0.7] - 2026-04-20
 
 ### Fixed
