@@ -8,6 +8,14 @@ versionado según [SemVer](https://semver.org/lang/es/).
 
 ---
 
+## [2.3.1] - 2026-05-01
+
+### Fixed
+
+- `rrhh/asistencia/lista.ejs`: corregido `SyntaxError: Unexpected token '{'` causado por un comentario `//` inline dentro de un bloque `<% %>` que dejaba el bloque `if` sin la palabra clave al compilar EJS con `new Function()`. El bloque de cálculo de resumen de asistencia fue reescrito con etiquetas EJS correctamente separadas.
+
+---
+
 ## [2.3.0] - 2026-05-01
 
 ### Added
