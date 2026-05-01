@@ -35,15 +35,15 @@
                         </form>
 
                         <div class="table-card">
-                            <% // Resumen de días hábiles cuando se filtra por período var resumenHabiles=null; if
-                                (filtroPeriodo && /^\d{6}$/.test(filtroPeriodo)) { var
+                            <% var resumenHabiles=null; if (filtroPeriodo && /^\d{6}$/.test(filtroPeriodo)) { var
                                 diasTrabajados=registros.filter(function(r) { return
                                 ['presente','vacaciones','feriado','permiso','trabajo_fin_de_semana'].includes(r.tipo);
                                 }).length; var diasAusente=registros.filter(function(r) { return r.tipo==='ausente' ;
                                 }).length; var diasLicencia=registros.filter(function(r) { return
                                 r.tipo==='licencia_medica' ; }).length; var finDeSemana=registros.filter(function(r) {
-                                return r.tipo==='trabajo_fin_de_semana' ; }).length; resumenHabiles={ diasTrabajados,
-                                diasAusente, diasLicencia, finDeSemana }; } %>
+                                return r.tipo==='trabajo_fin_de_semana' ; }).length; resumenHabiles={ diasTrabajados:
+                                diasTrabajados, diasAusente: diasAusente, diasLicencia: diasLicencia, finDeSemana:
+                                finDeSemana }; } %>
                                 <% if (resumenHabiles) { %>
                                     <div class="rrhh-asistencia__resumen">
                                         <span class="rrhh-asistencia__resumen-item">
