@@ -32,3 +32,13 @@ tipoContratoSelect?.addEventListener('change', calcularLiquido);
 
 // Inicializar si hay valores precargados (editar)
 calcularLiquido();
+
+// Toggle visibilidad campos Isapre
+document.querySelectorAll('input[name="tipoPrevision"]').forEach((radio) => {
+  radio?.addEventListener('change', (e) => {
+    const camposIsapre = document.getElementById('camposIsapre');
+    if (camposIsapre) {
+      camposIsapre.style.display = e.target.value === 'isapre' ? 'block' : 'none';
+    }
+  });
+});

@@ -25,6 +25,7 @@ export class SequelizePlantillaRepository extends IPlantillaRepository {
       tipo: plantilla.tipo,
       nombre: plantilla.nombre,
       contenidoEjs: plantilla.contenidoEjs,
+      rutaOdt: plantilla.rutaOdt,
       esDefault: plantilla.esDefault,
       activa: plantilla.activa,
     });
@@ -32,7 +33,7 @@ export class SequelizePlantillaRepository extends IPlantillaRepository {
   }
 
   async actualizar(id, datos) {
-    const camposPermitidos = ['tipo', 'nombre', 'contenidoEjs', 'esDefault', 'activa'];
+    const camposPermitidos = ['tipo', 'nombre', 'contenidoEjs', 'rutaOdt', 'esDefault', 'activa'];
     const payload = {};
     for (const campo of camposPermitidos) {
       if (Object.prototype.hasOwnProperty.call(datos, campo)) {

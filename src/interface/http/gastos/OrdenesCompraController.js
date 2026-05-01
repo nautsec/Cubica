@@ -1,23 +1,40 @@
+import ejs from 'ejs';
 import { SequelizeOrdenCompraRepository } from '../../../infrastructure/repositories/SequelizeOrdenCompraRepository.js';
 import { SequelizeProveedorRepository } from '../../../infrastructure/repositories/SequelizeProveedorRepository.js';
 import { SequelizeProyectoRepository } from '../../../infrastructure/repositories/SequelizeProyectoRepository.js';
+import { SequelizeGastoRepository } from '../../../infrastructure/repositories/SequelizeGastoRepository.js';
+import { SequelizeProductoRepository } from '../../../infrastructure/repositories/SequelizeProductoRepository.js';
+import { SequelizeMovimientoRepository } from '../../../infrastructure/repositories/SequelizeMovimientoRepository.js';
 import { ListarOrdenesCompra } from '../../../application/gastos/ListarOrdenesCompra.js';
 import { CrearOrdenCompra } from '../../../application/gastos/CrearOrdenCompra.js';
 import { ObtenerOrdenCompra } from '../../../application/gastos/ObtenerOrdenCompra.js';
 import { CambiarEstadoOrdenCompra } from '../../../application/gastos/CambiarEstadoOrdenCompra.js';
 import { ListarProveedores } from '../../../application/gastos/ListarProveedores.js';
 import { ListarProyectos } from '../../../application/proyectos/ListarProyectos.js';
+import { ListarProductos } from '../../../application/inventario/ListarProductos.js';
+import { SequelizePlantillaRepository } from '../../../infrastructure/repositories/SequelizePlantillaRepository.js';
+import { SequelizeEmpresaRepository } from '../../../infrastructure/repositories/SequelizeEmpresaRepository.js';
+import { ObtenerEmpresa } from '../../../application/admin/ObtenerEmpresa.js';
+import { GuardarDocumento } from '../../../application/documentos/GuardarDocumento.js';
+import { SequelizeDocumentoRepository } from '../../../infrastructure/repositories/SequelizeDocumentoRepository.js';
 
 const ordenRepo = new SequelizeOrdenCompraRepository();
 const proveedorRepo = new SequelizeProveedorRepository();
 const proyectoRepo = new SequelizeProyectoRepository();
+const gastoRepo = new SequelizeGastoRepository();
+const productoRepo = new SequelizeProductoRepository();
+const movimientoRepo = new SequelizeMovimientoRepository();
 
 const listarOrdenes = new ListarOrdenesCompra(ordenRepo);
 const crearOrden = new CrearOrdenCompra(ordenRepo, proveedorRepo);
 const obtenerOrden = new ObtenerOrdenCompra(ordenRepo);
-const cambiarEstado = new CambiarEstadoOrdenCompra(ordenRepo);
+const cambiarEstado = new CambiarEstadoOrdenCompra(ordenRepo, gastoRepo, productoRepo, movimientoRepo);
 const listarProveedores = new ListarProveedores(proveedorRepo);
 const listarProyectos = new ListarProyectos(proyectoRepo);
+const listarProductos = new ListarProductos(productoRepo);
+const plantillaRepo = new SequelizePlantillaRepository();
+const obtenerEmpresa = new ObtenerEmpresa(new SequelizeEmpresaRepository());
+const guardarDocumento = new GuardarDocumento(new SequelizeDocumentoRepository());
 
 const BREADCRUMB_BASE = [
   { label: 'Dashboard', href: '/dashboard' },
@@ -45,9 +62,10 @@ export const lista = async (req, res) => {
 
 // ── Formulario crear ───────────────────────────────────────────────────────────
 export const formularioCrear = async (_req, res) => {
-  const [proveedores, proyectos] = await Promise.all([
+  const [proveedores, proyectos, productos] = await Promise.all([
     listarProveedores.ejecutar({ activo: true }),
     listarProyectos.ejecutar({}),
+    listarProductos.ejecutar({ activo: true }),
   ]);
   res.render('gastos/ordenes-compra/crear', {
     title: 'Nueva Orden de Compra',
@@ -55,6 +73,7 @@ export const formularioCrear = async (_req, res) => {
     extraCss: EXTRA_CSS,
     proveedores,
     proyectos,
+    productos,
     errores: [],
   });
 };
@@ -65,16 +84,18 @@ export const crear = async (req, res) => {
     descripcion, proyectoId, notas,
   } = req.body;
 
-  // Parsear líneas del formulario (arrays: descripcion[], cantidad[], precioUnitario[])
+  // Parsear líneas del formulario (arrays: descripcion[], cantidad[], precioUnitario[], productoId[])
   const descripciones = [].concat(req.body['lineas[descripcion]'] ?? []);
   const cantidades = [].concat(req.body['lineas[cantidad]'] ?? []);
   const precios = [].concat(req.body['lineas[precioUnitario]'] ?? []);
+  const productoIds = [].concat(req.body['lineas[productoId]'] ?? []);
 
   const lineas = descripciones
     .map((desc, i) => ({
       descripcion: desc,
       cantidad: Number(cantidades[i] ?? 1),
       precioUnitario: Math.round(Number(precios[i] ?? 0)),
+      productoId: productoIds[i] ? Number(productoIds[i]) : null,
     }))
     .filter((l) => l.descripcion && l.precioUnitario > 0);
 
@@ -90,9 +111,10 @@ export const crear = async (req, res) => {
     });
     res.redirect(`/ordenes-compra/${orden.id}`);
   } catch (err) {
-    const [proveedores, proyectos] = await Promise.all([
+    const [proveedores, proyectos, productos] = await Promise.all([
       listarProveedores.ejecutar({ activo: true }),
       listarProyectos.ejecutar({}),
+      listarProductos.ejecutar({ activo: true }),
     ]);
     res.render('gastos/ordenes-compra/crear', {
       title: 'Nueva Orden de Compra',
@@ -100,6 +122,7 @@ export const crear = async (req, res) => {
       extraCss: EXTRA_CSS,
       proveedores,
       proyectos,
+      productos,
       errores: [err.message],
     });
   }
@@ -139,5 +162,86 @@ export const cambiarEstadoAction = async (req, res) => {
       orden,
       error: err.message,
     });
+  }
+};
+
+// ── Imprimir OC con plantilla ─────────────────────────────────────────────────
+
+export const imprimirOrden = async (req, res) => {
+  try {
+    const orden = await obtenerOrden.ejecutar(Number(req.params.id));
+    if (!orden) {
+      return res.status(404).send('<p style="font-family:sans-serif;color:red">Orden de compra no encontrada.</p>');
+    }
+    const empresa = await obtenerEmpresa.ejecutar();
+
+    const plantillas = await plantillaRepo.listar();
+    const plantilla = plantillas.find((p) => p.tipo === 'orden_compra' && p.esDefault && p.activa)
+      ?? plantillas.find((p) => p.tipo === 'orden_compra' && p.activa);
+
+    if (!plantilla) {
+      return res.status(404).send(`
+        <html><body style="font-family:sans-serif;padding:2rem">
+          <h2>Sin plantilla configurada</h2>
+          <p>No hay ninguna plantilla activa de tipo <strong>orden_compra</strong>.</p>
+          <p>Ve a <a href="/admin/plantillas">Administración → Plantillas</a> para crear una.</p>
+        </body></html>
+      `);
+    }
+
+    const datos = {
+      empresa: {
+        nombre: empresa?.nombre ?? '',
+        rut: empresa?.rut ?? '',
+        giro: empresa?.giro ?? '',
+        direccion: empresa?.direccion ?? '',
+        ciudad: empresa?.ciudad ?? '',
+        comuna: empresa?.comuna ?? '',
+        region: empresa?.region ?? null,
+        telefono: empresa?.telefono ?? null,
+        email: empresa?.email ?? '',
+        logoUrl: empresa?.logoUrl ?? null,
+        sitioWeb: empresa?.sitioWeb ?? null,
+        representanteLegal: empresa?.representanteLegal ?? null,
+      },
+      orden: {
+        numero: String(orden.numero).padStart(4, '0'),
+        fechaEmision: new Date(orden.fechaEmision).toLocaleDateString('es-CL'),
+        fechaEntregaEsperada: orden.fechaEntregaEsperada
+          ? new Date(orden.fechaEntregaEsperada).toLocaleDateString('es-CL')
+          : null,
+        estado: orden.estado,
+        descripcion: orden.descripcion ?? '',
+        notas: orden.notas ?? '',
+        proveedor: orden.proveedor
+          ? { razonSocial: orden.proveedor.razonSocial, rut: orden.proveedor.rut ?? '' }
+          : null,
+      },
+      lineas: orden.lineas.map((l) => ({
+        descripcion: l.descripcion,
+        cantidad: l.cantidad,
+        precioUnitario: l.precioUnitario,
+        montoNeto: l.montoNeto,
+      })),
+      montoNeto: orden.montoNeto,
+      montoIva: orden.montoIva,
+      montoTotal: orden.montoTotal,
+    };
+
+    const html = ejs.render(plantilla.contenidoEjs, datos, { escape: (s) => String(s ?? '') });
+    // Persistir documento generado (fire-and-forget)
+    guardarDocumento.ejecutar({
+      tipo: 'orden_compra',
+      referenciaId: orden.id,
+      referenciaNombre: `OC-${String(orden.numero).padStart(4, '0')}`,
+      contenidoHtml: html,
+      generadoPor: req.session?.usuario?.id ?? null,
+    }).catch((e) => console.error('[guardarDocumento orden_compra]', e.message));
+    res.send(html);
+  } catch (err) {
+    console.error('[imprimir orden compra]', err.message);
+    res.status(500).send(
+      `<pre style="font-family:monospace;color:red;padding:1rem">Error al generar la impresión:\n${err.message}</pre>`
+    );
   }
 };

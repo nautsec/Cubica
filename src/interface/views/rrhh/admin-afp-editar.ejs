@@ -9,7 +9,9 @@
                         <div class="page-header">
                             <div>
                                 <h1 class="page-header__title">Editar AFP</h1>
-                                <span class="page-header__subtitle"><%= afp.nombre %></span>
+                                <span class="page-header__subtitle">
+                                    <%= afp.nombre %>
+                                </span>
                             </div>
                             <div class="page-header__actions">
                                 <a href="/rrhh/admin/afp" class="btn btn--ghost">← Volver</a>
@@ -18,157 +20,184 @@
 
                         <% if (errores.length> 0) { %>
                             <div class="alert alert--error">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18"
+                                    height="18">
                                     <circle cx="12" cy="12" r="10" />
                                     <line x1="15" y1="9" x2="9" y2="15" />
                                     <line x1="9" y1="9" x2="15" y2="15" />
                                 </svg>
                                 <div>
                                     <% errores.forEach(err=> { %>
-                                        <p><%= err %></p>
-                                    <% }) %>
+                                        <p>
+                                            <%= err %>
+                                        </p>
+                                        <% }) %>
                                 </div>
                             </div>
-                        <% } %>
+                            <% } %>
 
-                        <% if (empleadosActivos > 0) { %>
-                            <div class="alert alert--warning">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
-                                    <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
-                                    <line x1="12" y1="9" x2="12" y2="13" />
-                                    <line x1="12" y1="17" x2="12.01" y2="17" />
-                                </svg>
-                                <p><strong>Atención:</strong> Esta AFP tiene <%= empleadosActivos %> empleado(s) activo(s) afiliado(s). Los cambios afectarán las liquidaciones futuras.</p>
-                            </div>
-                        <% } %>
-
-                        <form action="/rrhh/admin/afp/<%= afp.id %>" method="POST" class="form-card" id="formAfp">
-
-                            <div class="form-card__section">
-                                <h2 class="form-card__section-title">Información Básica</h2>
-                                <div class="form-grid form-grid--2">
-                                    <div class="form-group">
-                                        <label class="form-label" for="codigo">Código AFP <span
-                                                class="form-label__req">*</span></label>
-                                        <input type="text" id="codigo" name="codigo" class="input" required
-                                            maxlength="10" value="<%= afp.codigo %>" style="text-transform: uppercase;" />
-                                        <span class="form-hint">Código oficial de la AFP (máx. 10 caracteres, mayúsculas)</span>
+                                <% if (empleadosActivos> 0) { %>
+                                    <div class="alert alert--warning">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                            width="18" height="18">
+                                            <path
+                                                d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                                            <line x1="12" y1="9" x2="12" y2="13" />
+                                            <line x1="12" y1="17" x2="12.01" y2="17" />
+                                        </svg>
+                                        <p><strong>Atención:</strong> Esta AFP tiene <%= empleadosActivos %> empleado(s)
+                                                activo(s) afiliado(s). Los cambios afectarán las liquidaciones futuras.
+                                        </p>
                                     </div>
+                                    <% } %>
 
-                                    <div class="form-group">
-                                        <label class="form-label" for="nombre">Nombre Completo <span
-                                                class="form-label__req">*</span></label>
-                                        <input type="text" id="nombre" name="nombre" class="input" required
-                                            maxlength="100" value="<%= afp.nombre %>" />
-                                        <span class="form-hint">Razón social completa de la AFP</span>
-                                    </div>
-                                </div>
-                            </div>
+                                        <form action="/rrhh/admin/afp/<%= afp.id %>" method="POST" class="form-card"
+                                            id="formAfp">
 
-                            <div class="form-card__section">
-                                <h2 class="form-card__section-title">Comisión y Descuentos</h2>
-                                
-                                <div class="alert alert--info" style="margin-bottom: var(--space-4);">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-                                        <circle cx="12" cy="12" r="10" />
-                                        <line x1="12" y1="16" x2="12" y2="12" />
-                                        <line x1="12" y1="8" x2="12.01" y2="8" />
-                                    </svg>
-                                    <p>La cotización obligatoria es fija en 10%. Solo debe ingresar la comisión variable según Superintendencia de Pensiones.</p>
-                                </div>
+                                            <div class="form-card__section">
+                                                <h2 class="form-card__section-title">Información Básica</h2>
+                                                <div class="form-grid form-grid--2">
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="codigo">Código AFP <span
+                                                                class="form-label__req">*</span></label>
+                                                        <input type="text" id="codigo" name="codigo" class="input"
+                                                            required maxlength="10" value="<%= afp.codigo %>"
+                                                            style="text-transform: uppercase;" />
+                                                        <span class="form-hint">Código oficial de la AFP (máx. 10
+                                                            caracteres, mayúsculas)</span>
+                                                    </div>
 
-                                <div class="form-grid form-grid--3">
-                                    <div class="form-group">
-                                        <label class="form-label" for="cotizacionBase">Cotización Obligatoria</label>
-                                        <div class="input input--readonly">10.00%</div>
-                                        <span class="form-hint">Fijo para todas las AFP</span>
-                                    </div>
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="nombre">Nombre Completo <span
+                                                                class="form-label__req">*</span></label>
+                                                        <input type="text" id="nombre" name="nombre" class="input"
+                                                            required maxlength="100" value="<%= afp.nombre %>" />
+                                                        <span class="form-hint">Razón social completa de la AFP</span>
+                                                    </div>
+                                                </div>
+                                            </div>
 
-                                    <div class="form-group">
-                                        <label class="form-label" for="comision">Comisión AFP (%) <span
-                                                class="form-label__req">*</span></label>
-                                        <input type="number" id="comision" name="comision" class="input" required
-                                            min="0" max="5" step="0.01" value="<%= afp.comision %>" />
-                                        <span class="form-hint">Comisión variable (0% - 5%)</span>
-                                    </div>
+                                            <div class="form-card__section">
+                                                <h2 class="form-card__section-title">Comisión y Descuentos</h2>
 
-                                    <div class="form-group">
-                                        <label class="form-label">Descuento Total</label>
-                                        <div class="input input--readonly afp-preview" id="descuentoTotal">
-                                            <%= (10 + afp.comision).toFixed(2) %>%
-                                        </div>
-                                        <span class="form-hint">10% + comisión</span>
-                                    </div>
-                                </div>
-                            </div>
+                                                <div class="alert alert--info" style="margin-bottom: var(--space-4);">
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                        stroke-width="2" width="16" height="16">
+                                                        <circle cx="12" cy="12" r="10" />
+                                                        <line x1="12" y1="16" x2="12" y2="12" />
+                                                        <line x1="12" y1="8" x2="12.01" y2="8" />
+                                                    </svg>
+                                                    <p>La cotización obligatoria es fija en 10%. Solo debe ingresar la
+                                                        comisión variable según Superintendencia de Pensiones.</p>
+                                                </div>
 
-                            <div class="form-card__section">
-                                <h2 class="form-card__section-title">Estado y Vigencia</h2>
-                                <div class="form-grid form-grid--3">
-                                    <div class="form-group">
-                                        <label class="form-label" for="estado">Estado <span
-                                                class="form-label__req">*</span></label>
-                                        <select id="estado" name="estado" class="input input--select" required>
-                                            <option value="activa" <%= afp.estado==='activa' ? 'selected' : '' %>>Activa</option>
-                                            <option value="inactiva" <%= afp.estado==='inactiva' ? 'selected' : '' %>>Inactiva</option>
-                                        </select>
-                                    </div>
+                                                <div class="form-grid form-grid--3">
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="cotizacionBase">Cotización
+                                                            Obligatoria</label>
+                                                        <div class="input input--readonly">10.00%</div>
+                                                        <span class="form-hint">Fijo para todas las AFP</span>
+                                                    </div>
 
-                                    <div class="form-group">
-                                        <label class="form-label" for="vigenciaDesde">Vigencia Desde</label>
-                                        <input type="date" id="vigenciaDesde" name="vigenciaDesde" class="input"
-                                            value="<%= afp.vigenciaDesde ? new Date(afp.vigenciaDesde).toISOString().split('T')[0] : '' %>" />
-                                        <span class="form-hint">Opcional</span>
-                                    </div>
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="comision">Comisión AFP (%) <span
+                                                                class="form-label__req">*</span></label>
+                                                        <input type="number" id="comision" name="comision" class="input"
+                                                            required min="0" max="5" step="0.01"
+                                                            value="<%= afp.comision %>" />
+                                                        <span class="form-hint">Comisión variable (0% - 5%)</span>
+                                                    </div>
 
-                                    <div class="form-group">
-                                        <label class="form-label" for="vigenciaHasta">Vigencia Hasta</label>
-                                        <input type="date" id="vigenciaHasta" name="vigenciaHasta" class="input"
-                                            value="<%= afp.vigenciaHasta ? new Date(afp.vigenciaHasta).toISOString().split('T')[0] : '' %>" />
-                                        <span class="form-hint">Opcional (dejar vacío si indefinida)</span>
-                                    </div>
-                                </div>
-                            </div>
+                                                    <div class="form-group">
+                                                        <label class="form-label">Descuento Total</label>
+                                                        <div class="input input--readonly afp-preview"
+                                                            id="descuentoTotal">
+                                                            <%= (10 + afp.comision).toFixed(2) %>%
+                                                        </div>
+                                                        <span class="form-hint">10% + comisión</span>
+                                                    </div>
+                                                </div>
+                                            </div>
 
-                            <div class="form-card__section">
-                                <h2 class="form-card__section-title">Información del Registro</h2>
-                                <div class="form-grid form-grid--3">
-                                    <div class="form-group">
-                                        <label class="form-label">ID del Sistema</label>
-                                        <div class="input input--readonly"><%= afp.id %></div>
-                                    </div>
+                                            <div class="form-card__section">
+                                                <h2 class="form-card__section-title">Estado y Vigencia</h2>
+                                                <div class="form-grid form-grid--3">
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="estado">Estado <span
+                                                                class="form-label__req">*</span></label>
+                                                        <select id="estado" name="estado" class="input input--select"
+                                                            required>
+                                                            <option value="activa" <%=afp.estado==='activa' ? 'selected'
+                                                                : '' %>>Activa</option>
+                                                            <option value="inactiva" <%=afp.estado==='inactiva'
+                                                                ? 'selected' : '' %>>Inactiva</option>
+                                                        </select>
+                                                    </div>
 
-                                    <div class="form-group">
-                                        <label class="form-label">Empleados Afiliados</label>
-                                        <div class="input input--readonly">
-                                            <%= totalEmpleados %> (<%= empleadosActivos %> activos)
-                                        </div>
-                                    </div>
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="vigenciaDesde">Vigencia
+                                                            Desde</label>
+                                                        <input type="date" id="vigenciaDesde" name="vigenciaDesde"
+                                                            class="input"
+                                                            value="<%= afp.vigenciaDesde ? new Date(afp.vigenciaDesde).toISOString().split('T')[0] : '' %>" />
+                                                        <span class="form-hint">Opcional</span>
+                                                    </div>
 
-                                    <div class="form-group">
-                                        <label class="form-label">Fecha Creación</label>
-                                        <div class="input input--readonly">
-                                            <%= new Date(afp.createdAt).toLocaleDateString('es-CL', { year: 'numeric', month: 'short', day: 'numeric' }) %>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                                                    <div class="form-group">
+                                                        <label class="form-label" for="vigenciaHasta">Vigencia
+                                                            Hasta</label>
+                                                        <input type="date" id="vigenciaHasta" name="vigenciaHasta"
+                                                            class="input"
+                                                            value="<%= afp.vigenciaHasta ? new Date(afp.vigenciaHasta).toISOString().split('T')[0] : '' %>" />
+                                                        <span class="form-hint">Opcional (dejar vacío si
+                                                            indefinida)</span>
+                                                    </div>
+                                                </div>
+                                            </div>
 
-                            <div class="form-card__actions">
-                                <a href="/rrhh/admin/afp" class="btn btn--ghost">Cancelar</a>
-                                <% if (empleadosActivos > 0 && afp.estado === 'activa') { %>
-                                    <button type="button" class="btn btn--danger" id="btnDesactivar">
-                                        Desactivar AFP
-                                    </button>
-                                <% } %>
-                                <button type="submit" class="btn btn--primary">Guardar Cambios</button>
-                            </div>
+                                            <div class="form-card__section">
+                                                <h2 class="form-card__section-title">Información del Registro</h2>
+                                                <div class="form-grid form-grid--3">
+                                                    <div class="form-group">
+                                                        <label class="form-label">ID del Sistema</label>
+                                                        <div class="input input--readonly">
+                                                            <%= afp.id %>
+                                                        </div>
+                                                    </div>
 
-                        </form>
+                                                    <div class="form-group">
+                                                        <label class="form-label">Empleados Afiliados</label>
+                                                        <div class="input input--readonly">
+                                                            <%= totalEmpleados %> (<%= empleadosActivos %> activos)
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="form-group">
+                                                        <label class="form-label">Fecha Creación</label>
+                                                        <div class="input input--readonly">
+                                                            <%= new Date(afp.createdAt).toLocaleDateString('es-CL', {
+                                                                year: 'numeric' , month: 'short' , day: 'numeric' }) %>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="form-card__actions">
+                                                <a href="/rrhh/admin/afp" class="btn btn--ghost">Cancelar</a>
+                                                <% if (empleadosActivos> 0 && afp.estado === 'activa') { %>
+                                                    <button type="button" class="btn btn--danger" id="btnDesactivar">
+                                                        Desactivar AFP
+                                                    </button>
+                                                    <% } %>
+                                                        <button type="submit" class="btn btn--primary">Guardar
+                                                            Cambios</button>
+                                            </div>
+
+                                        </form>
 
                     </main>
             </div>
+            <script type="module" src="/js/rrhh/admin-afp.js"></script>
     </body>
-    <script type="module" src="/js/rrhh/admin-afp.js"></script>
 
     </html>

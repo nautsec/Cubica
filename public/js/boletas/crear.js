@@ -62,43 +62,74 @@
     const tr = document.createElement('tr');
     tr.className = 'data-table__row';
 
-    // Usamos createElement + textContent para los inputs; innerHTML solo define
-    // la estructura estática (sin datos de usuario), cumpliendo la norma AGENTS.md.
-    tr.innerHTML = `
-      <td class="data-table__td">
-        <input class="input input--sm" type="text"
-          name="items[${i}][descripcion]"
-          placeholder="Descripción del producto o servicio" required />
-      </td>
-      <td class="data-table__td data-table__td--right">
-        <input class="input input--sm" type="number" min="1"
-          name="items[${i}][cantidad]" value="1"
-          data-field="cantidad" style="text-align:right" required />
-      </td>
-      <td class="data-table__td data-table__td--right">
-        <input class="input input--sm" type="number" min="0" step="1"
-          name="items[${i}][precioUnitario]" value="0"
-          data-field="precio" style="text-align:right" required />
-      </td>
-      <td class="data-table__td data-table__td--right data-table__td--mono"
-          data-field="importe">$0</td>
-      <td class="data-table__td data-table__td--actions">
-        <button type="button" class="btn-icon btn-eliminar"
-          title="Eliminar concepto" aria-label="Eliminar concepto">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-               stroke-width="2" width="14" height="14">
-            <polyline points="3 6 5 6 21 6"/>
-            <path d="M19 6l-1 14H6L5 6"/>
-            <path d="M10 11v6"/><path d="M14 11v6"/>
-            <path d="M9 6V4h6v2"/>
-          </svg>
-        </button>
-      </td>`;
+    // TD 1 — Descripción
+    const tdDesc = document.createElement('td');
+    tdDesc.className = 'data-table__td';
+    const inputDesc = document.createElement('input');
+    inputDesc.className = 'input input--sm';
+    inputDesc.type = 'text';
+    inputDesc.name = `items[${i}][descripcion]`;
+    inputDesc.placeholder = 'Descripción del producto o servicio';
+    inputDesc.required = true;
+    tdDesc.appendChild(inputDesc);
+
+    // TD 2 — Cantidad
+    const tdCantidad = document.createElement('td');
+    tdCantidad.className = 'data-table__td data-table__td--right';
+    const inputCantidad = document.createElement('input');
+    inputCantidad.className = 'input input--sm';
+    inputCantidad.type = 'number';
+    inputCantidad.min = '1';
+    inputCantidad.name = `items[${i}][cantidad]`;
+    inputCantidad.value = '1';
+    inputCantidad.dataset.field = 'cantidad';
+    inputCantidad.style.textAlign = 'right';
+    inputCantidad.required = true;
+    tdCantidad.appendChild(inputCantidad);
+
+    // TD 3 — Precio unitario
+    const tdPrecio = document.createElement('td');
+    tdPrecio.className = 'data-table__td data-table__td--right';
+    const inputPrecio = document.createElement('input');
+    inputPrecio.className = 'input input--sm';
+    inputPrecio.type = 'number';
+    inputPrecio.min = '0';
+    inputPrecio.step = '1';
+    inputPrecio.name = `items[${i}][precioUnitario]`;
+    inputPrecio.value = '0';
+    inputPrecio.dataset.field = 'precio';
+    inputPrecio.style.textAlign = 'right';
+    inputPrecio.required = true;
+    tdPrecio.appendChild(inputPrecio);
+
+    // TD 4 — Importe calculado
+    const tdImporte = document.createElement('td');
+    tdImporte.className = 'data-table__td data-table__td--right data-table__td--mono';
+    tdImporte.dataset.field = 'importe';
+    tdImporte.textContent = '$0';
+
+    // TD 5 — Botón eliminar con SVG estático
+    const tdAcciones = document.createElement('td');
+    tdAcciones.className = 'data-table__td data-table__td--actions';
+    const btnEliminar = document.createElement('button');
+    btnEliminar.type = 'button';
+    btnEliminar.className = 'btn-icon btn-eliminar';
+    btnEliminar.title = 'Eliminar concepto';
+    btnEliminar.setAttribute('aria-label', 'Eliminar concepto');
+    // SVG es markup estático sin datos de usuario — uso de innerHTML permitido
+    btnEliminar.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>';
+    tdAcciones.appendChild(btnEliminar);
+
+    tr.appendChild(tdDesc);
+    tr.appendChild(tdCantidad);
+    tr.appendChild(tdPrecio);
+    tr.appendChild(tdImporte);
+    tr.appendChild(tdAcciones);
 
     tr.querySelectorAll('input[data-field]').forEach((input) => {
       input.addEventListener('input', recalcular);
     });
-    tr.querySelector('.btn-eliminar')?.addEventListener('click', () => {
+    btnEliminar.addEventListener('click', () => {
       tr.remove();
       recalcular();
     });

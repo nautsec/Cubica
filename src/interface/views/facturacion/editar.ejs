@@ -167,7 +167,7 @@
 
                                 <!-- Datos iniciales de ítems para JS -->
                                 <script id="itemsData" type="application/json">
-<%- JSON.stringify(factura.items ?? []).replace(/</g, '\\u003c').replace(/>/g, '\\u003e') %>
+<%= JSON.stringify(factura.items ?? []).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026') %>
                                 </script>
 
                     </main>

@@ -207,34 +207,34 @@
 
                     </main>
             </div>
-    </body>
 
-    <script type="module">
-        const overlay = document.getElementById('modalNuevaIntegracion');
-        document.getElementById('btnNuevaIntegracion')?.addEventListener('click', function () {
-            overlay?.classList.add('modal-overlay--visible');
-        });
-        document.getElementById('modalCerrar')?.addEventListener('click', function () {
-            overlay?.classList.remove('modal-overlay--visible');
-        });
-        document.getElementById('modalCancelar')?.addEventListener('click', function () {
-            overlay?.classList.remove('modal-overlay--visible');
-        });
-        overlay?.addEventListener('click', function (e) {
-            if (e.target === overlay) overlay.classList.remove('modal-overlay--visible');
-        });
-
-        document.getElementById('btnCopiarApiKey')?.addEventListener('click', function () {
-            const val = document.getElementById('apiKeyValue');
-            if (val) {
-                navigator.clipboard.writeText(val.textContent.trim()).then(function () {
-                    document.getElementById('btnCopiarApiKey').textContent = '¡Copiado!';
-                    setTimeout(function () {
-                        document.getElementById('btnCopiarApiKey').textContent = 'Copiar';
-                    }, 2000);
+            <script type="module">
+                const overlay = document.getElementById('modalNuevaIntegracion');
+                document.getElementById('btnNuevaIntegracion')?.addEventListener('click', function () {
+                    overlay?.classList.add('modal-overlay--visible');
                 });
-            }
-        });
-    </script>
+                document.getElementById('modalCerrar')?.addEventListener('click', function () {
+                    overlay?.classList.remove('modal-overlay--visible');
+                });
+                document.getElementById('modalCancelar')?.addEventListener('click', function () {
+                    overlay?.classList.remove('modal-overlay--visible');
+                });
+                overlay?.addEventListener('click', function (e) {
+                    if (e.target === overlay) overlay.classList.remove('modal-overlay--visible');
+                });
+
+                document.getElementById('btnCopiarApiKey')?.addEventListener('click', function () {
+                    const val = document.getElementById('apiKeyValue');
+                    if (val) {
+                        navigator.clipboard.writeText(val.textContent.trim()).then(function () {
+                            document.getElementById('btnCopiarApiKey').textContent = '¡Copiado!';
+                            setTimeout(function () {
+                                document.getElementById('btnCopiarApiKey').textContent = 'Copiar';
+                            }, 2000);
+                        });
+                    }
+                });
+            </script>
+    </body>
 
     </html>

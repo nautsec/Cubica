@@ -7,14 +7,15 @@ export class CrearPlantilla {
   }
 
   /**
-   * @param {{ tipo: string, nombre: string, contenidoEjs: string, activa?: boolean }} dto
+   * @param {{ tipo: string, nombre: string, contenidoEjs?: string, rutaOdt?: string, activa?: boolean }} dto
    * @returns {Promise<{ plantilla: import('../../domain/admin/PlantillaDocumento.js').PlantillaDocumento|null, errores: string[] }>}
    */
   async ejecutar(dto) {
     const plantilla = new PlantillaDocumento({
       tipo: dto.tipo,
       nombre: dto.nombre,
-      contenidoEjs: dto.contenidoEjs,
+      contenidoEjs: dto.contenidoEjs ?? null,
+      rutaOdt: dto.rutaOdt ?? null,
       esDefault: false,
       activa: dto.activa !== false,
     });

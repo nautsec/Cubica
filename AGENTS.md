@@ -83,3 +83,13 @@ eventBus.subscribe('FacturaPagada', async (event) => {
 ```
 
 **Beneficios:** Desacoplamiento completo, testing independiente, mejor escalabilidad.
+
+---
+
+### Atomicidad Parcial: Inventario → RegistrarMovimiento
+**Ubicación:** `src/application/inventario/RegistrarMovimiento.js`  
+**Estado:** Aceptable para v1.x, mejorar en v2.0  
+
+`productoRepo.guardar()` y `movimientoRepo.guardar()` son llamadas secuenciales sin transacción compartida. Si la segunda falla, el stock queda actualizado sin registro de movimiento.
+
+**Mejora propuesta (v2.0):** Implementar patrón **Unit of Work** o pasar `sequelize.transaction` como contexto a los repositorios.

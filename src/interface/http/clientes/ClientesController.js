@@ -1,3 +1,4 @@
+import ejs from 'ejs';
 import { CrearCliente } from '../../../application/clientes/CrearCliente.js';
 import { ListarClientes } from '../../../application/clientes/ListarClientes.js';
 import { ObtenerCliente } from '../../../application/clientes/ObtenerCliente.js';
@@ -18,18 +19,26 @@ import { SequelizeFacturaRepository } from '../../../infrastructure/repositories
 import { SequelizeProyectoRepository } from '../../../infrastructure/repositories/SequelizeProyectoRepository.js';
 import { SequelizeOportunidadRepository } from '../../../infrastructure/repositories/SequelizeOportunidadRepository.js';
 import { SequelizeCotizacionRepository } from '../../../infrastructure/repositories/SequelizeCotizacionRepository.js';
+import { SequelizePlantillaRepository } from '../../../infrastructure/repositories/SequelizePlantillaRepository.js';
+import { SequelizeEmpresaRepository } from '../../../infrastructure/repositories/SequelizeEmpresaRepository.js';
+import { ObtenerEmpresa } from '../../../application/admin/ObtenerEmpresa.js';
+import { GuardarDocumento } from '../../../application/documentos/GuardarDocumento.js';
+import { SequelizeDocumentoRepository } from '../../../infrastructure/repositories/SequelizeDocumentoRepository.js';
 
 const repo = new SequelizeClienteRepository();
 const facturaRepo = new SequelizeFacturaRepository();
 const proyectoRepo = new SequelizeProyectoRepository();
 const oportunidadRepo = new SequelizeOportunidadRepository();
 const cotizacionRepo = new SequelizeCotizacionRepository();
+const plantillaRepo = new SequelizePlantillaRepository();
+const obtenerEmpresa = new ObtenerEmpresa(new SequelizeEmpresaRepository());
+const guardarDocumento = new GuardarDocumento(new SequelizeDocumentoRepository());
 
 const listarClientes = new ListarClientes(repo);
 const crearCliente = new CrearCliente(repo);
 const obtenerCliente = new ObtenerCliente(repo, facturaRepo, proyectoRepo);
 const actualizarCliente = new ActualizarCliente(repo);
-const eliminarCliente = new EliminarCliente(repo);
+const eliminarCliente = new EliminarCliente(repo, facturaRepo, proyectoRepo);
 
 const crearOportunidad = new CrearOportunidad(oportunidadRepo, repo);
 const actualizarOportunidad = new ActualizarOportunidad(oportunidadRepo);
@@ -41,7 +50,7 @@ const actualizarCotizacion = new ActualizarCotizacion(cotizacionRepo);
 const listarCotizaciones = new ListarCotizaciones(cotizacionRepo);
 const obtenerCotizacion = new ObtenerCotizacion(cotizacionRepo);
 const cambiarEstadoCotizacion = new CambiarEstadoCotizacion(cotizacionRepo);
-const convertirCotizacionAFactura = new ConvertirCotizacionAFactura(cotizacionRepo, repo);
+const convertirCotizacionAFactura = new ConvertirCotizacionAFactura(cotizacionRepo, repo, facturaRepo);
 
 const BREADCRUMB_BASE = [{ label: 'Dashboard', href: '/dashboard' }, { label: 'Clientes', href: '/clientes' }];
 const EXTRA_CSS = ['/css/clientes.css'];
@@ -395,5 +404,94 @@ export const convertirCotizacion = async (req, res) => {
     res.redirect('/facturacion');
   } catch (err) {
     res.status(422).json({ error: err.message });
+  }
+};
+
+// ── Imprimir cotización con plantilla ───────────────────────────────────────
+
+export const imprimirCotizacion = async (req, res) => {
+  try {
+    const cotizacion = await obtenerCotizacion.ejecutar(req.params.id);
+    if (!cotizacion) {
+      return res.status(404).send('<p style="font-family:sans-serif;color:red">Cotización no encontrada.</p>');
+    }
+    const [empresa, cliente] = await Promise.all([
+      obtenerEmpresa.ejecutar(),
+      repo.buscarPorId(cotizacion.clienteId),
+    ]);
+
+    const plantillas = await plantillaRepo.listar();
+    const plantilla = plantillas.find((p) => p.tipo === 'cotizacion' && p.esDefault && p.activa)
+      ?? plantillas.find((p) => p.tipo === 'cotizacion' && p.activa);
+
+    if (!plantilla) {
+      return res.status(404).send(`
+        <html><body style="font-family:sans-serif;padding:2rem">
+          <h2>Sin plantilla configurada</h2>
+          <p>No hay ninguna plantilla activa de tipo <strong>cotizacion</strong>.</p>
+          <p>Ve a <a href="/admin/plantillas">Administración → Plantillas</a> para crear una.</p>
+        </body></html>
+      `);
+    }
+
+    const datos = {
+      empresa: {
+        nombre: empresa?.nombre ?? '',
+        rut: empresa?.rut ?? '',
+        giro: empresa?.giro ?? '',
+        direccion: empresa?.direccion ?? '',
+        ciudad: empresa?.ciudad ?? '',
+        comuna: empresa?.comuna ?? '',
+        region: empresa?.region ?? null,
+        telefono: empresa?.telefono ?? null,
+        email: empresa?.email ?? '',
+        logoUrl: empresa?.logoUrl ?? null,
+        sitioWeb: empresa?.sitioWeb ?? null,
+        representanteLegal: empresa?.representanteLegal ?? null,
+      },
+      cotizacion: {
+        numero: cotizacion.numero,
+        fecha: new Date(cotizacion.fecha).toLocaleDateString('es-CL'),
+        fechaVencimiento: cotizacion.fechaVencimiento
+          ? new Date(cotizacion.fechaVencimiento).toLocaleDateString('es-CL')
+          : null,
+        estado: cotizacion.estado,
+        notas: cotizacion.notas ?? '',
+      },
+      cliente: {
+        nombre: cliente?.nombre ?? '',
+        rut: cliente?.rut ?? '',
+        email: cliente?.email ?? '',
+        telefono: cliente?.telefono ?? '',
+        direccion: cliente?.direccion ?? '',
+        comuna: cliente?.comuna ?? '',
+      },
+      lineas: cotizacion.lineas.map((l) => ({
+        descripcion: l.descripcion,
+        cantidad: l.cantidad,
+        precioUnitario: l.precioUnitario,
+        descuento: l.descuento ?? 0,
+        subtotalLinea: l.subtotalLinea,
+      })),
+      subtotal: cotizacion.subtotal,
+      iva: cotizacion.iva,
+      total: cotizacion.total,
+    };
+
+    const html = ejs.render(plantilla.contenidoEjs, datos, { escape: (s) => String(s ?? '') });
+    // Persistir documento generado (fire-and-forget)
+    guardarDocumento.ejecutar({
+      tipo: 'cotizacion',
+      referenciaId: cotizacion.id,
+      referenciaNombre: `Cotización ${cotizacion.numero}`,
+      contenidoHtml: html,
+      generadoPor: req.session?.usuario?.id ?? null,
+    }).catch((e) => console.error('[guardarDocumento cotizacion]', e.message));
+    res.send(html);
+  } catch (err) {
+    console.error('[imprimir cotizacion]', err.message);
+    res.status(500).send(
+      `<pre style="font-family:monospace;color:red;padding:1rem">Error al generar la impresión:\n${err.message}</pre>`
+    );
   }
 };

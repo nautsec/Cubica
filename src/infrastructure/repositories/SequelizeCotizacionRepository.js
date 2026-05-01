@@ -16,8 +16,7 @@ export class SequelizeCotizacionRepository extends ICotizacionRepository {
   }
 
   async guardar(cotizacion) {
-    const transaction = await sequelize.transaction();
-    try {
+    return sequelize.transaction(async (transaction) => {
       let modelo;
       if (cotizacion.id) {
         await CotizacionModel.update(
@@ -66,12 +65,8 @@ export class SequelizeCotizacionRepository extends ICotizacionRepository {
         { transaction }
       );
 
-      await transaction.commit();
       return this.#toEntity(modelo, lineasCreadas);
-    } catch (err) {
-      await transaction.rollback();
-      throw err;
-    }
+    });
   }
 
   async buscarPorId(id) {

@@ -9,7 +9,8 @@
                         <div class="page-header">
                             <div>
                                 <h1 class="page-header__title">Administrar AFP</h1>
-                                <span class="page-header__subtitle">Gestión de Administradoras de Fondos de Pensiones</span>
+                                <span class="page-header__subtitle">Gestión de Administradoras de Fondos de
+                                    Pensiones</span>
                             </div>
                             <% if (locals.usuario?.rol==='administracion' ) { %>
                                 <a href="/rrhh/admin/afp/nueva" class="btn btn--primary">
@@ -47,12 +48,15 @@
 
                         <!-- Información del sistema -->
                         <div class="alert alert--info" style="margin-bottom: var(--space-5);">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18"
+                                height="18">
                                 <circle cx="12" cy="12" r="10" />
                                 <line x1="12" y1="16" x2="12" y2="12" />
                                 <line x1="12" y1="8" x2="12.01" y2="8" />
                             </svg>
-                            <p><strong>Cotización obligatoria AFP:</strong> 10% del sueldo imponible + comisión variable según AFP. La comisión se actualiza mensualmente según la Superintendencia de Pensiones.</p>
+                            <p><strong>Cotización obligatoria AFP:</strong> 10% del sueldo imponible + comisión variable
+                                según AFP. La comisión se actualiza mensualmente según la Superintendencia de Pensiones.
+                            </p>
                         </div>
 
                         <!-- Tabla -->
@@ -86,40 +90,44 @@
                                             <% } else { %>
                                                 <% afps.forEach(afp=> { %>
                                                     <% const totalDescuento=(10 + afp.comision).toFixed(2); %>
-                                                    <tr class="data-table__row"
-                                                        data-search="<%= afp.codigo.toLowerCase() %> <%= afp.nombre.toLowerCase() %>">
-                                                        <td class="data-table__td data-table__td--mono">
-                                                            <%= afp.codigo %>
-                                                        </td>
-                                                        <td class="data-table__td">
-                                                            <a href="/rrhh/admin/afp/<%= afp.id %>/editar" class="link">
-                                                                <%= afp.nombre %>
-                                                            </a>
-                                                        </td>
-                                                        <td class="data-table__td data-table__td--right">
-                                                            <span class="afp-cotizacion">10.00%</span>
-                                                        </td>
-                                                        <td class="data-table__td data-table__td--right">
-                                                            <span class="afp-comision afp-comision--<%= afp.comision < 1 ? 'baja' : afp.comision < 1.5 ? 'media' : 'alta' %>">
-                                                                <%= afp.comision.toFixed(2) %>%
-                                                            </span>
-                                                        </td>
-                                                        <td class="data-table__td data-table__td--right">
-                                                            <strong><%= totalDescuento %>%</strong>
-                                                        </td>
-                                                        <td class="data-table__td">
-                                                            <span
-                                                                class="badge badge--<%= afp.estado === 'activa' ? 'green' : 'red' %>">
-                                                                <%= afp.estado==='activa' ? 'Activa' : 'Inactiva' %>
-                                                            </span>
-                                                        </td>
-                                                        <td class="data-table__td data-table__td--actions">
-                                                            <a href="/rrhh/admin/afp/<%= afp.id %>/editar"
-                                                                class="btn btn--ghost btn--sm">Editar</a>
-                                                        </td>
-                                                    </tr>
-                                                    <% }) %>
-                                                        <% } %>
+                                                        <tr class="data-table__row"
+                                                            data-search="<%= afp.codigo.toLowerCase() %> <%= afp.nombre.toLowerCase() %>">
+                                                            <td class="data-table__td data-table__td--mono">
+                                                                <%= afp.codigo %>
+                                                            </td>
+                                                            <td class="data-table__td">
+                                                                <a href="/rrhh/admin/afp/<%= afp.id %>/editar"
+                                                                    class="link">
+                                                                    <%= afp.nombre %>
+                                                                </a>
+                                                            </td>
+                                                            <td class="data-table__td data-table__td--right">
+                                                                <span class="afp-cotizacion">10.00%</span>
+                                                            </td>
+                                                            <td class="data-table__td data-table__td--right">
+                                                                <span
+                                                                    class="afp-comision afp-comision--<%= afp.comision < 1 ? 'baja' : afp.comision < 1.5 ? 'media' : 'alta' %>">
+                                                                    <%= afp.comision.toFixed(2) %>%
+                                                                </span>
+                                                            </td>
+                                                            <td class="data-table__td data-table__td--right">
+                                                                <strong>
+                                                                    <%= totalDescuento %>%
+                                                                </strong>
+                                                            </td>
+                                                            <td class="data-table__td">
+                                                                <span
+                                                                    class="badge badge--<%= afp.estado === 'activa' ? 'green' : 'red' %>">
+                                                                    <%= afp.estado==='activa' ? 'Activa' : 'Inactiva' %>
+                                                                </span>
+                                                            </td>
+                                                            <td class="data-table__td data-table__td--actions">
+                                                                <a href="/rrhh/admin/afp/<%= afp.id %>/editar"
+                                                                    class="btn btn--ghost btn--sm">Editar</a>
+                                                            </td>
+                                                        </tr>
+                                                        <% }) %>
+                                                            <% } %>
                                     </tbody>
                                 </table>
                             </div>
@@ -127,7 +135,7 @@
 
                     </main>
             </div>
+            <script type="module" src="/js/rrhh/admin-afp.js"></script>
     </body>
-    <script type="module" src="/js/rrhh/admin-afp.js"></script>
 
     </html>

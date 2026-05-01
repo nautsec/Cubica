@@ -16,6 +16,8 @@
                                 <span class="status-badge status-badge--<%= boleta.estado %> status-badge--lg">
                                     <%= boleta.estado==='pagado' ? 'Emitida' : boleta.estado %>
                                 </span>
+                                <a href="/boletas/<%= boleta.id %>/imprimir" target="_blank"
+                                    class="btn btn--secondary">🖨 Imprimir / PDF</a>
                                 <a href="/boletas" class="btn btn--ghost">← Volver</a>
                             </div>
                         </div>

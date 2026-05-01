@@ -18,6 +18,7 @@ import {
   detalleCotizacion,
   cambiarEstadoCotizacionHandler,
   convertirCotizacion,
+  imprimirCotizacion,
 } from './ClientesController.js';
 import { requireRol } from '../middleware/authMiddleware.js';
 
@@ -40,6 +41,7 @@ router.get('/cotizaciones', listaCotizaciones);
 router.get('/cotizaciones/crear', requireRol('administracion', 'comercial'), formularioCrearCotizacion);
 router.post('/cotizaciones', requireRol('administracion', 'comercial'), crearCotizacionHandler);
 router.get('/cotizaciones/:id', detalleCotizacion);
+router.get('/cotizaciones/:id/imprimir', imprimirCotizacion);
 router.post('/cotizaciones/:id/estado', requireRol('administracion', 'comercial'), cambiarEstadoCotizacionHandler);
 router.post('/cotizaciones/:id/convertir', requireRol('administracion', 'comercial'), convertirCotizacion);
 

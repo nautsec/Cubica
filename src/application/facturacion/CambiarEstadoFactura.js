@@ -50,11 +50,15 @@ export class CambiarEstadoFactura {
       throw new Error(`Acción no válida: ${accion}. Use 'pagar' o 'anular'.`);
     }
 
-    await this.facturaRepo.guardar(factura);
-
+    // NOTA: el asiento se genera ANTES de persistir el estado de la factura.
+    // Si falla la creación del asiento, la factura no queda en estado inconsistente.
+    // Si falla el guardar de la factura después del asiento, el asiento queda huérfano
+    // (menos crítico que una factura pagada sin respaldo contable).
     if (accion === 'pagar') {
       await this.#generarAsientoPago(factura);
     }
+
+    await this.facturaRepo.guardar(factura);
 
     return factura;
   }

@@ -3,16 +3,18 @@
  * Crea un borrador de factura a partir de una cotización aceptada.
  * Comunicación inter-agente: @Clientes → @Facturación
  */
-import FacturaModel from '../../infrastructure/database/models/FacturaModel.js';
+import { Factura } from '../../domain/facturacion/Factura.js';
 
 export class ConvertirCotizacionAFactura {
   /**
    * @param {import('../../domain/clientes/ICotizacionRepository.js').ICotizacionRepository} cotizacionRepo
    * @param {import('../../domain/clientes/IClienteRepository.js').IClienteRepository} clienteRepo
+   * @param {import('../../domain/facturacion/IFacturaRepository.js').IFacturaRepository} facturaRepo
    */
-  constructor(cotizacionRepo, clienteRepo) {
+  constructor(cotizacionRepo, clienteRepo, facturaRepo) {
     this.cotizacionRepo = cotizacionRepo;
     this.clienteRepo = clienteRepo;
+    this.facturaRepo = facturaRepo;
   }
 
   /** @param {string|number} cotizacionId */
@@ -39,11 +41,7 @@ export class ConvertirCotizacionAFactura {
     const fechaVencimiento = new Date(hoy);
     fechaVencimiento.setDate(fechaVencimiento.getDate() + 30);
 
-    // Generar número de factura temporal (el módulo de facturación lo reasignará)
-    const numeroTemp = `BORR-${cotizacion.numero}`;
-
-    const factura = await FacturaModel.create({
-      numero: numeroTemp,
+    const factura = new Factura({
       clienteId: cliente.id,
       clienteNombre: cliente.nombre,
       items,
@@ -54,6 +52,12 @@ export class ConvertirCotizacionAFactura {
       notas: `Generada desde cotización ${cotizacion.numero}`,
     });
 
-    return factura;
+    const facturaGuardada = await this.facturaRepo.guardar(factura);
+
+    // Marcar la cotización como convertida para evitar duplicados
+    cotizacion.cambiarEstado('convertida');
+    await this.cotizacionRepo.guardar(cotizacion);
+
+    return facturaGuardada;
   }
 }

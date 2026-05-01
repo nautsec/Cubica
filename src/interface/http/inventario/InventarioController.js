@@ -10,7 +10,7 @@ const productoRepo = new SequelizeProductoRepository();
 const movimientoRepo = new SequelizeMovimientoRepository();
 
 const listarProductos = new ListarProductos(productoRepo);
-const crearProducto = new CrearProducto(productoRepo);
+const crearProducto = new CrearProducto(productoRepo, movimientoRepo);
 const actualizarProducto = new ActualizarProducto(productoRepo);
 const obtenerProducto = new ObtenerProducto(productoRepo, movimientoRepo);
 const registrarMovimiento = new RegistrarMovimiento(productoRepo, movimientoRepo);

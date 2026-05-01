@@ -8,7 +8,7 @@ export class ActualizarPlantilla {
 
   /**
    * @param {number} id
-   * @param {{ tipo?: string, nombre?: string, contenidoEjs?: string, activa?: boolean }} dto
+   * @param {{ tipo?: string, nombre?: string, contenidoEjs?: string, rutaOdt?: string, activa?: boolean }} dto
    * @returns {Promise<{ plantilla: import('../../domain/admin/PlantillaDocumento.js').PlantillaDocumento|null, errores: string[] }>}
    */
   async ejecutar(id, dto) {
@@ -27,6 +27,7 @@ export class ActualizarPlantilla {
       tipo: candidata.tipo,
       nombre: candidata.nombre,
       contenidoEjs: candidata.contenidoEjs,
+      rutaOdt: candidata.rutaOdt,
       activa: candidata.activa,
     });
 

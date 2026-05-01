@@ -14,6 +14,10 @@
                                 </span>
                             </div>
                             <div class="page-header__actions">
+                                <a href="/admin/plantillas/<%= plantilla.id %>/preview" target="_blank"
+                                    class="btn btn--outline">
+                                    Ver PDF de prueba
+                                </a>
                                 <a href="/admin/plantillas" class="btn btn--outline">Cancelar</a>
                             </div>
                         </div>
@@ -30,90 +34,95 @@
                             </div>
                             <% } %>
 
-                                <div class="plantilla-split">
-                                    <!-- Editor -->
-                                    <div class="plantilla-split__editor">
-                                        <form class="admin-form" action="/admin/plantillas/<%= plantilla.id %>/editar"
-                                            method="POST" novalidate id="formPlantilla">
+                                <div class="admin-form-card">
+                                    <form class="admin-form" action="/admin/plantillas/<%= plantilla.id %>/editar"
+                                        method="POST" enctype="multipart/form-data" novalidate id="formPlantilla">
 
-                                            <div class="admin-form__section">
-                                                <div class="admin-form__row">
-                                                    <div class="admin-form__field">
-                                                        <label class="label" for="tipo">Tipo de documento *</label>
-                                                        <select class="input" id="tipo" name="tipo" required>
-                                                            <option value="factura" <%=plantilla.tipo==='factura'
-                                                                ? 'selected' : '' %>>Factura</option>
-                                                            <option value="nota_de_venta"
-                                                                <%=plantilla.tipo==='nota_de_venta' ? 'selected' : '' %>
-                                                                >Nota de venta</option>
-                                                            <option value="presupuesto"
-                                                                <%=plantilla.tipo==='presupuesto' ? 'selected' : '' %>
-                                                                >Presupuesto</option>
-                                                        </select>
-                                                    </div>
-                                                    <div class="admin-form__field admin-form__field--lg">
-                                                        <label class="label" for="nombre">Nombre de la plantilla
-                                                            *</label>
-                                                        <input class="input" type="text" id="nombre" name="nombre"
-                                                            value="<%= plantilla.nombre %>" maxlength="100" required />
-                                                    </div>
+                                        <div class="admin-form__section">
+                                            <div class="admin-form__row">
+                                                <div class="admin-form__field">
+                                                    <label class="label" for="tipo">Tipo de documento *</label>
+                                                    <select class="input" id="tipo" name="tipo" required>
+                                                        <option value="factura" <%=plantilla.tipo==='factura'
+                                                            ? 'selected' : '' %>>Factura electrónica (DTE 33)</option>
+                                                        <option value="boleta" <%=plantilla.tipo==='boleta' ? 'selected'
+                                                            : '' %>>Boleta electrónica (DTE 39)</option>
+                                                        <option value="cotizacion" <%=plantilla.tipo==='cotizacion'
+                                                            ? 'selected' : '' %>>Cotización comercial</option>
+                                                        <option value="orden_compra" <%=plantilla.tipo==='orden_compra'
+                                                            ? 'selected' : '' %>>Orden de compra</option>
+                                                        <option value="liquidacion_sueldo"
+                                                            <%=plantilla.tipo==='liquidacion_sueldo' ? 'selected' : ''
+                                                            %>>Liquidación de sueldo</option>
+                                                        <option value="nota_de_venta"
+                                                            <%=plantilla.tipo==='nota_de_venta' ? 'selected' : '' %>
+                                                            >Nota de venta</option>
+                                                        <option value="presupuesto" <%=plantilla.tipo==='presupuesto'
+                                                            ? 'selected' : '' %>>Presupuesto</option>
+                                                    </select>
                                                 </div>
-
-                                                <div class="admin-form__row">
-                                                    <div class="admin-form__field admin-form__field--full">
-                                                        <label class="label" for="contenidoEjs">Contenido EJS *</label>
-                                                        <textarea class="input admin-form__textarea" id="contenidoEjs"
-                                                            name="contenidoEjs" rows="24" required
-                                                            spellcheck="false"><%= plantilla.contenidoEjs %></textarea>
-                                                        <span class="field-hint">Variables disponibles:
-                                                            <code>empresa</code>
-                                                            (nombre, rut, giro, direccion, ciudad, comuna, email),
-                                                            <code>factura</code> (numero, clienteNombre, fechaEmision,
-                                                            fechaVencimiento, estado, notas),
-                                                            <code>items</code> (descripcion, cantidad, precioUnitario),
-                                                            <code>subtotal</code>, <code>iva</code>, <code>total</code>.
-                                                            Nunca use <code>&lt;%- %&gt;</code> con datos del
-                                                            usuario.</span>
-                                                    </div>
-                                                </div>
-
-                                                <div class="admin-form__row">
-                                                    <div class="admin-form__field">
-                                                        <label class="label label--checkbox">
-                                                            <input type="checkbox" name="activa" value="on"
-                                                                <%=plantilla.activa ? 'checked' : '' %> />
-                                                            Plantilla activa
-                                                        </label>
-                                                    </div>
+                                                <div class="admin-form__field admin-form__field--lg">
+                                                    <label class="label" for="nombre">Nombre de la plantilla *</label>
+                                                    <input class="input" type="text" id="nombre" name="nombre"
+                                                        value="<%= plantilla.nombre %>" maxlength="100" required />
                                                 </div>
                                             </div>
 
-                                            <div class="admin-form__actions">
-                                                <a href="/admin/plantillas" class="btn btn--outline">Cancelar</a>
-                                                <button class="btn btn--primary" type="submit">Actualizar
-                                                    plantilla</button>
+                                            <div class="admin-form__row">
+                                                <div class="admin-form__field admin-form__field--full">
+                                                    <label class="label" for="archivoOdt">
+                                                        Reemplazar archivo ODT
+                                                        <span class="label__optional">(opcional — deja vacío para
+                                                            mantener el actual)</span>
+                                                    </label>
+                                                    <% if (plantilla.rutaOdt) { %>
+                                                        <div class="field-hint field-hint--info"
+                                                            style="margin-bottom:0.5rem">
+                                                            Archivo actual guardado en disco. Sube uno nuevo solo si
+                                                            quieres reemplazarlo.
+                                                        </div>
+                                                        <% } %>
+                                                            <input class="input" type="file" id="archivoOdt"
+                                                                name="archivoOdt" accept=".odt" />
+                                                            <span class="field-hint">
+                                                                Solo archivos <strong>.odt</strong> (máx. 10 MB).
+                                                                Variables disponibles:
+                                                                <code>{d.empresa.nombre}</code>,
+                                                                <code>{d.empresa.rut}</code>,
+                                                                <code>{d.factura.numero}</code>,
+                                                                <code>{d.factura.clienteNombre}</code>,
+                                                                <code>{d.factura.fechaEmision}</code>,
+                                                                <code>{d.factura.fechaVencimiento}</code>,
+                                                                <code>{d.subtotal}</code>, <code>{d.iva}</code>,
+                                                                <code>{d.total}</code>.
+                                                                Tabla de ítems: <code>{d.items[i].descripcion}</code>,
+                                                                <code>{d.items[i].cantidad}</code>,
+                                                                <code>{d.items[i].precioUnitario}</code>.
+                                                            </span>
+                                                </div>
                                             </div>
 
-                                        </form>
-                                    </div>
-
-                                    <!-- Vista previa -->
-                                    <div class="plantilla-split__preview">
-                                        <div class="plantilla-split__preview-header">
-                                            <span class="plantilla-split__preview-title">Vista previa</span>
-                                            <button type="button" id="btn-preview" class="btn btn--sm btn--outline">
-                                                ↻ Actualizar vista previa
-                                            </button>
+                                            <div class="admin-form__row">
+                                                <div class="admin-form__field">
+                                                    <label class="label label--checkbox">
+                                                        <input type="checkbox" name="activa" value="on"
+                                                            <%=plantilla.activa ? 'checked' : '' %> />
+                                                        Plantilla activa
+                                                    </label>
+                                                </div>
+                                            </div>
                                         </div>
-                                        <iframe id="iframePreview" class="plantilla-split__iframe"
-                                            src="/admin/plantillas/<%= plantilla.id %>/preview"
-                                            title="Vista previa de la plantilla"></iframe>
-                                    </div>
+
+                                        <div class="admin-form__actions">
+                                            <a href="/admin/plantillas" class="btn btn--outline">Cancelar</a>
+                                            <button class="btn btn--primary" type="submit">Actualizar plantilla</button>
+                                        </div>
+
+                                    </form>
                                 </div>
 
                     </main>
             </div>
     </body>
-    <script type="module" src="/js/admin/plantillas.js" defer></script>
 
     </html>

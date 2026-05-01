@@ -1,10 +1,13 @@
-import FacturaModel from '../../infrastructure/database/models/FacturaModel.js';
-import ProyectoModel from '../../infrastructure/database/models/ProyectoModel.js';
-
 export class EliminarCliente {
-  /** @param {import('../../domain/clientes/IClienteRepository.js').IClienteRepository} repo */
-  constructor(repo) {
+  /**
+   * @param {import('../../domain/clientes/IClienteRepository.js').IClienteRepository} repo
+   * @param {import('../../domain/facturacion/IFacturaRepository.js').IFacturaRepository} facturaRepo
+   * @param {import('../../domain/proyectos/IProyectoRepository.js').IProyectoRepository} proyectoRepo
+   */
+  constructor(repo, facturaRepo, proyectoRepo) {
     this.repo = repo;
+    this.facturaRepo = facturaRepo;
+    this.proyectoRepo = proyectoRepo;
   }
 
   /**
@@ -17,8 +20,8 @@ export class EliminarCliente {
     if (!cliente) throw new Error('Cliente no encontrado');
 
     const [totalFacturas, totalProyectos] = await Promise.all([
-      FacturaModel.count({ where: { clienteId: id } }),
-      ProyectoModel.count({ where: { clienteId: id } }),
+      this.facturaRepo.contarPorClienteId(id),
+      this.proyectoRepo.contarPorClienteId(id),
     ]);
 
     if (totalFacturas > 0 || totalProyectos > 0) {

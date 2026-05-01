@@ -1,3 +1,4 @@
+import ejs from 'ejs';
 import { CrearEmpleado } from '../../../application/rrhh/CrearEmpleado.js';
 import { ListarEmpleados } from '../../../application/rrhh/ListarEmpleados.js';
 import { ObtenerEmpleado } from '../../../application/rrhh/ObtenerEmpleado.js';
@@ -14,6 +15,11 @@ import { SequelizeLiquidacionRepository } from '../../../infrastructure/reposito
 // Integración previsión social
 import { SequelizeAfpRepository } from '../../../infrastructure/repositories/SequelizeAfpRepository.js';
 import { SequelizeIsapreRepository } from '../../../infrastructure/repositories/SequelizeIsapreRepository.js';
+import { SequelizePlantillaRepository } from '../../../infrastructure/repositories/SequelizePlantillaRepository.js';
+import { SequelizeEmpresaRepository } from '../../../infrastructure/repositories/SequelizeEmpresaRepository.js';
+import { ObtenerEmpresa } from '../../../application/admin/ObtenerEmpresa.js';
+import { GuardarDocumento } from '../../../application/documentos/GuardarDocumento.js';
+import { SequelizeDocumentoRepository } from '../../../infrastructure/repositories/SequelizeDocumentoRepository.js';
 import { ListarAfps } from '../../../application/rrhh/ListarAfps.js';
 import { ListarIsapres } from '../../../application/rrhh/ListarIsapres.js';
 
@@ -35,6 +41,9 @@ const obtenerLiquidacion = new ObtenerLiquidacion(liquidacionRepo);
 const cambiarEstadoLiquidacion = new CambiarEstadoLiquidacion(liquidacionRepo);
 const listarAfps = new ListarAfps(afpRepo);
 const listarIsapres = new ListarIsapres(isapreRepo);
+const plantillaRepo = new SequelizePlantillaRepository();
+const obtenerEmpresa = new ObtenerEmpresa(new SequelizeEmpresaRepository());
+const guardarDocumento = new GuardarDocumento(new SequelizeDocumentoRepository());
 
 const BREADCRUMB_BASE = [
   { label: 'Dashboard', href: '/dashboard' },
@@ -440,4 +449,97 @@ export const cambiarEstadoLiquidacionPost = async (req, res) => {
     { fechaPago: fechaPago || null },
   );
   res.redirect(`/rrhh/liquidaciones/${req.params.liquidacionId}`);
+};
+
+// ── Imprimir liquidación con plantilla ───────────────────────────────────────
+
+export const imprimirLiquidacion = async (req, res) => {
+  try {
+    const liq = await obtenerLiquidacion.ejecutar(req.params.liquidacionId);
+    if (!liq) {
+      return res.status(404).send('<p style="font-family:sans-serif;color:red">Liquidación no encontrada.</p>');
+    }
+    const empresa = await obtenerEmpresa.ejecutar();
+
+    const plantillas = await plantillaRepo.listar();
+    const plantilla = plantillas.find((p) => p.tipo === 'liquidacion_sueldo' && p.esDefault && p.activa)
+      ?? plantillas.find((p) => p.tipo === 'liquidacion_sueldo' && p.activa);
+
+    if (!plantilla) {
+      return res.status(404).send(`
+        <html><body style="font-family:sans-serif;padding:2rem">
+          <h2>Sin plantilla configurada</h2>
+          <p>No hay ninguna plantilla activa de tipo <strong>liquidacion_sueldo</strong>.</p>
+          <p>Ve a <a href="/admin/plantillas">Administración → Plantillas</a> para crear una.</p>
+        </body></html>
+      `);
+    }
+
+    const fmt = (v) => Number(v).toLocaleString('es-CL', { maximumFractionDigits: 0 });
+    const periodoLabel = String(liq.periodo).slice(0, 4) + '-' + String(liq.periodo).slice(4, 6);
+
+    const datos = {
+      empresa: {
+        nombre: empresa?.nombre ?? '',
+        rut: empresa?.rut ?? '',
+        giro: empresa?.giro ?? '',
+        direccion: empresa?.direccion ?? '',
+        ciudad: empresa?.ciudad ?? '',
+        comuna: empresa?.comuna ?? '',
+        region: empresa?.region ?? null,
+        telefono: empresa?.telefono ?? null,
+        email: empresa?.email ?? '',
+        logoUrl: empresa?.logoUrl ?? null,
+        sitioWeb: empresa?.sitioWeb ?? null,
+        representanteLegal: empresa?.representanteLegal ?? null,
+      },
+      liquidacion: {
+        periodo: periodoLabel,
+        empleadoNombre: liq.empleado?.nombreCompleto ?? `Empleado #${liq.empleadoId}`,
+        empleadoRut: liq.empleado?.rut ?? '',
+        empleadoCargo: liq.empleado?.cargo ?? '',
+        estado: liq.estado,
+        fechaPago: liq.fechaPago ?? null,
+        notas: liq.notas ?? '',
+        sueldoBase: liq.sueldoBase,
+        diasTrabajados: liq.diasTrabajados,
+        diasHabiles: liq.diasHabiles,
+        horasExtra: liq.horasExtra,
+        valorHoraExtra: liq.valorHoraExtra,
+        bonoProduccion: liq.bonoProduccion,
+        bonoAsistencia: liq.bonoAsistencia,
+        otrosHaberes: liq.otrosHaberes,
+        montoAfp: liq.montoAfp,
+        tasaAfp: liq.tasaAfp,
+        montoSalud: liq.montoSalud,
+        tasaSalud: liq.tasaSalud,
+        montoImpuesto: liq.montoImpuesto,
+        otrosDescuentos: liq.otrosDescuentos,
+        totalHaberes: liq.totalHaberes,
+        totalDescuentos: liq.totalDescuentos,
+        montoLiquido: liq.montoLiquido,
+        // Versiones formateadas (CLP sin decimales)
+        sueldoBaseFmt: fmt(liq.sueldoBase),
+        totalHaberesFmt: fmt(liq.totalHaberes),
+        totalDescuentosFmt: fmt(liq.totalDescuentos),
+        montoLiquidoFmt: fmt(liq.montoLiquido),
+      },
+    };
+
+    const html = ejs.render(plantilla.contenidoEjs, datos, { escape: (s) => String(s ?? '') });
+    // Persistir documento generado (fire-and-forget)
+    guardarDocumento.ejecutar({
+      tipo: 'liquidacion_sueldo',
+      referenciaId: liq.id,
+      referenciaNombre: `Liquidación ${liq.empleado?.nombreCompleto ?? `#${liq.empleadoId}`} ${periodoLabel}`,
+      contenidoHtml: html,
+      generadoPor: req.session?.usuario?.id ?? null,
+    }).catch((e) => console.error('[guardarDocumento liquidacion]', e.message));
+    res.send(html);
+  } catch (err) {
+    console.error('[imprimir liquidacion]', err.message);
+    res.status(500).send(
+      `<pre style="font-family:monospace;color:red;padding:1rem">Error al generar la impresión:\n${err.message}</pre>`
+    );
+  }
 };

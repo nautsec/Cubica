@@ -8,6 +8,77 @@ versionado según [SemVer](https://semver.org/lang/es/).
 
 ---
 
+## [2.3.0] - 2026-05-01
+
+### Added
+
+**Módulo Documentos — Repositorio Documental**
+- Nuevo módulo `documentos` con arquitectura hexagonal completa (domain, application, infrastructure, interface).
+- Entidad `DocumentoGenerado` con validación de tipos (`factura`, `boleta`, `cotizacion`, `orden_compra`, `liquidacion_sueldo`).
+- Puerto `IDocumentoRepository` con métodos `guardar`, `listar`, `buscarPorId`, `buscarPorReferencia`.
+- Use cases: `GuardarDocumento` (fire-and-forget, silent-failure), `ListarDocumentos`, `ObtenerDocumento`.
+- Migración `20260501_000050_crear-tabla-documentos-generados`: tabla `documentos_generados` con índices por tipo+referencia y fecha.
+- Modelo Sequelize `DocumentoGeneradoModel` con mapeo camelCase ↔ snake_case.
+- Repositorio `SequelizeDocumentoRepository` con listado paginado (sin `contenidoHtml` por rendimiento).
+- Controlador `DocumentosController` con rutas `GET /documentos` (listado con filtro por tipo) y `GET /documentos/:id` (reproduce el HTML guardado).
+- Vista `documentos/lista.ejs`: tabla con filtro por tipo, paginación y enlace al documento origen.
+- Enlace **Documentos** agregado al sidebar para todos los roles.
+
+**Sistema de Plantillas — Tipos extendidos**
+- `PlantillaDocumento`: `TIPOS_VALIDOS` ampliados a 7 tipos: `factura`, `boleta`, `cotizacion`, `orden_compra`, `liquidacion_sueldo`, `nota_de_venta`, `presupuesto`.
+- Vistas de Plantillas (crear/editar/lista) actualizadas con los nuevos tipos y etiquetas descriptivas.
+
+**Botones de Impresión — Vistas de Detalle**
+- Botón "Imprimir / PDF" agregado en las vistas de detalle de: Boletas, Cotizaciones, Órdenes de Compra y Liquidaciones de Sueldo.
+- Cada controlador `imprimir` ahora persiste el HTML generado en `documentos_generados` de forma no-bloqueante.
+
+**Órdenes de Compra — Selector de Productos**
+- Formulario de creación de OC con buscador de productos del inventario integrado.
+- Autocompletado de precio unitario al seleccionar un producto.
+
+### Fixed
+
+**OC → Inventario: Actualización de Stock**
+- `CambiarEstadoOrdenCompra`: al marcar una OC como `recibida`, se descuenta automáticamente el stock de cada ítem usando `RegistrarMovimiento` (tipo `entrada`).
+- `CrearProducto` y `InventarioController`: correcciones menores de validación.
+
+**Gastos → Proyectos: Vinculación de Costos**
+- `CrearGasto`: al registrar un gasto vinculado a un proyecto, se actualiza el costo real del proyecto.
+- `ObtenerProyecto` y `ProyectosController`: vista de detalle incluye gastos asociados con totales actualizados.
+
+**Liquidaciones de Sueldo — Vista de Detalle**
+- Vista `rrhh/liquidaciones/detalle.ejs` refactorizada con layout BEM completo, desglose de haberes y descuentos, y botón de impresión.
+
+---
+
+## [2.2.0] - 2026-04-21
+
+### Added
+
+**Plantillas ODT — Integración Carbone**
+- Soporte para plantillas de documentos en formato ODT como alternativa a EJS, procesadas con Carbone y exportadas a PDF.
+- Integración de `carbone ^3.8.2` y `multer ^2.1.1` como nuevas dependencias de producción.
+- Upload de archivos ODT vía Multer con validación de extensión `.odt` y límite de 10 MB.
+- Entidad `PlantillaDocumento` actualizada: campo `formato` auto-detectado (`ejs` | `odt`), nueva propiedad `rutaOdt`.
+- `AdminController` ampliado con rutas de subida y renderizado ODT (Carbone) y rutas EJS existentes.
+- Migración `20260421_000049_plantillas-soporte-odt`: columna `ruta_odt VARCHAR(500) NULL` en `plantillas_documentos`; `contenido_ejs` pasa a nullable para compatibilidad ODT.
+- Vistas de plantillas (crear/editar/lista) actualizadas con selector de formato y campo de carga de archivo ODT.
+
+### Fixed
+
+**Mejoras de UX — Múltiples módulos**
+- Vistas de RRHH (AFP, Isapres, asistencia, empleados, edición) refactorizadas con estilos BEM consistentes.
+- Vistas de Proyectos (crear/editar) con formularios mejorados.
+- Vista de Gastos — Órdenes de compra: formulario de creación actualizado.
+- Correcciones menores en vistas de Facturación, Boletas, Inventario, Integraciones y Clientes.
+
+**Correcciones de Casos de Uso**
+- `ConvertirCotizacionAFactura`: corrección de lógica de conversión.
+- `EliminarCliente`: validaciones adicionales.
+- `CambiarEstadoFactura`: ajuste en flujo de cambio de estado.
+
+---
+
 ## [2.1.0] - 2026-04-21
 
 ### Added
