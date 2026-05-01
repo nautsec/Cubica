@@ -4,7 +4,7 @@ import {
   listaAsistenciaGlobal, listaAsistencia, formularioRegistrarAsistencia, registrarAsistenciaPost,
   listaLiquidacionesGlobal, listaLiquidacionesEmpleado,
   formularioGenerarLiquidacion, generarLiquidacionPost,
-  detalleLiquidacion, cambiarEstadoLiquidacionPost,
+  detalleLiquidacion, cambiarEstadoLiquidacionPost, imprimirLiquidacion,
 } from './RrhhController.js';
 import {
   listaAfps, formularioCrearAfp, crearAfpPost, formularioEditarAfp, actualizarAfpPost,
@@ -28,6 +28,7 @@ router.get('/asistencia', listaAsistenciaGlobal);
 // ── Liquidaciones globales (deben ir antes de /:id) ─────────────────────────
 router.get('/liquidaciones', listaLiquidacionesGlobal);
 router.get('/liquidaciones/:liquidacionId', detalleLiquidacion);
+router.get('/liquidaciones/:liquidacionId/imprimir', imprimirLiquidacion);
 router.post('/liquidaciones/:liquidacionId/estado', requireRol('administracion', 'contador', 'rrhh'), cambiarEstadoLiquidacionPost);
 
 // ── Administración de Previsión (AFP e Isapres) ──────────────────────────────

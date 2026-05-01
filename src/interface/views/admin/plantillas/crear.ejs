@@ -38,7 +38,17 @@
                                                     <select class="input" id="tipo" name="tipo" required>
                                                         <option value="">— Seleccione —</option>
                                                         <option value="factura" <%=locals.body?.tipo==='factura'
-                                                            ? 'selected' : '' %>>Factura</option>
+                                                            ? 'selected' : '' %>>Factura electrónica (DTE 33)</option>
+                                                        <option value="boleta" <%=locals.body?.tipo==='boleta'
+                                                            ? 'selected' : '' %>>Boleta electrónica (DTE 39)</option>
+                                                        <option value="cotizacion" <%=locals.body?.tipo==='cotizacion'
+                                                            ? 'selected' : '' %>>Cotización comercial</option>
+                                                        <option value="orden_compra"
+                                                            <%=locals.body?.tipo==='orden_compra' ? 'selected' : '' %>
+                                                            >Orden de compra</option>
+                                                        <option value="liquidacion_sueldo"
+                                                            <%=locals.body?.tipo==='liquidacion_sueldo' ? 'selected'
+                                                            : '' %>>Liquidación de sueldo</option>
                                                         <option value="nota_de_venta"
                                                             <%=locals.body?.tipo==='nota_de_venta' ? 'selected' : '' %>
                                                             >Nota de venta</option>
@@ -61,27 +71,53 @@
                                                         accept=".odt" required />
                                                     <span class="field-hint">
                                                         Solo archivos <strong>.odt</strong> (máx. 10 MB). Crea tu
-                                                        plantilla
-                                                        en LibreOffice Writer y usa las variables entre llaves.<br>
-                                                        Variables disponibles:
+                                                        plantilla en LibreOffice Writer y usa las variables entre
+                                                        llaves.<br>
+                                                        <strong>Variables comunes:</strong>
                                                         <code>{d.empresa.nombre}</code>, <code>{d.empresa.rut}</code>,
                                                         <code>{d.empresa.giro}</code>,
                                                         <code>{d.empresa.direccion}</code>,
                                                         <code>{d.empresa.comuna}</code>,
-                                                        <code>{d.empresa.ciudad}</code>,
+                                                        <code>{d.empresa.ciudad}</code>.<br>
+                                                        <strong>Factura/Boleta:</strong>
                                                         <code>{d.factura.numero}</code>,
                                                         <code>{d.factura.clienteNombre}</code>,
                                                         <code>{d.factura.clienteRut}</code>,
                                                         <code>{d.factura.fechaEmision}</code>,
-                                                        <code>{d.factura.fechaVencimiento}</code>,
-                                                        <code>{d.factura.notas}</code>,
-                                                        <code>{d.subtotal}</code>, <code>{d.iva}</code>,
-                                                        <code>{d.total}</code>.<br>
-                                                        Para la tabla de ítems, en una fila de tabla usa:
-                                                        <code>{d.items[i].descripcion}</code>,
+                                                        <code>{d.factura.notas}</code>, <code>{d.subtotal}</code>,
+                                                        <code>{d.iva}</code>, <code>{d.total}</code>.
+                                                        Ítems: <code>{d.items[i].descripcion}</code>,
                                                         <code>{d.items[i].cantidad}</code>,
-                                                        <code>{d.items[i].precioUnitario}</code> — Carbone repite la
-                                                        fila automáticamente.
+                                                        <code>{d.items[i].precioUnitario}</code>.<br>
+                                                        <strong>Cotización:</strong>
+                                                        <code>{d.cotizacion.numero}</code>,
+                                                        <code>{d.cotizacion.fecha}</code>,
+                                                        <code>{d.cliente.nombre}</code>, <code>{d.cliente.rut}</code>,
+                                                        <code>{d.subtotal}</code>, <code>{d.iva}</code>,
+                                                        <code>{d.total}</code>.
+                                                        Líneas: <code>{d.lineas[i].descripcion}</code>,
+                                                        <code>{d.lineas[i].cantidad}</code>,
+                                                        <code>{d.lineas[i].precioUnitario}</code>.<br>
+                                                        <strong>Orden de compra:</strong>
+                                                        <code>{d.orden.numero}</code>,
+                                                        <code>{d.orden.fechaEmision}</code>,
+                                                        <code>{d.orden.proveedor.razonSocial}</code>,
+                                                        <code>{d.montoNeto}</code>,
+                                                        <code>{d.montoIva}</code>, <code>{d.montoTotal}</code>.
+                                                        Líneas: <code>{d.lineas[i].descripcion}</code>,
+                                                        <code>{d.lineas[i].cantidad}</code>,
+                                                        <code>{d.lineas[i].precioUnitario}</code>.<br>
+                                                        <strong>Liquidación de sueldo:</strong>
+                                                        <code>{d.liquidacion.periodo}</code>,
+                                                        <code>{d.liquidacion.empleadoNombre}</code>,
+                                                        <code>{d.liquidacion.empleadoRut}</code>,
+                                                        <code>{d.liquidacion.sueldoBase}</code>,
+                                                        <code>{d.liquidacion.totalHaberes}</code>,
+                                                        <code>{d.liquidacion.totalDescuentos}</code>,
+                                                        <code>{d.liquidacion.montoLiquido}</code>,
+                                                        <code>{d.liquidacion.montoAfp}</code>,
+                                                        <code>{d.liquidacion.montoSalud}</code>,
+                                                        <code>{d.liquidacion.montoImpuesto}</code>.
                                                     </span>
                                                 </div>
                                             </div>

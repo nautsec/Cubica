@@ -3,11 +3,13 @@ export class ObtenerProyecto {
    * @param {import('../../domain/proyectos/IProyectoRepository.js').IProyectoRepository} proyectoRepo
    * @param {import('../../domain/proyectos/ITareaRepository.js').ITareaRepository} tareaRepo
    * @param {import('../../domain/facturacion/IFacturaRepository.js').IFacturaRepository} facturaRepo
+   * @param {import('../../domain/gastos/IGastoRepository.js').IGastoRepository} [gastoRepo]
    */
-  constructor(proyectoRepo, tareaRepo, facturaRepo) {
+  constructor(proyectoRepo, tareaRepo, facturaRepo, gastoRepo = null) {
     this.proyectoRepo = proyectoRepo;
     this.tareaRepo = tareaRepo;
     this.facturaRepo = facturaRepo;
+    this.gastoRepo = gastoRepo;
   }
 
   /** @param {string|number} id */
@@ -31,17 +33,29 @@ export class ObtenerProyecto {
       montoFacturado = facturas.reduce((sum, f) => sum + f.calcularTotal(), 0);
     }
 
+    // Sumar gastos reales vinculados al proyecto (Brecha #4)
+    let gastos = [];
+    let costoGastos = 0;
+    if (this.gastoRepo) {
+      gastos = await this.gastoRepo.listar({ proyectoId: Number(id) });
+      costoGastos = gastos.reduce((sum, g) => sum + g.montoTotal, 0);
+    }
+
+    // costoReal = gastos reales de BD + mano de obra de tareas
+    const costoRealTotal = costoGastos + costoManoObra;
     const { saldo, pctEjecucion } = proyecto.calcularSaldo(montoFacturado, costoManoObra);
 
     return {
       proyecto,
       tareas,
       facturas,
+      gastos,
       financiero: {
         presupuesto: proyecto.presupuesto,
         montoFacturado,
         costoManoObra,
-        costoReal: proyecto.costoReal,
+        costoGastos,
+        costoReal: costoRealTotal,
         saldo,
         pctEjecucion,
       },

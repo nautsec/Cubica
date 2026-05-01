@@ -11,6 +11,8 @@ import { SequelizeAsientoRepository } from '../../../infrastructure/repositories
 import { SequelizePlantillaRepository } from '../../../infrastructure/repositories/SequelizePlantillaRepository.js';
 import { SequelizeEmpresaRepository } from '../../../infrastructure/repositories/SequelizeEmpresaRepository.js';
 import { ObtenerEmpresa } from '../../../application/admin/ObtenerEmpresa.js';
+import { GuardarDocumento } from '../../../application/documentos/GuardarDocumento.js';
+import { SequelizeDocumentoRepository } from '../../../infrastructure/repositories/SequelizeDocumentoRepository.js';
 import { ListarClientes } from '../../../application/clientes/ListarClientes.js';
 
 const repo = new SequelizeFacturaRepository();
@@ -255,6 +257,7 @@ export const editar = async (req, res) => {
 
 const plantillaRepo = new SequelizePlantillaRepository();
 const obtenerEmpresa = new ObtenerEmpresa(new SequelizeEmpresaRepository());
+const guardarDocumento = new GuardarDocumento(new SequelizeDocumentoRepository());
 
 export const imprimir = async (req, res) => {
   try {
@@ -319,6 +322,14 @@ export const imprimir = async (req, res) => {
     };
 
     const html = ejs.render(plantilla.contenidoEjs, datos, { escape: (s) => String(s ?? '') });
+    // Persistir documento generado (fire-and-forget)
+    guardarDocumento.ejecutar({
+      tipo: 'factura',
+      referenciaId: factura.id,
+      referenciaNombre: `Factura ${factura.numero}`,
+      contenidoHtml: html,
+      generadoPor: req.session?.usuario?.id ?? null,
+    }).catch((e) => console.error('[guardarDocumento factura]', e.message));
     res.send(html);
   } catch (err) {
     console.error('[imprimir factura]', err.message);

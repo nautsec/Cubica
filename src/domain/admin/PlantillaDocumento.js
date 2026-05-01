@@ -6,12 +6,24 @@
  *   - 'odt'  → archivo ODT en disco (rutaOdt), procesado por Carbone → PDF
  *
  * Tipos soportados:
- *   factura      → DTE tipo 33 (Factura electrónica)
- *   nota_de_venta
- *   presupuesto
+ *   factura           → DTE tipo 33 (Factura electrónica)
+ *   boleta            → DTE tipo 39 (Boleta electrónica)
+ *   cotizacion        → Cotización comercial (módulo Clientes)
+ *   orden_compra      → Orden de Compra (módulo Gastos)
+ *   liquidacion_sueldo → Liquidación de remuneraciones (módulo RRHH)
+ *   nota_de_venta     → Nota de venta interna
+ *   presupuesto       → Presupuesto interno
  */
 export class PlantillaDocumento {
-  static TIPOS_VALIDOS = ['factura', 'nota_de_venta', 'presupuesto'];
+  static TIPOS_VALIDOS = [
+    'factura',
+    'boleta',
+    'cotizacion',
+    'orden_compra',
+    'liquidacion_sueldo',
+    'nota_de_venta',
+    'presupuesto',
+  ];
   static FORMATOS_VALIDOS = ['ejs', 'odt'];
 
   constructor({ id, tipo, nombre, contenidoEjs, rutaOdt, esDefault, activa }) {

@@ -57,7 +57,14 @@
                                                         </td>
                                                         <td class="data-table__td">
                                                             <span class="badge badge--blue">
-                                                                <%= p.tipo.replace(/_/g, ' ' ) %>
+                                                                <% const tipoLabel={ factura: 'Factura (DTE 33)' ,
+                                                                    boleta: 'Boleta (DTE 39)' , cotizacion: 'Cotización'
+                                                                    , orden_compra: 'Orden de Compra' ,
+                                                                    liquidacion_sueldo: 'Liquidación Sueldo' ,
+                                                                    nota_de_venta: 'Nota de Venta' ,
+                                                                    presupuesto: 'Presupuesto' , }; %>
+                                                                    <%= tipoLabel[p.tipo] ?? p.tipo.replace(/_/g, ' ' )
+                                                                        %>
                                                             </span>
                                                         </td>
                                                         <td class="data-table__td">

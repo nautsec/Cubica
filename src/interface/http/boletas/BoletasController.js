@@ -1,13 +1,22 @@
+import ejs from 'ejs';
 import { CrearBoleta } from '../../../application/boletas/CrearBoleta.js';
 import { ListarBoletas } from '../../../application/boletas/ListarBoletas.js';
 import { ObtenerBoleta } from '../../../application/boletas/ObtenerBoleta.js';
 import { AnularBoleta } from '../../../application/boletas/AnularBoleta.js';
 import { SequelizeBoletaRepository } from '../../../infrastructure/repositories/SequelizeBoletaRepository.js';
 import { SequelizeClienteRepository } from '../../../infrastructure/repositories/SequelizeClienteRepository.js';
+import { SequelizePlantillaRepository } from '../../../infrastructure/repositories/SequelizePlantillaRepository.js';
+import { SequelizeEmpresaRepository } from '../../../infrastructure/repositories/SequelizeEmpresaRepository.js';
+import { ObtenerEmpresa } from '../../../application/admin/ObtenerEmpresa.js';
+import { GuardarDocumento } from '../../../application/documentos/GuardarDocumento.js';
+import { SequelizeDocumentoRepository } from '../../../infrastructure/repositories/SequelizeDocumentoRepository.js';
 import { ListarClientes } from '../../../application/clientes/ListarClientes.js';
 
 const repo = new SequelizeBoletaRepository();
 const clienteRepo = new SequelizeClienteRepository();
+const plantillaRepo = new SequelizePlantillaRepository();
+const obtenerEmpresa = new ObtenerEmpresa(new SequelizeEmpresaRepository());
+const guardarDocumento = new GuardarDocumento(new SequelizeDocumentoRepository());
 const listarBoletas = new ListarBoletas(repo);
 const crearBoleta = new CrearBoleta(repo);
 const obtenerBoleta = new ObtenerBoleta(repo);
@@ -139,6 +148,86 @@ export const detalle = async (req, res) => {
   } catch (err) {
     console.error('[boletas/detalle]', err.message);
     res.status(404).render('404', { title: 'Boleta no encontrada' });
+  }
+};
+
+// ── Imprimir boleta con plantilla ───────────────────────────────────────────
+
+export const imprimir = async (req, res) => {
+  try {
+    const boleta = await obtenerBoleta.ejecutar(req.params.id);
+    const empresa = await obtenerEmpresa.ejecutar();
+
+    const plantillas = await plantillaRepo.listar();
+    const plantilla = plantillas.find((p) => p.tipo === 'boleta' && p.esDefault && p.activa)
+      ?? plantillas.find((p) => p.tipo === 'boleta' && p.activa);
+
+    if (!plantilla) {
+      return res.status(404).send(`
+        <html><body style="font-family:sans-serif;padding:2rem">
+          <h2>Sin plantilla configurada</h2>
+          <p>No hay ninguna plantilla activa de tipo <strong>boleta</strong>.</p>
+          <p>Ve a <a href="/admin/plantillas">Administración → Plantillas</a> para crear una.</p>
+        </body></html>
+      `);
+    }
+
+    const total = boleta.calcularTotal();
+    const iva = boleta.calcularIva();
+    const neto = boleta.calcularNeto();
+
+    const datos = {
+      empresa: {
+        nombre: empresa?.nombre ?? '',
+        rut: empresa?.rut ?? '',
+        giro: empresa?.giro ?? '',
+        direccion: empresa?.direccion ?? '',
+        ciudad: empresa?.ciudad ?? '',
+        comuna: empresa?.comuna ?? '',
+        region: empresa?.region ?? null,
+        telefono: empresa?.telefono ?? null,
+        email: empresa?.email ?? '',
+        logoUrl: empresa?.logoUrl ?? null,
+        sitioWeb: empresa?.sitioWeb ?? null,
+        representanteLegal: empresa?.representanteLegal ?? null,
+      },
+      boleta: {
+        numero: boleta.numero,
+        clienteNombre: boleta.clienteNombre,
+        clienteRut: boleta.rutReceptor
+          ? `${boleta.rutReceptor}-${boleta.dvReceptor}`
+          : null,
+        estado: boleta.estado,
+        fechaEmision: new Date(boleta.fechaEmision).toLocaleDateString('es-CL'),
+        notas: boleta.notas ?? '',
+        tipoDte: boleta.tipoDte,
+        folioDte: boleta.folioDte,
+      },
+      items: boleta.items.map((item) => ({
+        descripcion: item.descripcion,
+        cantidad: item.cantidad,
+        precioUnitario: item.precioUnitario,
+      })),
+      neto,
+      iva,
+      total,
+    };
+
+    const html = ejs.render(plantilla.contenidoEjs, datos, { escape: (s) => String(s ?? '') });
+    // Persistir documento generado (fire-and-forget, no interrumpe la respuesta)
+    guardarDocumento.ejecutar({
+      tipo: 'boleta',
+      referenciaId: boleta.id,
+      referenciaNombre: `Boleta ${boleta.numero}`,
+      contenidoHtml: html,
+      generadoPor: req.session?.usuario?.id ?? null,
+    }).catch((e) => console.error('[guardarDocumento boleta]', e.message));
+    res.send(html);
+  } catch (err) {
+    console.error('[imprimir boleta]', err.message);
+    res.status(500).send(
+      `<pre style="font-family:monospace;color:red;padding:1rem">Error al generar la impresión:\n${err.message}</pre>`
+    );
   }
 };
 

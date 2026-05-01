@@ -84,15 +84,29 @@
                                         <table class="table" id="tabla-lineas">
                                             <thead>
                                                 <tr>
-                                                    <th style="width:50%">Descripción</th>
-                                                    <th style="width:12%">Cantidad</th>
-                                                    <th style="width:18%">Precio Unitario (neto)</th>
+                                                    <th style="width:22%">Producto (opcional)</th>
+                                                    <th style="width:32%">Descripción</th>
+                                                    <th style="width:10%">Cantidad</th>
+                                                    <th style="width:16%">Precio Unitario (neto)</th>
                                                     <th style="width:15%">Subtotal</th>
                                                     <th style="width:5%"></th>
                                                 </tr>
                                             </thead>
                                             <tbody id="lineas-body">
                                                 <tr class="linea-row">
+                                                    <td>
+                                                        <select name="lineas[productoId]"
+                                                            class="form-select linea-producto">
+                                                            <option value="">— Sin producto —</option>
+                                                            <% productos.forEach(p=> { %>
+                                                                <option value="<%= p.id %>"
+                                                                    data-nombre="<%= p.nombre %>"
+                                                                    data-precio="<%= p.precioCompra %>">
+                                                                    <%= p.nombre %> (<%= p.codigo %>)
+                                                                </option>
+                                                                <% }) %>
+                                                        </select>
+                                                    </td>
                                                     <td><input type="text" name="lineas[descripcion]" class="form-input"
                                                             placeholder="Descripción del ítem" required></td>
                                                     <td><input type="number" name="lineas[cantidad]"
@@ -144,12 +158,43 @@
             </div>
 
             <script type="module">
+                // Catálogo de productos embebido (datos de servidor, no variables de usuario en innerHTML)
+                const PRODUCTOS = [
+                    <% productos.forEach((p, i) => { %>
+                    { id: <%= p.id %>, nombre: <% - JSON.stringify(p.nombre) %>, codigo: <% - JSON.stringify(p.codigo) %>, precio: <%= p.precioCompra %> } <%= i < productos.length - 1 ? ',' : '' %>
+                    <% }) %>
+                ];
+
                 const body = document.getElementById('lineas-body');
                 const btnAgregar = document.getElementById('btn-agregar-linea');
+
+                function crearSelectProducto() {
+                    const sel = document.createElement('select');
+                    sel.name = 'lineas[productoId]';
+                    sel.className = 'form-select linea-producto';
+
+                    const opt0 = document.createElement('option');
+                    opt0.value = '';
+                    opt0.textContent = '— Sin producto —';
+                    sel.appendChild(opt0);
+
+                    PRODUCTOS.forEach((p) => {
+                        const opt = document.createElement('option');
+                        opt.value = p.id;
+                        opt.dataset.nombre = p.nombre;
+                        opt.dataset.precio = p.precio;
+                        opt.textContent = p.nombre + ' (' + p.codigo + ')';
+                        sel.appendChild(opt);
+                    });
+                    return sel;
+                }
 
                 function nuevaFila() {
                     const fila = document.createElement('tr');
                     fila.className = 'linea-row';
+
+                    const tdProducto = document.createElement('td');
+                    tdProducto.appendChild(crearSelectProducto());
 
                     const tdDesc = document.createElement('td');
                     const inputDesc = document.createElement('input');
@@ -192,6 +237,7 @@
                     btnEliminar.textContent = '✕';
                     tdEliminar.appendChild(btnEliminar);
 
+                    fila.appendChild(tdProducto);
                     fila.appendChild(tdDesc);
                     fila.appendChild(tdCant);
                     fila.appendChild(tdPrecio);
@@ -218,6 +264,23 @@
                 }
 
                 btnAgregar.addEventListener('click', nuevaFila);
+
+                // Autocompletar descripción y precio al elegir producto
+                body.addEventListener('change', (e) => {
+                    if (e.target.classList.contains('linea-producto')) {
+                        const fila = e.target.closest('.linea-row');
+                        const opt = e.target.selectedOptions[0];
+                        if (opt && opt.value) {
+                            const inputDesc = fila.querySelector('[name="lineas[descripcion]"]');
+                            const inputPrecio = fila.querySelector('.linea-precio');
+                            if (!inputDesc.value) inputDesc.value = opt.dataset.nombre;
+                            if (inputPrecio.value === '0' || !inputPrecio.value) {
+                                inputPrecio.value = opt.dataset.precio;
+                            }
+                            actualizarTotales();
+                        }
+                    }
+                });
 
                 body.addEventListener('click', (e) => {
                     if (e.target.classList.contains('btn-eliminar-linea')) {

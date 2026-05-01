@@ -69,7 +69,14 @@
                                     </span>
                                 </div>
                                 <div class="proyecto-resumen__card">
-                                    <span class="proyecto-resumen__label">Costo real adicional</span>
+                                    <span class="proyecto-resumen__label">Gastos vinculados</span>
+                                    <span class="proyecto-resumen__value">
+                                        $<%= financiero.costoGastos.toLocaleString('es-CL', { minimumFractionDigits: 0
+                                            }) %>
+                                    </span>
+                                </div>
+                                <div class="proyecto-resumen__card">
+                                    <span class="proyecto-resumen__label">Costo real total</span>
                                     <span class="proyecto-resumen__value">
                                         $<%= financiero.costoReal.toLocaleString('es-CL', { minimumFractionDigits: 0 })
                                             %>

@@ -44,7 +44,16 @@
                                                     <label class="label" for="tipo">Tipo de documento *</label>
                                                     <select class="input" id="tipo" name="tipo" required>
                                                         <option value="factura" <%=plantilla.tipo==='factura'
-                                                            ? 'selected' : '' %>>Factura</option>
+                                                            ? 'selected' : '' %>>Factura electrónica (DTE 33)</option>
+                                                        <option value="boleta" <%=plantilla.tipo==='boleta' ? 'selected'
+                                                            : '' %>>Boleta electrónica (DTE 39)</option>
+                                                        <option value="cotizacion" <%=plantilla.tipo==='cotizacion'
+                                                            ? 'selected' : '' %>>Cotización comercial</option>
+                                                        <option value="orden_compra" <%=plantilla.tipo==='orden_compra'
+                                                            ? 'selected' : '' %>>Orden de compra</option>
+                                                        <option value="liquidacion_sueldo"
+                                                            <%=plantilla.tipo==='liquidacion_sueldo' ? 'selected' : ''
+                                                            %>>Liquidación de sueldo</option>
                                                         <option value="nota_de_venta"
                                                             <%=plantilla.tipo==='nota_de_venta' ? 'selected' : '' %>
                                                             >Nota de venta</option>

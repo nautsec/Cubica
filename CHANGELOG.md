@@ -8,6 +8,49 @@ versionado según [SemVer](https://semver.org/lang/es/).
 
 ---
 
+## [2.3.0] - 2026-05-01
+
+### Added
+
+**Módulo Documentos — Repositorio Documental**
+- Nuevo módulo `documentos` con arquitectura hexagonal completa (domain, application, infrastructure, interface).
+- Entidad `DocumentoGenerado` con validación de tipos (`factura`, `boleta`, `cotizacion`, `orden_compra`, `liquidacion_sueldo`).
+- Puerto `IDocumentoRepository` con métodos `guardar`, `listar`, `buscarPorId`, `buscarPorReferencia`.
+- Use cases: `GuardarDocumento` (fire-and-forget, silent-failure), `ListarDocumentos`, `ObtenerDocumento`.
+- Migración `20260501_000050_crear-tabla-documentos-generados`: tabla `documentos_generados` con índices por tipo+referencia y fecha.
+- Modelo Sequelize `DocumentoGeneradoModel` con mapeo camelCase ↔ snake_case.
+- Repositorio `SequelizeDocumentoRepository` con listado paginado (sin `contenidoHtml` por rendimiento).
+- Controlador `DocumentosController` con rutas `GET /documentos` (listado con filtro por tipo) y `GET /documentos/:id` (reproduce el HTML guardado).
+- Vista `documentos/lista.ejs`: tabla con filtro por tipo, paginación y enlace al documento origen.
+- Enlace **Documentos** agregado al sidebar para todos los roles.
+
+**Sistema de Plantillas — Tipos extendidos**
+- `PlantillaDocumento`: `TIPOS_VALIDOS` ampliados a 7 tipos: `factura`, `boleta`, `cotizacion`, `orden_compra`, `liquidacion_sueldo`, `nota_de_venta`, `presupuesto`.
+- Vistas de Plantillas (crear/editar/lista) actualizadas con los nuevos tipos y etiquetas descriptivas.
+
+**Botones de Impresión — Vistas de Detalle**
+- Botón "Imprimir / PDF" agregado en las vistas de detalle de: Boletas, Cotizaciones, Órdenes de Compra y Liquidaciones de Sueldo.
+- Cada controlador `imprimir` ahora persiste el HTML generado en `documentos_generados` de forma no-bloqueante.
+
+**Órdenes de Compra — Selector de Productos**
+- Formulario de creación de OC con buscador de productos del inventario integrado.
+- Autocompletado de precio unitario al seleccionar un producto.
+
+### Fixed
+
+**OC → Inventario: Actualización de Stock**
+- `CambiarEstadoOrdenCompra`: al marcar una OC como `recibida`, se descuenta automáticamente el stock de cada ítem usando `RegistrarMovimiento` (tipo `entrada`).
+- `CrearProducto` y `InventarioController`: correcciones menores de validación.
+
+**Gastos → Proyectos: Vinculación de Costos**
+- `CrearGasto`: al registrar un gasto vinculado a un proyecto, se actualiza el costo real del proyecto.
+- `ObtenerProyecto` y `ProyectosController`: vista de detalle incluye gastos asociados con totales actualizados.
+
+**Liquidaciones de Sueldo — Vista de Detalle**
+- Vista `rrhh/liquidaciones/detalle.ejs` refactorizada con layout BEM completo, desglose de haberes y descuentos, y botón de impresión.
+
+---
+
 ## [2.2.0] - 2026-04-21
 
 ### Added

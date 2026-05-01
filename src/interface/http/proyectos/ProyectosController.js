@@ -3,6 +3,7 @@ import { SequelizeTareaRepository } from '../../../infrastructure/repositories/S
 import { SequelizeClienteRepository } from '../../../infrastructure/repositories/SequelizeClienteRepository.js';
 import { SequelizeFacturaRepository } from '../../../infrastructure/repositories/SequelizeFacturaRepository.js';
 import { SequelizeCuentaRepository } from '../../../infrastructure/repositories/SequelizeCuentaRepository.js';
+import { SequelizeGastoRepository } from '../../../infrastructure/repositories/SequelizeGastoRepository.js';
 import { CrearProyecto } from '../../../application/proyectos/CrearProyecto.js';
 import { ListarProyectos } from '../../../application/proyectos/ListarProyectos.js';
 import { ObtenerProyecto } from '../../../application/proyectos/ObtenerProyecto.js';
@@ -22,13 +23,14 @@ const tareaRepo = new SequelizeTareaRepository();
 const clienteRepo = new SequelizeClienteRepository();
 const facturaRepo = new SequelizeFacturaRepository();
 const cuentaRepo = new SequelizeCuentaRepository();
+const gastoRepo = new SequelizeGastoRepository();
 const listarClientes = new ListarClientes(clienteRepo);
 const listarFacturas = new ListarFacturas(facturaRepo);
 const listarCuentas = new ListarCuentas(cuentaRepo);
 
 const listarProyectos = new ListarProyectos(proyectoRepo);
 const crearProyecto = new CrearProyecto(proyectoRepo);
-const obtenerProyecto = new ObtenerProyecto(proyectoRepo, tareaRepo, facturaRepo);
+const obtenerProyecto = new ObtenerProyecto(proyectoRepo, tareaRepo, facturaRepo, gastoRepo);
 const actualizarProyecto = new ActualizarProyecto(proyectoRepo);
 const eliminarProyecto = new EliminarProyecto(proyectoRepo, tareaRepo);
 const crearTarea = new CrearTarea(proyectoRepo, tareaRepo);

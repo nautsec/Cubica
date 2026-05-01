@@ -16,7 +16,7 @@ const proyectoRepo = new SequelizeProyectoRepository();
 const cuentaRepo = new SequelizeCuentaRepository();
 
 const listarGastos = new ListarGastos(gastoRepo);
-const crearGasto = new CrearGasto(gastoRepo);
+const crearGasto = new CrearGasto(gastoRepo, proyectoRepo);
 const importarCsv = new ImportarComprasCSV(gastoRepo);
 const listarProyectos = new ListarProyectos(proyectoRepo);
 const listarCuentas = new ListarCuentas(cuentaRepo);
