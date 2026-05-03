@@ -29,6 +29,9 @@ export class Gasto {
     origen,
     fechaAcuse,
     periodoRcv,
+    fechaRecepcion,
+    tipoCompra,
+    ivaNoRecuperable,
   }) {
     this.id = id ?? null;
     this.rutProveedor = rutProveedor;
@@ -48,6 +51,9 @@ export class Gasto {
     this.origen = origen ?? 'manual'; // manual | sii_rcv | csv | sf_rcv
     this.fechaAcuse = fechaAcuse ?? null;
     this.periodoRcv = periodoRcv ?? null;
+    this.fechaRecepcion = fechaRecepcion ?? null;
+    this.tipoCompra = tipoCompra ?? null;
+    this.ivaNoRecuperable = Math.round(Number(ivaNoRecuperable ?? 0));
   }
 
   /** Calcula IVA esperado sobre el monto neto (19%) */

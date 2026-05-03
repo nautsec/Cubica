@@ -95,7 +95,7 @@
                                 </p>
                                 <% } else { %>
                                     <div class="table-wrapper">
-                                        <table class="table">
+                                        <table class="data-table">
                                             <thead>
                                                 <tr>
                                                     <th>Fecha</th>
@@ -110,7 +110,7 @@
                                             </thead>
                                             <tbody>
                                                 <% movimientos.forEach(m=> { %>
-                                                    <tr class="<%= m.conciliado ? '' : 'table__row--highlight' %>">
+                                                    <tr class="<%= m.conciliado ? '' : 'data-table__row--highlight' %>">
                                                         <td class="text-mono">
                                                             <%= new Date(m.fecha + 'T12:00:00'
                                                                 ).toLocaleDateString('es-CL') %>
