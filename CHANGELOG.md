@@ -8,6 +8,27 @@ versionado según [SemVer](https://semver.org/lang/es/).
 
 ---
 
+## [2.4.0] - 2026-05-03
+
+### Added
+
+**Gastos — Importación RCV SII 27 columnas**
+- Adaptada la importación CSV del Registro de Compras del SII al formato actual de 27 columnas.
+- Nueva migración `20260503_000051_adaptar-gastos-rcv-sii-27cols` con campos `fecha_recepcion`, `tipo_compra` e `iva_no_recuperable` en `gastos`.
+- Entidad `Gasto` y modelo Sequelize actualizados para persistir recepción SII, tipo de compra e IVA no recuperable en CLP.
+- Documentación técnica agregada para el mapeo del RCV SII.
+
+**Entorno de desarrollo**
+- Agregada configuración de DevContainer con PostgreSQL y ajustes de VS Code para el workspace.
+- Agregado seed de usuario administrador para inicialización local.
+
+### Fixed
+
+- Ajustes menores de estilos y vistas de listados para consistencia visual.
+- `server.js`: mejoras de inicialización y manejo de arranque.
+
+---
+
 ## [2.3.1] - 2026-05-01
 
 ### Fixed
@@ -684,4 +705,3 @@ versionado según [SemVer](https://semver.org/lang/es/).
 - Sequelize + PostgreSQL con migraciones versionadas (`000001`–`000009`)
 - CSS3 con Custom Properties y metodología BEM
 - Sidebar de navegación con módulos activos
-
