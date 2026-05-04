@@ -304,7 +304,7 @@ export const actualizarUsuario = async (req, res) => {
   const { id } = req.params;
   const { nombre, email, rol, activo } = req.body;
 
-  const rolesValidos = ['administracion', 'contador', 'comercial', 'bodega', 'operaciones'];
+  const rolesValidos = ['administracion', 'contador', 'comercial', 'rrhh', 'bodega', 'operaciones'];
   const errores = [];
 
   if (!nombre?.trim()) errores.push('El nombre es obligatorio.');

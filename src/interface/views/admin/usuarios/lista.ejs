@@ -46,8 +46,17 @@
                                                             <%= u.email %>
                                                         </td>
                                                         <td class="data-table__td">
-                                                            <span class="badge badge--blue">
-                                                                <%= u.rol %>
+                                                            <% const rolesMap = {
+                                                                administracion: ['Administración', 'badge--purple'],
+                                                                contador: ['Contador', 'badge--blue'],
+                                                                comercial: ['Comercial', 'badge--teal'],
+                                                                rrhh: ['Recursos Humanos', 'badge--yellow'],
+                                                                bodega: ['Bodega', 'badge--orange'],
+                                                                operaciones: ['Operaciones', 'badge']
+                                                            }; %>
+                                                            <% const [rolLabel, rolBadge] = rolesMap[u.rol] ?? ['Desconocido', 'badge']; %>
+                                                            <span class="badge <%= rolBadge %>">
+                                                                <%= rolLabel %>
                                                             </span>
                                                         </td>
                                                         <td class="data-table__td">

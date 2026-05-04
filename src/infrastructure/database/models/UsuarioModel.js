@@ -11,7 +11,7 @@ const UsuarioModel = sequelize.define('Usuario', {
     field: 'password_hash',
   },
   rol: {
-    type: DataTypes.ENUM('administracion', 'contador', 'comercial', 'bodega', 'operaciones'),
+    type: DataTypes.ENUM('administracion', 'contador', 'comercial', 'rrhh', 'bodega', 'operaciones'),
     allowNull: false,
     defaultValue: 'operaciones',
   },

@@ -52,6 +52,43 @@ Todo el sistema opera bajo la normativa del **Servicio de Impuestos Internos (SI
 | **@Integración** | Auditoría de coherencia modular y cumplimiento del estándar chileno. |
 | **@Capacitador** | Explicación de flujos y arquitectura mediante diagramas ASCII. |
 
+## 📂 Archivos de Agentes Especializados
+
+Antes de modificar código, Codex debe leer el agente correspondiente desde `.github/agents/`.
+
+| Agente | Archivo |
+| :--- | :--- |
+| @Orquestador | `.github/agents/orquestador.agent.md` |
+| @Facturación | `.github/agents/facturacion.agent.md` |
+| @Contabilidad | `.github/agents/contabilidad.agent.md` |
+| @Gastos | `.github/agents/gastos.agent.md` |
+| @Proyectos | `.github/agents/proyectos.agent.md` |
+| @RRHH | `.github/agents/rrhh.agent.md` |
+| @Clientes | `.github/agents/clientes.agent.md` |
+| @Administrador | `.github/agents/administrador.agent.md` |
+| @Integración | `.github/agents/integracion.agent.md` |
+| @Capacitador | `.github/agents/capacitador.agent.md` |
+| @Frontend | `.github/agents/frontend-audit.agent.md` |
+
+## 🧠 Protocolo para Codex
+
+Para cada tarea:
+
+1. Leer primero este `AGENTS.md`.
+2. Leer `.github/agents/orquestador.agent.md`.
+3. Identificar módulos afectados.
+4. Leer el `.agent.md` del módulo correspondiente.
+5. Si la tarea cruza módulos, leer también `.github/agents/integracion.agent.md`.
+6. Si hay cambios en EJS, CSS o JS cliente, leer `.github/agents/frontend-audit.agent.md`.
+7. Antes de finalizar, validar:
+   - IVA 19%.
+   - CLP sin decimales.
+   - RUT chileno.
+   - imports ESM6 con `.js`.
+   - dominio sin imports de infraestructura/interfaz.
+   - sin `.innerHTML`.
+   - sin `<%- variable %>` con datos dinámicos.
+
 ## 🚀 Flujo de Release
 Para el cierre de versiones y despliegues, se debe invocar la skill **`@release-flow`**. Esta herramienta automatiza el análisis de cambios, actualiza el `CHANGELOG.md` siguiendo SemVer y gestiona la sincronización segura entre las ramas `development` y `main`.
 

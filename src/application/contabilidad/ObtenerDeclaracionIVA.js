@@ -63,7 +63,10 @@ export class ObtenerDeclaracionIVA {
     const debitoFiscal = ventasConDetalle.reduce((s, f) => s + f.iva, 0);
 
     const totalComprasNeto = compras.reduce((s, g) => s + (g.montoNeto ?? 0), 0);
-    const creditoFiscal = compras.reduce((s, g) => s + (g.montoIva ?? 0), 0);
+    const creditoFiscal = compras.reduce((s, g) => {
+      const ivaRecuperable = Math.max(0, (g.montoIva ?? 0) - (g.ivaNoRecuperable ?? 0));
+      return s + ivaRecuperable;
+    }, 0);
 
     const diferencia = debitoFiscal - creditoFiscal;
     const ivaPagar = diferencia > 0 ? diferencia : 0;
