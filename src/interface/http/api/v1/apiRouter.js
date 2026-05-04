@@ -172,7 +172,9 @@ const listarAsistenciaApi = new ListarAsistencia(asistenciaRepo);
 router.get('/rrhh/colaboradores', requirePermiso('rrhh'), async (req, res) => {
   const { q, departamento } = req.query;
   const todos = await listarEmpleados.ejecutar({ departamento: departamento || null });
-  const activos = todos.filter((e) => e.activo !== false);
+  const activos = todos.filter((e) => (
+    typeof e.estaActivo === 'function' ? e.estaActivo() : e.estado === 'activo'
+  ));
   const resultado = q
     ? activos.filter((e) => {
       const nombre = `${e.nombre ?? ''} ${e.apellidoPaterno ?? ''} ${e.apellidoMaterno ?? ''}`.toLowerCase();

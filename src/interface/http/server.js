@@ -6,21 +6,23 @@ import { SeedUsuarioAdmin } from '../../application/auth/SeedUsuarioAdmin.js';
 const PORT = process.env.PORT || 3000;
 
 async function main() {
-  const usuarioRepo = new SequelizeUsuarioRepository();
-  const seed = new SeedUsuarioAdmin(usuarioRepo);
+  if (process.env.SEED_DEFAULT_ADMIN === 'true') {
+    const usuarioRepo = new SequelizeUsuarioRepository();
+    const seed = new SeedUsuarioAdmin(usuarioRepo);
 
-  try {
-    const resultado = await seed.ejecutar();
-    if (resultado.created) {
-      console.log('[Cubica] Usuario administrador por defecto creado:');
-      console.log(`  email: ${resultado.usuario.email}`);
-      console.log(`  password: ${resultado.password}`);
-    } else {
-      console.log('[Cubica] No se creó usuario por defecto: usuarios existentes.');
+    try {
+      const resultado = await seed.ejecutar();
+      if (resultado.created) {
+        console.log('[Cubica] Usuario administrador inicial creado.');
+        console.log(`  email: ${resultado.usuario.email}`);
+        console.log(`  rol: ${resultado.usuario.rol}`);
+      } else {
+        console.log('[Cubica] Seed de usuario omitido: ya existen usuarios.');
+      }
+    } catch (error) {
+      console.error('[Cubica] Error al inicializar el usuario administrador:', error);
+      process.exit(1);
     }
-  } catch (error) {
-    console.error('[Cubica] Error al inicializar el usuario por defecto:', error);
-    process.exit(1);
   }
 
   app.listen(PORT, () => {

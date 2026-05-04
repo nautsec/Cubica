@@ -8,17 +8,37 @@ versionado según [SemVer](https://semver.org/lang/es/).
 
 ---
 
+## [2.5.0] - 2026-05-04
+
+### Added
+
+**RRHH — Rol de Usuario RRHH**
+
+- Nueva migración `20260503_000052_agregar-rol-rrhh-usuarios` para agregar campo `rol` a tabla `usuarios`.
+- Actualizado modelo `UsuarioModel` para incluir rol.
+- Modificaciones en vistas de usuarios para gestión de roles.
+
+### Fixed
+
+- Ajustes en `ObtenerDeclaracionIVA` en módulo contabilidad.
+- Mejoras en controladores admin y API.
+- Actualizaciones en seed de usuario admin.
+
+---
+
 ## [2.4.0] - 2026-05-03
 
 ### Added
 
 **Gastos — Importación RCV SII 27 columnas**
+
 - Adaptada la importación CSV del Registro de Compras del SII al formato actual de 27 columnas.
 - Nueva migración `20260503_000051_adaptar-gastos-rcv-sii-27cols` con campos `fecha_recepcion`, `tipo_compra` e `iva_no_recuperable` en `gastos`.
 - Entidad `Gasto` y modelo Sequelize actualizados para persistir recepción SII, tipo de compra e IVA no recuperable en CLP.
 - Documentación técnica agregada para el mapeo del RCV SII.
 
 **Entorno de desarrollo**
+
 - Agregada configuración de DevContainer con PostgreSQL y ajustes de VS Code para el workspace.
 - Agregado seed de usuario administrador para inicialización local.
 
@@ -42,6 +62,7 @@ versionado según [SemVer](https://semver.org/lang/es/).
 ### Added
 
 **Módulo Documentos — Repositorio Documental**
+
 - Nuevo módulo `documentos` con arquitectura hexagonal completa (domain, application, infrastructure, interface).
 - Entidad `DocumentoGenerado` con validación de tipos (`factura`, `boleta`, `cotizacion`, `orden_compra`, `liquidacion_sueldo`).
 - Puerto `IDocumentoRepository` con métodos `guardar`, `listar`, `buscarPorId`, `buscarPorReferencia`.
@@ -54,28 +75,34 @@ versionado según [SemVer](https://semver.org/lang/es/).
 - Enlace **Documentos** agregado al sidebar para todos los roles.
 
 **Sistema de Plantillas — Tipos extendidos**
+
 - `PlantillaDocumento`: `TIPOS_VALIDOS` ampliados a 7 tipos: `factura`, `boleta`, `cotizacion`, `orden_compra`, `liquidacion_sueldo`, `nota_de_venta`, `presupuesto`.
 - Vistas de Plantillas (crear/editar/lista) actualizadas con los nuevos tipos y etiquetas descriptivas.
 
 **Botones de Impresión — Vistas de Detalle**
+
 - Botón "Imprimir / PDF" agregado en las vistas de detalle de: Boletas, Cotizaciones, Órdenes de Compra y Liquidaciones de Sueldo.
 - Cada controlador `imprimir` ahora persiste el HTML generado en `documentos_generados` de forma no-bloqueante.
 
 **Órdenes de Compra — Selector de Productos**
+
 - Formulario de creación de OC con buscador de productos del inventario integrado.
 - Autocompletado de precio unitario al seleccionar un producto.
 
 ### Fixed
 
 **OC → Inventario: Actualización de Stock**
+
 - `CambiarEstadoOrdenCompra`: al marcar una OC como `recibida`, se descuenta automáticamente el stock de cada ítem usando `RegistrarMovimiento` (tipo `entrada`).
 - `CrearProducto` y `InventarioController`: correcciones menores de validación.
 
 **Gastos → Proyectos: Vinculación de Costos**
+
 - `CrearGasto`: al registrar un gasto vinculado a un proyecto, se actualiza el costo real del proyecto.
 - `ObtenerProyecto` y `ProyectosController`: vista de detalle incluye gastos asociados con totales actualizados.
 
 **Liquidaciones de Sueldo — Vista de Detalle**
+
 - Vista `rrhh/liquidaciones/detalle.ejs` refactorizada con layout BEM completo, desglose de haberes y descuentos, y botón de impresión.
 
 ---
@@ -85,6 +112,7 @@ versionado según [SemVer](https://semver.org/lang/es/).
 ### Added
 
 **Plantillas ODT — Integración Carbone**
+
 - Soporte para plantillas de documentos en formato ODT como alternativa a EJS, procesadas con Carbone y exportadas a PDF.
 - Integración de `carbone ^3.8.2` y `multer ^2.1.1` como nuevas dependencias de producción.
 - Upload de archivos ODT vía Multer con validación de extensión `.odt` y límite de 10 MB.
@@ -96,12 +124,14 @@ versionado según [SemVer](https://semver.org/lang/es/).
 ### Fixed
 
 **Mejoras de UX — Múltiples módulos**
+
 - Vistas de RRHH (AFP, Isapres, asistencia, empleados, edición) refactorizadas con estilos BEM consistentes.
 - Vistas de Proyectos (crear/editar) con formularios mejorados.
 - Vista de Gastos — Órdenes de compra: formulario de creación actualizado.
 - Correcciones menores en vistas de Facturación, Boletas, Inventario, Integraciones y Clientes.
 
 **Correcciones de Casos de Uso**
+
 - `ConvertirCotizacionAFactura`: corrección de lógica de conversión.
 - `EliminarCliente`: validaciones adicionales.
 - `CambiarEstadoFactura`: ajuste en flujo de cambio de estado.
@@ -113,6 +143,7 @@ versionado según [SemVer](https://semver.org/lang/es/).
 ### Added
 
 **Módulo Integraciones API**
+
 - Nuevo módulo `integraciones` con arquitectura hexagonal completa (domain, application, infrastructure, interface).
 - Entidad `Integracion` con gestión de permisos por módulo y estado activo/revocado.
 - Use cases: `CrearIntegracion`, `ListarIntegraciones`, `RevocarIntegracion`, `RegenerarApiKey`.
@@ -123,17 +154,20 @@ versionado según [SemVer](https://semver.org/lang/es/).
 - `API.md` con documentación completa de la API pública, incluyendo autenticación, permisos y ejemplos cURL.
 
 **API v1 — Módulo RRHH**
+
 - `GET /api/v1/rrhh/colaboradores` — lista colaboradores activos, soporta filtros `?q` y `?departamento`.
 - `GET /api/v1/rrhh/colaboradores/:id` — detalle de colaborador.
 - `POST /api/v1/rrhh/asistencia` — registra asistencia individual o batch desde sistemas externos (reloj biométrico, app móvil). Retorna `guardados[]` + `errores[]`.
 - `GET /api/v1/rrhh/asistencia` — consulta registros por `?empleadoId` y `?periodo=AAAAMM`.
 
 **Rol RRHH + Sidebar por rol**
+
 - Nuevo rol `rrhh` con acceso exclusivo al módulo de recursos humanos.
 - Sidebar filtrado dinámicamente según los permisos del rol autenticado.
 - Vista de edición de usuarios actualizada para asignar rol `rrhh`.
 
 **RRHH — Cumplimiento Código del Trabajo Chile**
+
 - Nuevo módulo `src/domain/rrhh/calendarioLaboral.js` con `calcularDiasHabiles()`, `esFindeSemana()`, `esSabado()`, `esDomingo()`.
 - Nuevo tipo de asistencia `trabajo_fin_de_semana` (art. 38 CT — trabajo en día de descanso con pacto expreso).
 - `GenerarLiquidacion` actualizado: días hábiles calculados automáticamente por `calcularDiasHabiles(periodo, tipoJornada)` en lugar de valor fijo 30.
@@ -144,6 +178,7 @@ versionado según [SemVer](https://semver.org/lang/es/).
 ### Fixed
 
 **Bugs EJS — Seguridad y UX**
+
 - Corregidos 22 bugs en vistas EJS: uso incorrecto de `<%- %>` con datos de usuario (XSS), rutas de edición rotas, estados de facturas/boletas inconsistentes, botones inaccesibles y badges faltantes.
 - Corregido import de `requireRol` (estaba en `authMiddleware.js`, no en archivo separado).
 - Corregido nombre de export `requireAuth` en routers de integraciones.
@@ -158,10 +193,11 @@ versionado según [SemVer](https://semver.org/lang/es/).
 **HOTFIX - Bugs Críticos en Módulo de Usuarios**
 
 **Bug #3 - Mi Perfil redirige al login (CRÍTICO)**
+
 - **Error:** Al hacer click en "Mi Perfil" del dropdown, redirige al login
 - **Causa Raíz 1:** El controlador intentaba leer `req.usuario` pero el middleware `requireAuth` solo establece `res.locals.usuario`
 - **Causa Raíz 2:** Las rutas `/usuarios/perfil` estaban dentro del router usuarios, protegido por `requireRol('administracion')`
-- **Solución:** 
+- **Solución:**
   - Actualizado `perfil()` para usar `res.locals.usuario?.id`
   - Actualizado `cambiarPassword()` para usar `res.locals.usuario?.id`
   - Actualizado `eliminar()` para validar con `res.locals.usuario`
@@ -173,8 +209,9 @@ versionado según [SemVer](https://semver.org/lang/es/).
   - `src/interface/http/usuarios/usuariosRouter.js` (eliminadas rutas de perfil duplicadas)
 
 **Bug #2 - Dropdown del menú de usuario con problemas visuales (ALTA)**
+
 - **Error:** El dropdown se mezclaba visualmente con otros elementos del topbar
-- **Solución:** 
+- **Solución:**
   - Aumentado `z-index` de 1000 a 9999 para asegurar que esté por encima de todo
   - Mejorado `box-shadow` con sombra más prominente y multicapa
   - Cambiado background a `#ffffff` sólido (no transparente) para mejor contraste
@@ -182,9 +219,10 @@ versionado según [SemVer](https://semver.org/lang/es/).
   - `public/css/layouts.css` (sección `.topbar__dropdown`)
 
 **Bug #4 - Botones de acción sin estilos diferenciados (MEDIA)**
+
 - **Error:** Los botones Editar y Eliminar no tenían estilos específicos de hover
 - **Error Adicional:** Faltaban badges `.badge--teal` y `.badge--orange` usados en la tabla de usuarios
-- **Solución:** 
+- **Solución:**
   - Agregado `.btn-icon--edit` con hover azul (accent)
   - Agregado `.btn-icon--delete` con hover rojo (danger)
   - Agregado tamaño de íconos SVG (18px × 18px)
@@ -194,14 +232,16 @@ versionado según [SemVer](https://semver.org/lang/es/).
   - `public/css/components.css` (secciones `.btn-icon` y `.badge`)
 
 **Bug #1 - Botón Cancelar sin estilo (MEDIA)**
+
 - **Error:** El botón "Cancelar" en cambiar-password.ejs usaba `.btn--secondary` que no existía
-- **Solución:** 
+- **Solución:**
   - Agregado `.btn--secondary` con estilo ghost (transparente, borde gris)
   - Hover con fondo gris claro
 - **Archivos modificados:**
   - `public/css/components.css` (después de `.btn--primary`)
 
 **Nota sobre Bug #5 (Sidebar info):**
+
 - Revisado el `sidebar.ejs` - El footer con información del usuario ES funcional y necesario
 - No se requiere eliminar ninguna sección, todo está correctamente implementado
 
@@ -215,7 +255,7 @@ versionado según [SemVer](https://semver.org/lang/es/).
 
 - **Error:** `column "createdAt" does not exist` en producción al listar/editar usuarios
 - **Causa:** PostgreSQL usa snake_case (`creado_en`, `actualizado_en`) pero queries usaban camelCase (`createdAt`)
-- **Solución:** 
+- **Solución:**
   - Removidas referencias a `createdAt` de queries en `UsuariosController.js`
   - Removidas secciones "Cuenta creada" de vistas `perfil.ejs` y `editar.ejs`
   - Solo mostrar "Último acceso" en auditoría
@@ -246,15 +286,18 @@ versionado según [SemVer](https://semver.org/lang/es/).
 - ✅ **UX Mejorado:** Dropdown interactivo con animaciones CSS
 
 **Nuevas Vistas EJS:**
+
 - `usuarios/perfil.ejs` - Vista de perfil del usuario actual
 - `usuarios/cambiar-password.ejs` - Formulario de cambio de contraseña
 
 **Nuevas Rutas:**
+
 - `GET /usuarios/perfil` - Ver perfil del usuario actual
 - `GET /usuarios/cambiar-password` - Mostrar formulario de cambio
 - `POST /usuarios/cambiar-password` - Procesar cambio de contraseña
 
 **Archivos Modificados:**
+
 - `src/interface/http/usuarios/UsuariosController.js` (+90 líneas - 3 nuevas funciones)
 - `src/interface/http/usuarios/usuariosRouter.js` (3 rutas nuevas)
 - `src/interface/views/partials/topbar.ejs` (dropdown con JavaScript inline)
@@ -284,10 +327,12 @@ versionado según [SemVer](https://semver.org/lang/es/).
 - ✅ **Estados:** Activo/Inactivo con radio buttons
 
 **Nuevas Vistas EJS:**
+
 - `usuarios/crear.ejs` - Formulario de creación
 - `usuarios/editar.ejs` - Formulario de edición con auditoría
 
 **Nuevas Rutas:**
+
 - `GET /usuarios/nuevo` - Mostrar formulario crear
 - `POST /usuarios/nuevo` - Procesar creación
 - `GET /usuarios/:id/editar` - Mostrar formulario editar
@@ -295,6 +340,7 @@ versionado según [SemVer](https://semver.org/lang/es/).
 - `POST /usuarios/:id/eliminar` - Eliminar usuario
 
 **Archivos Modificados:**
+
 - `src/interface/http/usuarios/UsuariosController.js` (+135 líneas)
 - `src/interface/http/usuarios/usuariosRouter.js` (6 rutas)
 - `src/interface/views/usuarios/lista.ejs` (botón "Nuevo Usuario" + acciones editar/eliminar)
@@ -331,7 +377,7 @@ versionado según [SemVer](https://semver.org/lang/es/).
 **HOTFIX - Error en migración Isapres**
 
 - **Error:** `value too long for type character varying(10)` al insertar código 'NUEVAMASVIDA' (12 caracteres)
-- **Solución:** 
+- **Solución:**
   - Aumentado `isapres.codigo` de VARCHAR(10) a VARCHAR(15) en migración `20260420_000046_crear-tabla-isapres.js`
   - Actualizado `IsapreModel.js` para coincidir con esquema de migración
 - **Impacto:** Permite ejecutar migración de Isapres correctamente en producción
@@ -360,6 +406,7 @@ versionado según [SemVer](https://semver.org/lang/es/).
 ### Breaking Changes
 
 **Migraciones obligatorias:**
+
 - `20260420_000044_crear-tabla-afp.js`: Crea tabla AFP con 7 instituciones chilenas precargadas
 - `20260420_000045_agregar-afp-id-empleados.js`: Agrega FK afp_id a tabla empleados
 - `20260420_000046_crear-tabla-isapres.js`: Crea tabla Isapres con 6 instituciones precargadas
@@ -372,6 +419,7 @@ versionado según [SemVer](https://semver.org/lang/es/).
 #### Módulo RRHH - Sistema de Previsión Social (AFP e Isapres)
 
 **Backend:**
+
 - Nuevo controlador `AdminPrevisionController` con 10 endpoints para gestión de AFP e Isapres
 - Rutas Express protegidas con `requireRol('administracion')` para administración de previsión
 - Integración completa con casos de uso existentes (`ListarAfps`, `CrearAfp`, `ActualizarAfp`, `ObtenerAfp`, `ListarIsapres`, `CrearIsapre`, `ActualizarIsapre`, `ObtenerIsapre`)
@@ -379,6 +427,7 @@ versionado según [SemVer](https://semver.org/lang/es/).
 - Validación de negocio: advertencia al desactivar AFP/Isapre con empleados activos
 
 **Frontend - Vistas EJS (6 archivos nuevos):**
+
 - `admin-afp-lista.ejs`: Lista de AFP con filtros por estado, buscador, estadísticas (total/activas/inactivas)
 - `admin-afp-crear.ejs`: Formulario crear AFP con cálculo en tiempo real de descuento total (10% + comisión)
 - `admin-afp-editar.ejs`: Formulario editar AFP con información de empleados afiliados y auditoría
@@ -387,7 +436,8 @@ versionado según [SemVer](https://semver.org/lang/es/).
 - `admin-isapres-editar.ejs`: Formulario editar Isapre con contador de afiliados
 
 **Frontend - Estilos CSS:**
-- `admin-prevision.css` (290 líneas): 
+
+- `admin-prevision.css` (290 líneas):
   - Clases BEM para badges de comisión AFP (`.afp-comision--baja/media/alta`)
   - Componentes de previsión (`.prevision-section`, `.prevision-field`)
   - Radio buttons personalizados (`.radio-option`)
@@ -397,21 +447,25 @@ versionado según [SemVer](https://semver.org/lang/es/).
   - Dropdown sidebar con `<details>` nativo (`.sidebar__dropdown`, `.sidebar__submenu`, `.sidebar__sublink`)
 
 **Frontend - JavaScript Cliente (3 archivos nuevos):**
+
 - `admin-afp.js`: Validación código AFP, cálculo descuento total en tiempo real, buscador tabla, confirmación desactivación
 - `admin-isapres.js`: Validación código Isapre, buscador tabla, confirmación desactivación
 - `empleado-prevision.js`: Toggle Fonasa/Isapre, carga dinámica comisión AFP, validación cotización Isapre >= 7%, validación formulario pre-submit
 
 **Navegación:**
+
 - Sidebar actualizado con menú desplegable "Configuración" en sección RRHH (AFP/Isapres)
 - Breadcrumbs completos en todas las vistas de administración de previsión
 
 **Documentación:**
+
 - `INFORME_UX_RRHH.md`: Auditoría exhaustiva de UX/UI con hallazgos, recomendaciones y checklist de estándares
 - `IMPLEMENTACION_VISTAS_RRHH.md`: Resumen ejecutivo de implementación con métricas y próximos pasos
 
 ### Changed
 
 #### Módulo RRHH
+
 - `rrhhRouter.js`: Agregadas 10 rutas nuevas para administración de AFP e Isapres
 - `sidebar.ejs`: Variable `enConfigRRHH` agregada para detectar vistas de configuración de previsión
 - `SequelizeEmpleadoRepository.js`: Incluye relaciones AFP/Isapre en queries, actualizado `#toEntity()` y `guardar()`
@@ -438,14 +492,17 @@ versionado según [SemVer](https://semver.org/lang/es/).
 #### Módulo Facturación — Auditoría de Seguridad e Integridad
 
 **🔴 Críticos (2 corregidos):**
+
 - **C1 - XSS en `crear.js`**: Refactorizado para eliminar uso de `.innerHTML` con datos del servidor (líneas 44-115), ahora usa `document.createElement()` + `.textContent` siguiendo patrón de `editar.js`
 - **C2 - Documentación incompleta**: Actualizado `AGENTS.md` para documentar excepciones de seguridad permitidas: `<%- include() %>` solo para partials estáticos, nunca para datos de usuario
 
 **🟠 Alta Prioridad (2 corregidos):**
+
 - **A1 - Validación faltante en `ActualizarFactura`**: Agregada inyección de `clienteRepo` y validación de existencia + estado activo del cliente antes de actualizar factura (líneas 9-11, 35-43)
 - **M6 - Validaciones insuficientes en `CrearFactura`**: Agregada inyección de `clienteRepo` y validaciones exhaustivas: cliente existe y activo, items no vacíos, cantidades > 0, precios >= 0 (líneas 4-6, 17-49)
 
 **🟡 Media Prioridad (5 corregidos):**
+
 - **M4 - Race condition en `guardar()`**: Refactorizado `SequelizeFacturaRepository.guardar()` para usar transacción única que engloba tanto `#siguienteNumero()` como `FacturaModel.create()`, previniendo números de factura duplicados bajo carga concurrente (líneas 40-73)
 - **M5 - Formateo CLP incorrecto**: Agregado `maximumFractionDigits: 0` a todos los `toLocaleString('es-CL')` de moneda, cumpliendo estándar chileno de enteros sin decimales
 - **M1 - Comentario faltante en migración**: Agregado comentario explicativo en línea 30 de `20260415_000000_crear-tabla-facturas.js` documentando razón del cambio a `cliente_id` nullable (soporte de boletas a consumidor final)
@@ -453,6 +510,7 @@ versionado según [SemVer](https://semver.org/lang/es/).
 - **M3 - Acoplamiento no documentado**: Agregados comentarios técnicos en `CambiarEstadoFactura.js` explicando acoplamiento inevitable entre módulos Facturación y Contabilidad (líneas 1-17)
 
 **Archivos modificados (10):**
+
 - `public/js/facturacion/crear.js`
 - `src/application/facturacion/ActualizarFactura.js`
 - `src/application/facturacion/CrearFactura.js`
@@ -471,6 +529,7 @@ versionado según [SemVer](https://semver.org/lang/es/).
 ### Added
 
 #### Módulo Boletas Electrónicas (DTE tipo 39 — SII Chile)
+
 - Nuevo módulo `/boletas` para emitir y gestionar boletas electrónicas bajo la normativa del SII
 - Entidad de dominio `Boleta` con cálculo de IVA extraído (precio bruto → neto + IVA 19/119)
 - Contrato `IBoletaRepository` y adaptador `SequelizeBoletaRepository` (reutiliza tabla `facturas` con `tipo_dte = 39`)
@@ -501,6 +560,7 @@ versionado según [SemVer](https://semver.org/lang/es/).
 ### Added
 
 #### Módulo Banco / Tesorería
+
 - Nuevo módulo `/banco` para importación y cuadre de cartola bancaria BCI
 - Importador CSV de cartola BCI: detecta columna "N° Operación" automáticamente, desglosa cargos y abonos, evita duplicados por fecha+descripción+monto
 - Vista de movimientos con resumen de abonos, cargos y flujo neto, filtros por período/tipo/estado
@@ -510,26 +570,31 @@ versionado según [SemVer](https://semver.org/lang/es/).
 - Enlace **Banco** en sidebar bajo sección Finanzas
 
 #### Módulo CRM (Clientes)
+
 - Gestión de oportunidades de venta con etapas (pipeline)
 - Cotizaciones con líneas de detalle, conversión directa a factura
 - Migración `000029` (oportunidades), `000030` (cotizaciones), `000031` (líneas cotización)
 
 #### Módulo Contabilidad
+
 - Activos Fijos: registro, depreciación lineal y detalle por activo
 - Migraciones `000021` (activos fijos), `000022` (depreciaciones)
 - Ampliación tabla cuentas (`000026`), tipos de asiento (`000027`)
 
 #### Módulo Gastos / Compras
+
 - Proveedores: CRUD completo con validación RUT SII
 - Órdenes de Compra: creación, líneas, cambio de estado
 - Migración `000032` (proveedores), `000033` (proveedor_id en gastos), `000034` (órdenes compra), `000035` (líneas)
 
 #### Módulo RRHH
+
 - Asistencia: registro de entradas/salidas por empleado
 - Liquidaciones de sueldo con cálculo previsional (AFP/Salud) bajo normativa DT Chile
 - Ampliación tabla empleados previsional (`000036`), migración asistencia (`000037`), liquidaciones (`000038`)
 
 #### Administración
+
 - Configuración de empresa: RUT, razón social, giro, logo, dirección
 - Parámetros de sistema (ConfiguracionModel)
 - Plantillas de documentos para impresión (PlantillaDocumentoModel)
@@ -565,6 +630,7 @@ versionado según [SemVer](https://semver.org/lang/es/).
 ### Added
 
 #### Autenticación y Control de Acceso
+
 - Sistema de autenticación JWT + bcrypt (12 rounds) con cookie `HttpOnly; SameSite=strict; secure`
 - Tabla `usuarios` (migración `000015`) con campos: nombre, email, passwordHash, rol, activo, ultimoAcceso
 - 5 roles de negocio: `administracion`, `contador`, `comercial`, `bodega`, `operaciones`
@@ -579,6 +645,7 @@ versionado según [SemVer](https://semver.org/lang/es/).
 - Cabeceras de seguridad HTTP en `app.js`: X-Content-Type-Options, X-Frame-Options, X-XSS-Protection, Referrer-Policy, Permissions-Policy, HSTS (solo producción)
 
 #### Preparación para Producción (VPS Debian 13 + PM2 + Nginx)
+
 - `ecosystem.config.cjs`: configuración PM2 en cluster mode (`instances: max`), restart en 512 MB, logs en `./logs/`, graceful shutdown
 - `nginx.conf`: proxy inverso con keepalive, rate limiting global (`30r/s`) y anti-brute-force en `/login` (`5r/m`), caché de activos estáticos (CSS/JS/img) con `expires 7d`, bloqueo de archivos sensibles (`.env`, `.git`), soporte SSL/Let's Encrypt comentado, `client_max_body_size 10M`
 - `app.set('trust proxy', 1)` para obtener IP real detrás de Nginx
@@ -587,6 +654,7 @@ versionado según [SemVer](https://semver.org/lang/es/).
 - `.env.example` actualizado con variables de producción y ruta de certificado SII
 
 ### Changed
+
 - Todos los routers protegidos con `requireAuth` y `requireRol` según área funcional
 - `app.js` registra `cookie-parser`, `authRouter` y aplica `requireAuth` a todas las rutas protegidas
 - Roles de negocio reemplazan roles genéricos previos (admin/contador/operador → nuevos 5 roles)
@@ -598,6 +666,7 @@ versionado según [SemVer](https://semver.org/lang/es/).
 ### Added
 
 #### Módulo Gastos
+
 - CRUD de gastos/compras con IVA 19% (SII Chile)
 - Importación de compras desde CSV exportado de www4.sii.cl
 - Sincronización automática con Registro de Compras y Ventas (RCV) del SII vía SOAP
@@ -607,6 +676,7 @@ versionado según [SemVer](https://semver.org/lang/es/).
 - Migración `000012` tabla `gastos`
 
 #### Módulo Inventario
+
 - CRUD de productos con código automático correlativo `PRD-000001`
 - Control de stock: entradas, salidas y ajustes con transacción atómica Sequelize
 - Historial completo de movimientos por producto
@@ -616,30 +686,36 @@ versionado según [SemVer](https://semver.org/lang/es/).
 - Migración `000013` tablas `productos` y `movimientos_stock`
 
 #### Facturación — Ciclo de vida completo
+
 - Acción "Marcar como Pagada": `POST /facturacion/:id/pagar`
 - Acción "Anular": `POST /facturacion/:id/anular`
 - Generación automática de asiento contable confirmado al pagar (partida doble: Caja / Ventas / IVA Débito)
 - Vista de detalle con panel de acciones contextual según estado
 
 #### Códigos correlativos automáticos
+
 - Facturas: `FAC-000001`, Proyectos: `PRY-000001`, Productos: `PRD-000001`
 - Empleados: `EMP-000001`, Asientos: `ASI-000001`
 - Los códigos se generan en infraestructura — nunca se ingresan manualmente
 - Migración `000014` agrega columnas `codigo`/`numero` a `empleados` y `asientos_contables`
 
 #### Presupuesto financiero en Proyectos
+
 - Panel financiero en detalle de proyecto: presupuesto, monto facturado, costo mano de obra, saldo, % ejecución
 - Use cases `VincularFacturaAProyecto` y `CambiarEstadoProyecto`
 - Migraciones `000010` y `000011` para `costo_real`, `empleado_id`, `costo_hora` en proyectos/tareas
 
 #### Dashboard con datos reales
+
 - Métricas en tiempo real desde BD: total clientes, facturas pendientes, proyectos activos, saldo en caja
 
 #### Agentes y Skills
+
 - Agente `@Capacitador ERP`: explica módulos con diagramas ASCII y ejemplos chilenos
 - Skill `nodejs-frontend-audit-ssr` v2.0: metodología de 7 pasos con tabla de bugs, ejemplos de código y checklist completo
 
 ### Fixed
+
 - Import roto `'../connection.js'` → `'../database/connection.js'` en `SequelizeProductoRepository`
 - Handler `planCuentas` usaba `_req` bloqueando `req.query` → mensajes del seed nunca aparecían
 - `cuentaContableId` en Gastos y Proyectos: input numérico libre reemplazado por `<select>` del plan de cuentas
@@ -651,6 +727,7 @@ versionado según [SemVer](https://semver.org/lang/es/).
 - `facturasDisponibles` en vincular factura ahora filtra por `clienteId`
 
 ### Changed
+
 - `.env.example` completo con todas las variables SII (`SII_RUT_EMISOR`, `SII_DV_EMISOR`, `SII_TOKEN`, `SII_PRODUCCION`, `SII_CERT_PATH`, `SII_CERT_PASS`, `SII_AMBIENTE`)
 - Sidebar activado con enlace a `/inventario` (eliminado badge "Pronto")
 
@@ -661,6 +738,7 @@ versionado según [SemVer](https://semver.org/lang/es/).
 ### Added
 
 #### Módulo Facturación
+
 - CRUD de facturas electrónicas con IVA 19% (SII Chile)
 - Estados: `pendiente`, `pagado`, `vencido`, `anulado`
 - Vinculación de facturas a clientes y proyectos
@@ -672,6 +750,7 @@ versionado según [SemVer](https://semver.org/lang/es/).
 - Migración `000009` para campos DTE en tabla `facturas`
 
 #### Módulo Contabilidad
+
 - Plan de cuentas compatible SII Chile (seed automático)
 - Libro diario (asientos contables con partida doble)
 - Libro mayor por cuenta contable
@@ -679,6 +758,7 @@ versionado según [SemVer](https://semver.org/lang/es/).
 - Validación débito = crédito en cada asiento
 
 #### Módulo Clientes
+
 - CRUD de clientes con RUT formato `XX.XXX.XXX-X`
 - Tipo de persona: `persona_natural` / `persona_juridica`
 - Historial de facturas por cliente
@@ -686,12 +766,14 @@ versionado según [SemVer](https://semver.org/lang/es/).
 - Búsqueda y filtrado
 
 #### Módulo Proyectos
+
 - CRUD de proyectos con presupuesto y fecha estimada
 - Gestión de tareas con horas estimadas
 - Vinculación de facturas a proyectos
 - Selector de cliente integrado
 
 #### Módulo RRHH
+
 - CRUD de empleados con RUT, cargo y departamento
 - Gestión de contratos (indefinido, plazo fijo, honorarios)
 - Liquidaciones de sueldo mensuales (sueldo base, AFP, isapre, descuentos)
@@ -699,6 +781,7 @@ versionado según [SemVer](https://semver.org/lang/es/).
 - Registro de licencias médicas
 
 #### Infraestructura
+
 - Arquitectura hexagonal (Ports & Adapters) + MVC
 - Node.js ESM6 nativo — sin bundlers
 - Express.js + EJS SSR

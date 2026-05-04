@@ -5,7 +5,7 @@
 module.exports = {
   apps: [
     {
-      name: 'cubica-erp',
+      name: 'cubica',
       script: 'src/interface/http/server.js',
 
       // Node.js con soporte ESM nativo
