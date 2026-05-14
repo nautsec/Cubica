@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { requireAuth } from '../middleware/authMiddleware.js';
+import { requireAuth } from './middleware/authMiddleware.js';
 import { ListarFacturas } from '../../../application/facturacion/ListarFacturas.js';
 import { ObtenerProyeccionFlujoCaja } from '../../../application/contabilidad/ObtenerProyeccionFlujoCaja.js';
 import { SequelizeFacturaRepository } from '../../../infrastructure/repositories/SequelizeFacturaRepository.js';
