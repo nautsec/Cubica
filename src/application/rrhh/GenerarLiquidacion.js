@@ -1,5 +1,6 @@
 import { Liquidacion } from '../../domain/rrhh/Liquidacion.js';
 import { valorHoraExtra } from '../../domain/rrhh/Empleado.js';
+import { eventBus } from '../../infrastructure/events/EventBus.js';
 
 export class GenerarLiquidacion {
   /**
@@ -77,6 +78,11 @@ export class GenerarLiquidacion {
     });
 
     liq.recalcular();
-    return this.liquidacionRepo.guardar(liq);
+    const guardada = await this.liquidacionRepo.guardar(liq);
+
+    // Emitir evento para automatización (ej: centralización contable en borrador o avisos)
+    await eventBus.publish('LIQUIDACION_GENERADA', guardada);
+
+    return guardada;
   }
 }

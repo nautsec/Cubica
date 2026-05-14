@@ -23,8 +23,6 @@ export class Factura {
     folioDte,
     rutReceptor,
     dvReceptor,
-    fechaConsultaDte,
-    sfTrackId,
     notas,
   }) {
     this.id = id ?? null;
@@ -39,11 +37,9 @@ export class Factura {
 
     // Campos DTE SII Chile
     this.tipoDte = tipoDte ?? 33;                // 33=Factura electrónica (default)
-    this.folioDte = folioDte ?? null;            // Folio asignado por SimpleFactura/SII
+    this.folioDte = folioDte ?? null;            // Folio asignado por el SII
     this.rutReceptor = rutReceptor ?? null;      // RUT del receptor (sin DV)
     this.dvReceptor = dvReceptor ?? null;        // DV del RUT receptor
-    this.fechaConsultaDte = fechaConsultaDte ?? null;
-    this.sfTrackId = sfTrackId ?? null;          // Track ID de SimpleFactura
   }
 
   /** @returns {number} */

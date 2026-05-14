@@ -7,8 +7,10 @@
                     <main class="app__content">
 
                         <div class="page-header">
-                            <h1 class="page-header__title">Dashboard</h1>
-                            <span class="page-header__subtitle">Resumen general del sistema</span>
+                            <div>
+                                <h1 class="page-header__title">Dashboard</h1>
+                                <span class="page-header__subtitle">Resumen general de operaciones y finanzas</span>
+                            </div>
                         </div>
 
                         <!-- Métricas principales -->
@@ -20,11 +22,9 @@
                                         <polyline points="14 2 14 8 20 8" />
                                     </svg>
                                 </div>
-                                <div class="metric-card__body">
+                                <div>
                                     <p class="metric-card__label">Facturas este mes</p>
-                                    <p class="metric-card__value">
-                                        <%= metrics.facturasMes %>
-                                    </p>
+                                    <p class="metric-card__value"><%= metrics.facturasMes %></p>
                                 </div>
                             </div>
 
@@ -35,11 +35,9 @@
                                         <path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
                                     </svg>
                                 </div>
-                                <div class="metric-card__body">
+                                <div>
                                     <p class="metric-card__label">Monto cobrado</p>
-                                    <p class="metric-card__value">$<%= metrics.montoCobrado.toLocaleString('es-CL', {
-                                            minimumFractionDigits: 0 }) %>
-                                    </p>
+                                    <p class="metric-card__value">$<%= metrics.montoCobrado.toLocaleString('es-CL', { minimumFractionDigits: 0 }) %></p>
                                 </div>
                             </div>
 
@@ -50,11 +48,9 @@
                                         <polyline points="12 6 12 12 16 14" />
                                     </svg>
                                 </div>
-                                <div class="metric-card__body">
+                                <div>
                                     <p class="metric-card__label">Pendientes de cobro</p>
-                                    <p class="metric-card__value">
-                                        <%= metrics.pendientes %>
-                                    </p>
+                                    <p class="metric-card__value"><%= metrics.pendientes %></p>
                                 </div>
                             </div>
 
@@ -66,11 +62,9 @@
                                         <line x1="12" y1="16" x2="12.01" y2="16" />
                                     </svg>
                                 </div>
-                                <div class="metric-card__body">
+                                <div>
                                     <p class="metric-card__label">Facturas vencidas</p>
-                                    <p class="metric-card__value">
-                                        <%= metrics.vencidas %>
-                                    </p>
+                                    <p class="metric-card__value"><%= metrics.vencidas %></p>
                                 </div>
                             </div>
                         </div>
@@ -98,6 +92,41 @@
                                     </svg>
                                     Ver todas las facturas
                                 </a>
+                            </div>
+                        </div>
+
+                        <!-- Proyección de Flujo de Caja (90 días) -->
+                        <div class="section" style="margin-top: var(--space-6);">
+                            <h2 class="section__title">Proyección de Flujo (90 días)</h2>
+                            <div class="metrics-grid">
+                                <div class="metric-card metric-card--green">
+                                    <div class="metric-card__icon">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <p class="metric-card__label">Ingresos esperados</p>
+                                        <p class="metric-card__value">$<%= metrics.proyeccion.ingresos.toLocaleString('es-CL', { minimumFractionDigits: 0 }) %></p>
+                                    </div>
+                                </div>
+                                <div class="metric-card metric-card--red">
+                                    <div class="metric-card__icon">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <polyline points="23 18 13.5 8 8.5 13 1 6" />
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <p class="metric-card__label">Egresos esperados</p>
+                                        <p class="metric-card__value">$<%= metrics.proyeccion.egresos.toLocaleString('es-CL', { minimumFractionDigits: 0 }) %></p>
+                                    </div>
+                                </div>
+                                <div class="metric-card <%= metrics.proyeccion.saldoProyectado >= 0 ? 'metric-card--blue' : 'metric-card--red' %>">
+                                    <div>
+                                        <p class="metric-card__label">Saldo proyectado</p>
+                                        <p class="metric-card__value">$<%= metrics.proyeccion.saldoProyectado.toLocaleString('es-CL', { minimumFractionDigits: 0 }) %></p>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 

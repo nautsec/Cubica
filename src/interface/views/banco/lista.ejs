@@ -8,8 +8,8 @@
 
                         <div class="page-header">
                             <div>
-                                <h1 class="page-header__title">Banco — Movimientos</h1>
-                                <span class="page-header__subtitle">Cartola BCI · Cuadre de ingresos y egresos</span>
+                                <h1 class="page-header__title">Banco</h1>
+                                <span class="page-header__subtitle">Cartola bancaria y conciliación de movimientos</span>
                             </div>
                             <div class="page-header__actions">
                                 <a href="/banco/importar" class="btn btn--primary">↑ Importar Cartola</a>
@@ -17,163 +17,153 @@
                         </div>
 
                         <!-- Resumen -->
-                        <div class="proyecto-resumen" style="margin-bottom: var(--space-4);">
-                            <div class="proyecto-resumen__card">
-                                <span class="proyecto-resumen__label">Total Abonos</span>
-                                <span class="proyecto-resumen__value" style="color:var(--color-success)">
-                                    $<%= resumen.totalAbonos.toLocaleString('es-CL') %>
-                                </span>
+                        <div class="metrics-grid">
+                            <div class="metric-card metric-card--green">
+                                <div class="metric-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <line x1="12" y1="1" x2="12" y2="23"></line>
+                                        <path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="metric-card__label">Total Abonos</p>
+                                    <p class="metric-card__value">$<%= resumen.totalAbonos.toLocaleString('es-CL') %></p>
+                                </div>
                             </div>
-                            <div class="proyecto-resumen__card">
-                                <span class="proyecto-resumen__label">Total Cargos</span>
-                                <span class="proyecto-resumen__value" style="color:var(--color-error)">
-                                    $<%= resumen.totalCargos.toLocaleString('es-CL') %>
-                                </span>
+                            <div class="metric-card metric-card--red">
+                                <div class="metric-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="23 18 13.5 8 8.5 13 1 6"></polyline>
+                                        <polyline points="17 18 23 18 23 12"></polyline>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="metric-card__label">Total Cargos</p>
+                                    <p class="metric-card__value">$<%= resumen.totalCargos.toLocaleString('es-CL') %></p>
+                                </div>
                             </div>
-                            <div class="proyecto-resumen__card">
-                                <span class="proyecto-resumen__label">Flujo Neto</span>
-                                <span class="proyecto-resumen__value"
-                                    style="color:<%= resumen.totalAbonos - resumen.totalCargos >= 0 ? 'var(--color-success)' : 'var(--color-error)' %>">
-                                    $<%= (resumen.totalAbonos - resumen.totalCargos).toLocaleString('es-CL') %>
-                                </span>
+                            <div class="metric-card">
+                                <div>
+                                    <p class="metric-card__label">Flujo Neto</p>
+                                    <p class="metric-card__value <%= resumen.totalAbonos - resumen.totalCargos >= 0 ? 'text--success' : 'text--danger' %>">
+                                        $<%= (resumen.totalAbonos - resumen.totalCargos).toLocaleString('es-CL') %>
+                                    </p>
+                                </div>
                             </div>
-                            <div class="proyecto-resumen__card">
-                                <span class="proyecto-resumen__label">Conciliados</span>
-                                <span class="proyecto-resumen__value">
-                                    <%= resumen.conciliados %>
-                                </span>
-                            </div>
-                            <div class="proyecto-resumen__card">
-                                <span class="proyecto-resumen__label">Pendientes</span>
-                                <span class="proyecto-resumen__value" style="color:var(--color-warning)">
-                                    <%= resumen.pendientes %>
-                                </span>
+                            <div class="metric-card">
+                                <div>
+                                    <p class="metric-card__label">Conciliados</p>
+                                    <p class="metric-card__value"><%= resumen.conciliados %> <small>/ <%= resumen.total %></small></p>
+                                </div>
                             </div>
                         </div>
 
                         <!-- Filtros -->
-                        <div class="card card--full" style="margin-bottom:var(--space-4);">
-                            <form method="GET" action="/banco" class="form-grid" style="align-items:flex-end">
-                                <div class="form-group">
-                                    <label class="form-label">Período</label>
-                                    <input class="input" type="text" name="periodo" value="<%= filtros.periodo %>"
-                                        placeholder="202604" maxlength="6" pattern="\d{6}" />
-                                </div>
-                                <div class="form-group">
-                                    <label class="form-label">Tipo</label>
-                                    <select class="input" name="tipo">
-                                        <option value="">Todos</option>
-                                        <option value="abono" <%=filtros.tipo==='abono' ? 'selected' : '' %>>Abono
-                                            (entrada)</option>
-                                        <option value="cargo" <%=filtros.tipo==='cargo' ? 'selected' : '' %>>Cargo
-                                            (salida)</option>
-                                    </select>
-                                </div>
-                                <div class="form-group">
-                                    <label class="form-label">Estado cuadre</label>
-                                    <select class="input" name="conciliado">
-                                        <option value="">Todos</option>
-                                        <option value="false" <%=filtros.conciliado==='false' ? 'selected' : '' %>
-                                            >Pendientes</option>
-                                        <option value="true" <%=filtros.conciliado==='true' ? 'selected' : '' %>
-                                            >Conciliados</option>
-                                    </select>
-                                </div>
-                                <div class="form-group">
-                                    <button type="submit" class="btn btn--primary">Filtrar</button>
-                                    <a href="/banco" class="btn btn--ghost" style="margin-left:.5rem">Limpiar</a>
+                        <div class="table-card">
+                            <form method="GET" action="/banco" class="table-card__toolbar">
+                                <div class="filtros-grid">
+                                    <div class="form-group">
+                                        <input class="input input--search" type="text" name="periodo" value="<%= filtros.periodo %>"
+                                            placeholder="Período (AAAAMM)" maxlength="6" pattern="\d{6}" />
+                                    </div>
+                                    <div class="form-group">
+                                        <select class="input input--select" name="tipo">
+                                            <option value="">Todos los tipos</option>
+                                            <option value="abono" <%=filtros.tipo==='abono' ? 'selected' : '' %>>Abono (Ingreso)</option>
+                                            <option value="cargo" <%=filtros.tipo==='cargo' ? 'selected' : '' %>>Cargo (Egreso)</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <select class="input input--select" name="conciliado">
+                                            <option value="">Todos los estados</option>
+                                            <option value="false" <%=filtros.conciliado==='false' ? 'selected' : '' %>>Pendientes</option>
+                                            <option value="true" <%=filtros.conciliado==='true' ? 'selected' : '' %>>Conciliados</option>
+                                        </select>
+                                    </div>
+                                    <button type="submit" class="btn btn--ghost">Filtrar</button>
                                 </div>
                             </form>
-                        </div>
 
-                        <!-- Tabla -->
-                        <div class="card card--full">
-                            <% if (movimientos.length===0) { %>
-                                <p class="text-muted" style="padding:var(--space-4);text-align:center;">
-                                    No hay movimientos para los filtros seleccionados.
-                                    <a href="/banco/importar">Importar cartola</a>
-                                </p>
-                                <% } else { %>
-                                    <div class="table-wrapper">
-                                        <table class="table">
-                                            <thead>
-                                                <tr>
-                                                    <th>Fecha</th>
-                                                    <th>Descripción</th>
-                                                    <th class="text-right">Cargo</th>
-                                                    <th class="text-right">Abono</th>
-                                                    <th class="text-right">Saldo</th>
-                                                    <th>Estado</th>
-                                                    <th>Vinculado a</th>
-                                                    <th></th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
+                            <div class="table-wrapper">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th class="data-table__th">Fecha</th>
+                                            <th class="data-table__th">Descripción / Origen</th>
+                                            <th class="data-table__th data-table__th--right">Cargo</th>
+                                            <th class="data-table__th data-table__th--right">Abono</th>
+                                            <th class="data-table__th">Estado</th>
+                                            <th class="data-table__th">Vinculación</th>
+                                            <th class="data-table__th data-table__th--actions">Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% if (movimientos.length===0) { %>
+                                            <tr>
+                                                <td colspan="7" class="data-table__empty">No hay movimientos registrados.</td>
+                                            </tr>
+                                            <% } %>
                                                 <% movimientos.forEach(m=> { %>
-                                                    <tr class="<%= m.conciliado ? '' : 'table__row--highlight' %>">
-                                                        <td class="text-mono">
-                                                            <%= new Date(m.fecha + 'T12:00:00'
-                                                                ).toLocaleDateString('es-CL') %>
+                                                    <tr class="data-table__row">
+                                                        <td class="data-table__td data-table__td--mono">
+                                                            <%= new Date(m.fecha + 'T12:00:00').toLocaleDateString('es-CL') %>
                                                         </td>
-                                                        <td
-                                                            style="max-width:280px;white-space:normal;font-size:.85rem;">
-                                                            <%= m.descripcion %>
+                                                        <td class="data-table__td">
+                                                            <div class="data-table__main-text"><%= m.descripcion %></div>
+                                                            <div class="data-table__sub-text"><%= m.origen.toUpperCase() %></div>
                                                         </td>
-                                                        <td class="text-right text-mono"
-                                                            style="color:<%= m.cargo > 0 ? 'var(--color-error)' : 'var(--color-muted)' %>">
-                                                            <% if (m.cargo> 0) { %>
-                                                                $<%= m.cargo.toLocaleString('es-CL') %>
-                                                                    <% } else { %>—<% } %>
+                                                        <td class="data-table__td data-table__td--right data-table__td--mono text--danger">
+                                                            <% if (m.cargo > 0) { %>$<%= m.cargo.toLocaleString('es-CL') %><% } else { %>—<% } %>
                                                         </td>
-                                                        <td class="text-right text-mono"
-                                                            style="color:<%= m.abono > 0 ? 'var(--color-success)' : 'var(--color-muted)' %>">
-                                                            <% if (m.abono> 0) { %>
-                                                                $<%= m.abono.toLocaleString('es-CL') %>
-                                                                    <% } else { %>—<% } %>
+                                                        <td class="data-table__td data-table__td--right data-table__td--mono text--success">
+                                                            <% if (m.abono > 0) { %>$<%= m.abono.toLocaleString('es-CL') %><% } else { %>—<% } %>
                                                         </td>
-                                                        <td class="text-right text-mono" style="font-size:.82rem;">
-                                                            $<%= m.saldo.toLocaleString('es-CL') %>
+                                                        <td class="data-table__td">
+                                                            <span class="status-badge status-badge--<%= m.conciliado ? 'pagado' : 'pendiente' %>">
+                                                                <%= m.conciliado ? 'Cuadrado' : 'Pendiente' %>
+                                                            </span>
                                                         </td>
-                                                        <td>
-                                                            <% if (m.conciliado) { %>
-                                                                <span class="tag tag--green">Cuadrado</span>
-                                                                <% } else { %>
-                                                                    <span class="tag tag--yellow">Pendiente</span>
-                                                                    <% } %>
-                                                        </td>
-                                                        <td style="font-size:.82rem;color:var(--color-muted);">
+                                                        <td class="data-table__td">
                                                             <% if (m.facturaId) { %>
-                                                                <a href="/facturacion/<%= m.facturaId %>">Factura #<%=
-                                                                        m.facturaId %></a>
+                                                                <a href="/facturacion/<%= m.facturaId %>" class="link">Factura #<%= m.facturaId %></a>
                                                                 <% } else if (m.gastoId) { %>
-                                                                    Gasto #<%= m.gastoId %>
-                                                                        <% } else { %>
-                                                                            —
-                                                                            <% } %>
+                                                                    <span class="text--muted">Gasto #<%= m.gastoId %></span>
+                                                                <% } else if (m.tieneSugerencias) { %>
+                                                                    <div class="match-suggest">
+                                                                        <span class="status-badge status-badge--pendiente" title="Confianza: <%= m.mejorSugerencia.confianza.etiqueta %>">
+                                                                            Sugerencia: <%= m.mejorSugerencia.numero || m.mejorSugerencia.folio %>
+                                                                        </span>
+                                                                        <div class="data-table__sub-text"><%= m.mejorSugerencia.cliente || m.mejorSugerencia.proveedor %></div>
+                                                                    </div>
+                                                                <% } else { %>
+                                                                    <span class="text--muted">—</span>
+                                                                <% } %>
                                                         </td>
-                                                        <td>
-                                                            <div style="display:flex;gap:.5rem;">
-                                                                <% if (!m.conciliado) { %>
-                                                                    <a href="/banco/<%= m.id %>/conciliar"
-                                                                        class="btn btn--ghost btn--sm">
-                                                                        Cuadrar
-                                                                    </a>
-                                                                    <% } else { %>
-                                                                        <form action="/banco/<%= m.id %>/desconciliar"
-                                                                            method="POST"
-                                                                            onsubmit="return confirm('¿Deshacer el cuadre de este movimiento?')">
-                                                                            <button type="submit"
-                                                                                class="btn btn--ghost btn--sm">Deshacer</button>
-                                                                        </form>
-                                                                        <% } %>
-                                                            </div>
+                                                        <td class="data-table__td data-table__td--actions">
+                                                            <% if (!m.conciliado) { %>
+                                                                <% if (m.tieneSugerencias) { %>
+                                                                    <form action="/banco/<%= m.id %>/conciliar" method="POST" class="form-inline">
+                                                                        <input type="hidden" name="facturaId" value="<%= m.mejorSugerencia.numero ? m.mejorSugerencia.id : '' %>">
+                                                                        <input type="hidden" name="gastoId" value="<%= m.mejorSugerencia.folio ? m.mejorSugerencia.id : '' %>">
+                                                                        <input type="hidden" name="notas" value="Cuadre automático (Smart Match)">
+                                                                        <button type="submit" class="btn btn--primary btn--sm" title="Aplicar sugerencia: <%= m.mejorSugerencia.confianza.etiqueta %>">
+                                                                            Cuadrar ahora
+                                                                        </button>
+                                                                    </form>
+                                                                <% } else { %>
+                                                                    <a href="/banco/<%= m.id %>/conciliar" class="btn btn--ghost btn--sm">Cuadrar</a>
+                                                                <% } %>
+                                                                <% } else { %>
+                                                                    <form action="/banco/<%= m.id %>/desconciliar" method="POST">
+                                                                        <button type="submit" class="btn btn--ghost btn--sm">Deshacer</button>
+                                                                    </form>
+                                                                    <% } %>
                                                         </td>
                                                     </tr>
                                                     <% }); %>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                    <% } %>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
 
                     </main>

@@ -156,9 +156,7 @@ export const detalle = async (req, res) => {
 export const pagar = async (req, res) => {
   try {
     const facturaRepo = new SequelizeFacturaRepository();
-    const cuentaRepo = new SequelizeCuentaRepository();
-    const asientoRepo = new SequelizeAsientoRepository();
-    const uc = new CambiarEstadoFactura(facturaRepo, cuentaRepo, asientoRepo);
+    const uc = new CambiarEstadoFactura(facturaRepo);
     await uc.ejecutar({ facturaId: req.params.id, accion: 'pagar' });
     res.redirect(`/facturacion/${req.params.id}?ok=pagada`);
   } catch (err) {
@@ -170,9 +168,7 @@ export const pagar = async (req, res) => {
 export const anular = async (req, res) => {
   try {
     const facturaRepo = new SequelizeFacturaRepository();
-    const cuentaRepo = new SequelizeCuentaRepository();
-    const asientoRepo = new SequelizeAsientoRepository();
-    const uc = new CambiarEstadoFactura(facturaRepo, cuentaRepo, asientoRepo);
+    const uc = new CambiarEstadoFactura(facturaRepo);
     await uc.ejecutar({ facturaId: req.params.id, accion: 'anular' });
     res.redirect(`/facturacion/${req.params.id}?ok=anulada`);
   } catch (err) {
@@ -318,12 +314,20 @@ export const imprimir = async (req, res) => {
       total,
     };
 
+import { PdfGenerator } from '../../../infrastructure/services/PdfGenerator.js';
+
+// ... (dentro de la función imprimir)
     const html = ejs.render(plantilla.contenidoEjs, datos, { escape: (s) => String(s ?? '') });
-    res.send(html);
+    
+    const pdfBuffer = await PdfGenerator.generate(html);
+    
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `inline; filename="Factura_${factura.numero}.pdf"`);
+    res.send(pdfBuffer);
   } catch (err) {
     console.error('[imprimir factura]', err.message);
     res.status(500).send(
-      `<pre style="font-family:monospace;color:red;padding:1rem">Error al generar la impresión:\n${err.message}</pre>`
+      `<pre style="font-family:monospace;color:red;padding:1rem">Error al generar el PDF:\n${err.message}</pre>`
     );
   }
 };

@@ -1,3 +1,5 @@
+import { eventBus } from '../../infrastructure/events/EventBus.js';
+
 export class ConciliarMovimiento {
   /** @param {import('../../domain/banco/IMovimientoBancarioRepository.js').IMovimientoBancarioRepository} repo */
   constructor(repo) {
@@ -22,6 +24,12 @@ export class ConciliarMovimiento {
       facturaId: datos.facturaId ?? null,
       gastoId: datos.gastoId ?? null,
       notas: datos.notas ?? null,
+    });
+
+    // Publicar evento para que Facturación o Gastos marquen los documentos como pagados
+    await eventBus.publish('MOVIMIENTO_BANCARIO_CONCILIADO', {
+      movimientoId: id,
+      ...datos
     });
   }
 }

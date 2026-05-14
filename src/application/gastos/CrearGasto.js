@@ -1,4 +1,5 @@
 import { Gasto } from '../../domain/gastos/Gasto.js';
+import { eventBus } from '../../infrastructure/events/EventBus.js';
 
 export class CrearGasto {
   /** @param {import('../../domain/gastos/IGastoRepository.js').IGastoRepository} repo */
@@ -20,6 +21,11 @@ export class CrearGasto {
       montoIva: dto.montoIva ?? Math.round(Number(dto.montoNeto) * 0.19),
       origen: 'manual',
     });
-    return this.repo.guardar(gasto);
+    const guardado = await this.repo.guardar(gasto);
+
+    // Emitir evento para automatización contable
+    await eventBus.publish('GASTO_REGISTRADO', guardado);
+
+    return guardado;
   }
 }

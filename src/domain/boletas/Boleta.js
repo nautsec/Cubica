@@ -25,8 +25,6 @@ export class Boleta {
     folioDte,
     rutReceptor,
     dvReceptor,
-    fechaConsultaDte,
-    sfTrackId,
   }) {
     this.id = id ?? null;
     this.numero = numero ?? null;
@@ -43,8 +41,6 @@ export class Boleta {
     this.folioDte = folioDte ?? null;
     this.rutReceptor = rutReceptor ?? null;
     this.dvReceptor = dvReceptor ?? null;
-    this.fechaConsultaDte = fechaConsultaDte ?? null;
-    this.sfTrackId = sfTrackId ?? null;
   }
 
   /**

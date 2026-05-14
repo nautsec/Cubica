@@ -1,3 +1,5 @@
+import { eventBus } from '../../infrastructure/events/EventBus.js';
+
 export class CambiarEstadoLiquidacion {
   /** @param {import('../../domain/rrhh/ILiquidacionRepository.js').ILiquidacionRepository} liquidacionRepo */
   constructor(liquidacionRepo) {
@@ -11,6 +13,12 @@ export class CambiarEstadoLiquidacion {
     liq.cambiarEstado(nuevoEstado); // valida transición en dominio
     if (nuevoEstado === 'pagada' && fechaPago) liq.fechaPago = fechaPago;
 
-    return this.liquidacionRepo.guardar(liq);
+    const guardada = await this.liquidacionRepo.guardar(liq);
+
+    if (nuevoEstado === 'pagada') {
+      await eventBus.publish('LIQUIDACION_PAGADA', guardada);
+    }
+
+    return guardada;
   }
 }

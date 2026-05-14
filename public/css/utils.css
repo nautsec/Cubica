@@ -1,0 +1,18 @@
+/* Utilidades de Espaciado (Ref: System Design) */
+.m-t-2 { margin-top: var(--space-2); }
+.m-t-4 { margin-top: var(--space-4); }
+.m-t-6 { margin-top: var(--space-6); }
+.m-b-2 { margin-bottom: var(--space-2); }
+.m-b-4 { margin-bottom: var(--space-4); }
+.m-b-5 { margin-bottom: var(--space-5); }
+.m-b-6 { margin-bottom: var(--space-6); }
+
+/* Utilidades de Display */
+.d-inline { display: inline; }
+.w-100 { width: 100%; }
+.max-w-600 { max-width: 600px; }
+
+/* Utilidades de Texto y Seguridad */
+.text--success { color: var(--color-success); }
+.text--danger { color: var(--color-error); }
+.text--muted { color: var(--color-muted); }

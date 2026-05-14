@@ -157,9 +157,9 @@
 
                                 </form>
 
-                                <!-- Datos iniciales de ítems para JS -->
+                                <!-- Datos iniciales para JS -->
                                 <script id="itemsData" type="application/json">
-<%- JSON.stringify(factura.items ?? []).replace(/</g, '\\u003c') %>
+                                    <%- JSON.stringify(factura.items ?? []).replace(/</g, '\\u003c') %>
                                 </script>
 
         </main>

@@ -8,8 +8,8 @@
 
                         <div class="page-header">
                             <div>
-                                <h1 class="page-header__title">Recursos Humanos</h1>
-                                <span class="page-header__subtitle">Gestión de empleados</span>
+                                <h1 class="page-header__title">Empleados</h1>
+                                <span class="page-header__subtitle">Gestión de capital humano</span>
                             </div>
                             <% if (locals.usuario?.rol==='administracion' ) { %>
                                 <a href="/rrhh/nuevo" class="btn btn--primary">
@@ -132,15 +132,12 @@
                                                                     : 'Honorarios' %>
                                                             </span>
                                                         </td>
-                                                        <td class="data-table__td data-table__td--right">
-                                                            <%= e.sueldoBase.toLocaleString('es-CL', { style: 'currency'
-                                                                , currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                                        <td class="data-table__td data-table__td--right data-table__td--mono">
+                                                            $<%= e.sueldoBase.toLocaleString('es-CL', { maximumFractionDigits: 0 }) %>
                                                         </td>
                                                         <td class="data-table__td">
-                                                            <span
-                                                                class="badge badge--<%= e.estado === 'activo' ? 'green' : e.estado === 'licencia' ? 'yellow' : 'red' %>">
-                                                                <%= e.estado==='activo' ? 'Activo' :
-                                                                    e.estado==='licencia' ? 'Licencia' : 'Inactivo' %>
+                                                            <span class="status-badge status-badge--<%= e.estado === 'activo' ? 'pagado' : e.estado === 'licencia' ? 'pendiente' : 'anulado' %>">
+                                                                <%= e.estado==='activo' ? 'Activo' : e.estado==='licencia' ? 'Licencia' : 'Inactivo' %>
                                                             </span>
                                                         </td>
                                                         <td class="data-table__td data-table__td--actions">

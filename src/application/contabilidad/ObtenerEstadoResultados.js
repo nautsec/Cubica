@@ -43,6 +43,7 @@ export class ObtenerEstadoResultados {
         .filter((c) => c.tipo === tipo)
         .map((c) => {
           const s = porCuenta.get(c.id) ?? { sumaDebe: 0, sumaHaber: 0 };
+          // Saldo según naturaleza: Deudora (Debe-Haber) o Acreedora (Haber-Debe)
           const saldo =
             c.naturaleza() === 'deudor'
               ? s.sumaDebe - s.sumaHaber

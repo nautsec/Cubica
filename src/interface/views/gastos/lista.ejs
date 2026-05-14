@@ -18,170 +18,138 @@
                         </div>
 
                         <!-- Totales del período -->
-                        <div class="proyecto-resumen" style="margin-bottom: var(--space-4);">
-                            <div class="proyecto-resumen__card">
-                                <span class="proyecto-resumen__label">Documentos</span>
-                                <span class="proyecto-resumen__value">
-                                    <%= gastos.length %>
-                                </span>
+                        <div class="metrics-grid">
+                            <div class="metric-card metric-card--blue">
+                                <div class="metric-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"></path>
+                                        <polyline points="14 2 14 8 20 8"></polyline>
+                                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                                        <polyline points="10 9 9 9 8 9"></polyline>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="metric-card__label">Documentos</p>
+                                    <p class="metric-card__value"><%= gastos.length %></p>
+                                </div>
                             </div>
-                            <div class="proyecto-resumen__card">
-                                <span class="proyecto-resumen__label">Neto total</span>
-                                <span class="proyecto-resumen__value">
-                                    $<%= totales.neto.toLocaleString('es-CL', { minimumFractionDigits: 0 }) %>
-                                </span>
+                            <div class="metric-card">
+                                <div>
+                                    <p class="metric-card__label">Neto total</p>
+                                    <p class="metric-card__value">$<%= totales.neto.toLocaleString('es-CL', { minimumFractionDigits: 0 }) %></p>
+                                </div>
                             </div>
-                            <div class="proyecto-resumen__card">
-                                <span class="proyecto-resumen__label">IVA total (19%)</span>
-                                <span class="proyecto-resumen__value">
-                                    $<%= totales.iva.toLocaleString('es-CL', { minimumFractionDigits: 0 }) %>
-                                </span>
+                            <div class="metric-card">
+                                <div>
+                                    <p class="metric-card__label">IVA total (19%)</p>
+                                    <p class="metric-card__value">$<%= totales.iva.toLocaleString('es-CL', { minimumFractionDigits: 0 }) %></p>
+                                </div>
                             </div>
-                            <div class="proyecto-resumen__card">
-                                <span class="proyecto-resumen__label">Total</span>
-                                <span class="proyecto-resumen__value"
-                                    style="font-size: var(--text-lg); color: var(--color-primary);">
-                                    $<%= totales.total.toLocaleString('es-CL', { minimumFractionDigits: 0 }) %>
-                                </span>
+                            <div class="metric-card metric-card--green">
+                                <div class="metric-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <line x1="12" y1="1" x2="12" y2="23"></line>
+                                        <path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="metric-card__label">Total compra</p>
+                                    <p class="metric-card__value">$<%= totales.total.toLocaleString('es-CL', { minimumFractionDigits: 0 }) %></p>
+                                </div>
                             </div>
                         </div>
 
                         <!-- Filtros -->
-                        <div class="card card--full" style="margin-bottom: var(--space-4);">
-                            <form method="GET" action="/gastos" class="filtros-form">
-                                <div class="form-grid"
-                                    style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-3);">
-                                    <div class="form-group" style="margin-bottom: 0;">
-                                        <label class="form-label" for="fPeriodo">Período (AAAAMM)</label>
-                                        <input class="input input--sm" type="text" id="fPeriodo" name="periodo"
-                                            placeholder="202503" maxlength="6" value="<%= filtros.periodo ?? '' %>" />
+                        <div class="table-card">
+                            <form method="GET" action="/gastos" class="table-card__toolbar">
+                                <div class="filtros-grid">
+                                    <div class="form-group">
+                                        <input class="input input--search" type="text" name="periodo"
+                                            placeholder="Período (AAAAMM)" maxlength="6" value="<%= filtros.periodo ?? '' %>" />
                                     </div>
-                                    <div class="form-group" style="margin-bottom: 0;">
-                                        <label class="form-label" for="fRut">RUT proveedor</label>
-                                        <input class="input input--sm" type="text" id="fRut" name="rutProveedor"
-                                            placeholder="76.123.456-K" value="<%= filtros.rutProveedor ?? '' %>" />
+                                    <div class="form-group">
+                                        <input class="input input--search" type="text" name="rutProveedor"
+                                            placeholder="RUT proveedor" value="<%= filtros.rutProveedor ?? '' %>" />
                                     </div>
-                                    <div class="form-group" style="margin-bottom: 0;">
-                                        <label class="form-label" for="fTipo">Tipo DTE</label>
-                                        <select class="input input--sm" id="fTipo" name="tipoDte">
-                                            <option value="">Todos</option>
-                                            <option value="33" <%=filtros.tipoDte=='33' ? 'selected' : '' %>>33 -
-                                                Factura</option>
-                                            <option value="46" <%=filtros.tipoDte=='46' ? 'selected' : '' %>>46 -
-                                                Liquidación</option>
-                                            <option value="56" <%=filtros.tipoDte=='56' ? 'selected' : '' %>>56 - Nota
-                                                Débito</option>
-                                            <option value="61" <%=filtros.tipoDte=='61' ? 'selected' : '' %>>61 - Nota
-                                                Crédito</option>
+                                    <div class="form-group">
+                                        <select class="input input--select" name="tipoDte">
+                                            <option value="">Tipo DTE</option>
+                                            <option value="33" <%=filtros.tipoDte=='33' ? 'selected' : '' %>>33 - Factura</option>
+                                            <option value="46" <%=filtros.tipoDte=='46' ? 'selected' : '' %>>46 - Liquidación</option>
+                                            <option value="56" <%=filtros.tipoDte=='56' ? 'selected' : '' %>>56 - Nota Débito</option>
+                                            <option value="61" <%=filtros.tipoDte=='61' ? 'selected' : '' %>>61 - Nota Crédito</option>
                                         </select>
                                     </div>
-                                    <div class="form-group" style="margin-bottom: 0;">
-                                        <label class="form-label" for="fOrigen">Origen</label>
-                                        <select class="input input--sm" id="fOrigen" name="origen">
-                                            <option value="">Todos</option>
-                                            <option value="manual" <%=filtros.origen==='manual' ? 'selected' : '' %>
-                                                >Manual</option>
-                                            <option value="sii_rcv" <%=filtros.origen==='sii_rcv' ? 'selected' : '' %>
-                                                >SII RCV</option>
-                                            <option value="csv" <%=filtros.origen==='csv' ? 'selected' : '' %>>CSV
-                                            </option>
-                                        </select>
-                                    </div>
-                                    <div class="form-group"
-                                        style="margin-bottom: 0; display: flex; align-items: flex-end;">
-                                        <button type="submit" class="btn btn--primary btn--sm"
-                                            style="width: 100%;">Filtrar</button>
-                                    </div>
+                                    <button type="submit" class="btn btn--ghost">Filtrar</button>
                                 </div>
                             </form>
-                        </div>
 
-                        <!-- Tabla de gastos -->
-                        <div class="card card--full">
                             <div class="table-wrapper">
                                 <table class="data-table">
                                     <thead>
                                         <tr>
-                                            <th class="data-table__th">Proveedor</th>
+                                            <th class="data-table__th">Proveedor / Detalle</th>
                                             <th class="data-table__th">RUT</th>
-                                            <th class="data-table__th">Tipo / Folio</th>
-                                            <th class="data-table__th">Fecha emisión</th>
+                                            <th class="data-table__th">Folio</th>
+                                            <th class="data-table__th">Emisión</th>
                                             <th class="data-table__th data-table__th--right">Neto</th>
                                             <th class="data-table__th data-table__th--right">IVA</th>
                                             <th class="data-table__th data-table__th--right">Total</th>
-                                            <th class="data-table__th">Origen</th>
-                                            <th class="data-table__th">Estado RCV</th>
+                                            <th class="data-table__th">Estado</th>
                                             <th class="data-table__th data-table__th--actions">Acciones</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <% if (gastos.length===0) { %>
                                             <tr>
-                                                <td colspan="10" class="data-table__empty">No hay gastos registrados.
+                                                <td colspan="9" class="data-table__empty">No hay gastos registrados.
                                                 </td>
                                             </tr>
                                             <% } %>
                                                 <% gastos.forEach(g=> { %>
                                                     <tr class="data-table__row">
                                                         <td class="data-table__td">
-                                                            <strong>
-                                                                <%= g.nombreProveedor %>
-                                                            </strong>
+                                                            <div class="data-table__main-text"><%= g.nombreProveedor %></div>
                                                             <% if (g.categoria) { %>
-                                                                <br><small class="gasto-categoria">
-                                                                    <%= g.categoria %>
-                                                                </small>
+                                                                <div class="data-table__sub-text"><%= g.categoria %></div>
                                                                 <% } %>
                                                         </td>
-                                                        <td class="data-table__td">
+                                                        <td class="data-table__td data-table__td--mono">
                                                             <%= g.rutProveedor %>
                                                         </td>
-                                                        <td class="data-table__td">
-                                                            <span class="gasto-dte">DTE <%= g.tipoDte %></span>
-                                                            <br><small>#<%= g.folio %></small>
+                                                        <td class="data-table__td data-table__td--mono">
+                                                            <div class="data-table__main-text">#<%= g.folio %></div>
+                                                            <div class="data-table__sub-text">DTE <%= g.tipoDte %></div>
                                                         </td>
                                                         <td class="data-table__td">
                                                             <%= g.fechaEmision ? new Date(g.fechaEmision + 'T00:00:00'
                                                                 ).toLocaleDateString('es-CL') : '—' %>
                                                         </td>
-                                                        <td class="data-table__td data-table__td--right">
+                                                        <td class="data-table__td data-table__td--right data-table__td--mono">
                                                             $<%= g.montoNeto.toLocaleString('es-CL', {
                                                                 minimumFractionDigits: 0 }) %>
                                                         </td>
-                                                        <td class="data-table__td data-table__td--right">
+                                                        <td class="data-table__td data-table__td--right data-table__td--mono">
                                                             $<%= g.montoIva.toLocaleString('es-CL', {
                                                                 minimumFractionDigits: 0 }) %>
                                                         </td>
-                                                        <td class="data-table__td data-table__td--right">
+                                                        <td class="data-table__td data-table__td--right data-table__td--mono">
                                                             <strong>$<%= g.montoTotal.toLocaleString('es-CL', {
                                                                     minimumFractionDigits: 0 }) %></strong>
                                                         </td>
                                                         <td class="data-table__td">
-                                                            <span class="gasto-origen gasto-origen--<%= g.origen %>">
-                                                                <%= g.origen %>
-                                                            </span>
-                                                        </td>
-                                                        <td class="data-table__td">
-                                                            <span
-                                                                class="gasto-estado gasto-estado--<%= g.estadoRcv.toLowerCase() %>">
+                                                            <span class="status-badge status-badge--<%= g.estadoRcv === 'REGISTRO' ? 'pagado' : 'pendiente' %>">
                                                                 <%= g.estadoRcv %>
                                                             </span>
                                                         </td>
                                                         <td class="data-table__td data-table__td--actions">
                                                             <form action="/gastos/<%= g.id %>/eliminar" method="POST"
-                                                                class="form-eliminar form-inline">
+                                                                class="form-inline">
                                                                 <button type="button"
-                                                                    class="btn-icon btn-icon--danger btn-eliminar"
+                                                                    class="btn btn--ghost btn--sm btn-eliminar"
                                                                     title="Eliminar">
-                                                                    <svg viewBox="0 0 24 24" fill="none"
-                                                                        stroke="currentColor" stroke-width="2"
-                                                                        width="16" height="16">
-                                                                        <polyline points="3 6 5 6 21 6" />
-                                                                        <path
-                                                                            d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" />
-                                                                        <path d="M10 11v6M14 11v6" />
-                                                                        <path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2" />
-                                                                    </svg>
+                                                                    Eliminar
                                                                 </button>
                                                             </form>
                                                         </td>

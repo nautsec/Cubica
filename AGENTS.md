@@ -55,31 +55,14 @@ Todo el sistema opera bajo la normativa del **Servicio de Impuestos Internos (SI
 ## 🚀 Flujo de Release
 Para el cierre de versiones y despliegues, se debe invocar la skill **`@release-flow`**. Esta herramienta automatiza el análisis de cambios, actualiza el `CHANGELOG.md` siguiendo SemVer y gestiona la sincronización segura entre las ramas `development` y `main`.
 
-## 📝 Deuda Técnica Documentada
+## 🚀 Arquitectura Orientada a Eventos (v2.0)
+El sistema utiliza un **EventBus** centralizado (`src/infrastructure/events/EventBus.js`) para desacoplar procesos de negocio de registros contables y notificaciones.
 
-### Acoplamiento Inter-Módulo: Facturación → Contabilidad
-**Ubicación:** `src/application/facturacion/CambiarEstadoFactura.js`  
-**Estado:** Aceptable para v1.x, mejorar en v2.0  
+**Eventos Actuales:**
+- `FACTURA_PAGADA`: Genera asiento de ingreso y ventas.
+- `GASTO_REGISTRADO`: Genera asiento de gasto/costo e IVA crédito.
+- `LIQUIDACION_PAGADA`: Genera asiento de egreso de remuneraciones.
 
-El caso de uso `CambiarEstadoFactura` importa directamente `CrearAsiento` del módulo de Contabilidad para registrar automáticamente el asiento contable cuando una factura se marca como pagada.
-
-**Impacto actual:**
-- ✅ Funcional y fácil de entender
-- ⚠️ Requiere mockear 3 repositorios para testing
-- ⚠️ Reduce modularidad entre módulos
-
-**Mejora propuesta (v2.0):** Implementar **Event-Driven Architecture**
-```javascript
-// En CambiarEstadoFactura.ejecutar()
-await this.facturaRepo.guardar(factura);
-if (accion === 'pagar') {
-  await this.eventBus.publish(new FacturaPagadaEvent(factura));
-}
-
-// En módulo Contabilidad
-eventBus.subscribe('FacturaPagada', async (event) => {
-  await crearAsientoAutomatico.ejecutar(event.factura);
-});
-```
-
-**Beneficios:** Desacoplamiento completo, testing independiente, mejor escalabilidad.
+## 📝 Deuda Técnica
+- **Consolidación Bancaria**: Pendiente automatizar el matching de cartolas con eventos contables.
+- **Validación DTE**: Mejorar la integración con validadores XML del SII.

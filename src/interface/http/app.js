@@ -20,9 +20,15 @@ import bancoRouter from './banco/bancoRouter.js';
 import { SequelizeFacturaRepository } from '../../infrastructure/repositories/SequelizeFacturaRepository.js';
 import { ListarFacturas } from '../../application/facturacion/ListarFacturas.js';
 import { perfil, formularioCambiarPassword, cambiarPassword } from './usuarios/UsuariosController.js';
+import { initializeAccountingSubscribers } from '../../infrastructure/events/AccountingSubscribers.js';
+import { initializeBillingSubscribers } from '../../infrastructure/events/BillingSubscribers.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const app = express();
+
+// Inicializar arquitectura orientada a eventos
+initializeAccountingSubscribers();
+initializeBillingSubscribers();
 
 function resolveActiveNavigation(pathname) {
   if (pathname === '/dashboard') return { activeSection: 'dashboard', activeSubsection: null };
@@ -106,8 +112,22 @@ app.use(authRouter);
 app.get('/', (_req, res) => res.redirect('/dashboard'));
 
 // Rutas protegidas
+import { ListarFacturas } from '../../application/facturacion/ListarFacturas.js';
+import { ObtenerProyeccionFlujoCaja } from '../../application/contabilidad/ObtenerProyeccionFlujoCaja.js';
+import { SequelizeFacturaRepository } from '../../infrastructure/repositories/SequelizeFacturaRepository.js';
+import { SequelizeGastoRepository } from '../../infrastructure/repositories/SequelizeGastoRepository.js';
+import { SequelizeLiquidacionRepository } from '../../infrastructure/repositories/SequelizeLiquidacionRepository.js';
+// ...
 app.get('/dashboard', requireAuth, async (_req, res) => {
+  const facturaRepo = new SequelizeFacturaRepository();
+  const gastoRepo = new SequelizeGastoRepository();
+  const liqRepo = new SequelizeLiquidacionRepository();
+  const listarFacturas = new ListarFacturas(facturaRepo);
+  const obtenerProyeccion = new ObtenerProyeccionFlujoCaja(facturaRepo, gastoRepo, liqRepo);
+
   const todasFacturas = await listarFacturas.ejecutar({});
+  const proyeccion = await obtenerProyeccion.ejecutar();
+  
   const ahora = new Date();
   const inicioMes = new Date(ahora.getFullYear(), ahora.getMonth(), 1);
 
@@ -123,7 +143,7 @@ app.get('/dashboard', requireAuth, async (_req, res) => {
   res.render('dashboard', {
     title: 'Dashboard',
     breadcrumb: [{ label: 'Dashboard', href: '/dashboard' }],
-    metrics: { facturasMes, montoCobrado, pendientes, vencidas },
+    metrics: { facturasMes, montoCobrado, pendientes, vencidas, proyeccion },
   });
 });
 

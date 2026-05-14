@@ -8,8 +8,8 @@
 
                         <div class="page-header">
                             <div>
-                                <h1 class="page-header__title">Administrar Isapres</h1>
-                                <span class="page-header__subtitle">Gestión de Instituciones de Salud Previsional</span>
+                                <h1 class="page-header__title">Isapres</h1>
+                                <span class="page-header__subtitle">Configuración de instituciones de salud previsional</span>
                             </div>
                             <% if (locals.usuario?.rol==='administracion' ) { %>
                                 <a href="/rrhh/admin/isapres/nueva" class="btn btn--primary">
@@ -46,7 +46,7 @@
                         </div>
 
                         <!-- Estadísticas -->
-                        <div class="metrics-grid" style="margin-bottom: var(--space-5);">
+                        <div class="metrics-grid">
                             <div class="metric-card metric-card--blue">
                                 <div class="metric-card__icon">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -76,7 +76,7 @@
                         </div>
 
                         <!-- Información del sistema -->
-                        <div class="alert alert--info" style="margin-bottom: var(--space-5);">
+                        <div class="alert alert--info">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
                                 <circle cx="12" cy="12" r="10" />
                                 <line x1="12" y1="16" x2="12" y2="12" />
@@ -124,7 +124,7 @@
                                                         </td>
                                                         <td class="data-table__td">
                                                             <span
-                                                                class="badge badge--<%= isapre.estado === 'activa' ? 'green' : 'red' %>">
+                                                                class="status-badge status-badge--<%= isapre.estado === 'activa' ? 'pagado' : 'anulado' %>">
                                                                 <%= isapre.estado==='activa' ? 'Activa' : 'Inactiva' %>
                                                             </span>
                                                         </td>

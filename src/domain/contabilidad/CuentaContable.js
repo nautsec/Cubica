@@ -29,6 +29,14 @@ export class CuentaContable {
   }
 
   /**
+   * Retorna la naturaleza en formato string para compatibilidad con lógica de saldos.
+   * @returns {'deudor'|'acreedor'}
+   */
+  naturaleza() {
+    return this.naturaleza === 'deudora' ? 'deudor' : 'acreedor';
+  }
+
+  /**
    * Infiere la naturaleza contable según el tipo de cuenta SII Chile.
    * @param {string} tipo
    * @returns {'deudora'|'acreedora'}

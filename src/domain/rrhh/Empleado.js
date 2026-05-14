@@ -132,15 +132,29 @@ export class Empleado {
   get montoSalud() {
     if (this.tipoContrato === 'honorarios') return 0;
     
+    // Cotización mínima legal (7%)
+    const cotizacionLegal = Math.round(this.sueldoBase * TASA_SALUD_LEGAL);
+
     // Si es Isapre con cotización pactada
-    if (this.tipoPrevision === 'isapre' && this.cotizacionPactadaIsapre > 0) {
-      const montoIsapre = Math.round(this.sueldoBase * this.cotizacionPactadaIsapre);
-      // TODO: agregar monto fijo UF si existe (cotizacionUfIsapre * valorUF)
-      return montoIsapre;
+    if (this.tipoPrevision === 'isapre') {
+      let montoIsapre = 0;
+      
+      // 1. Prioridad: Cotización pactada en UF (si se implementara valorUF)
+      // if (this.cotizacionUfIsapre > 0) {
+      //   montoIsapre = Math.round(this.cotizacionUfIsapre * valorUF);
+      // } 
+      
+      // 2. Porcentaje pactado (debe ser >= 7%)
+      if (this.cotizacionPactadaIsapre > 0) {
+        montoIsapre = Math.round(this.sueldoBase * this.cotizacionPactadaIsapre);
+      }
+
+      // En Chile, si el plan de Isapre es menor al 7%, se debe pagar el 7% igualmente (excedentes)
+      return Math.max(montoIsapre, cotizacionLegal);
     }
     
-    // Fonasa o sin cotización pactada: 7%
-    return Math.round(this.sueldoBase * this.tasaSalud);
+    // Fonasa: 7% fijo
+    return cotizacionLegal;
   }
 
   /** Total descuentos previsionales en CLP */

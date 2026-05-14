@@ -28,51 +28,65 @@
                             <% } %>
 
                                 <!-- Tarjeta de resumen -->
-                                <div class="proyecto-resumen" style="margin-bottom: var(--space-4);">
-                                    <div class="proyecto-resumen__card">
-                                        <span class="proyecto-resumen__label">Estado</span>
-                                        <span class="proyecto-resumen__value">
-                                            <span class="badge badge--<%= proveedor.activo ? 'success' : 'error' %>">
-                                                <%= proveedor.activo ? 'Activo' : 'Inactivo' %>
-                                            </span>
-                                        </span>
+                                <div class="metrics-grid">
+                                    <div class="metric-card">
+                                        <div>
+                                            <p class="metric-card__label">Estado</p>
+                                            <p class="metric-card__value">
+                                                <span class="status-badge status-badge--<%= proveedor.activo ? 'pagado' : 'anulado' %>">
+                                                    <%= proveedor.activo ? 'Activo' : 'Inactivo' %>
+                                                </span>
+                                            </p>
+                                        </div>
                                     </div>
-                                    <div class="proyecto-resumen__card">
-                                        <span class="proyecto-resumen__label">Tipo</span>
-                                        <span class="proyecto-resumen__value" style="font-size: var(--text-sm);">
-                                            <%= proveedor.tipoPersona==='persona_natural' ? 'Persona Natural'
-                                                : 'Persona Jurídica' %>
-                                        </span>
+                                    <div class="metric-card">
+                                        <div>
+                                            <p class="metric-card__label">Tipo</p>
+                                            <p class="metric-card__value">
+                                                <%= proveedor.tipoPersona==='persona_natural' ? 'Persona Natural' : 'Persona Jurídica' %>
+                                            </p>
+                                        </div>
                                     </div>
-                                    <div class="proyecto-resumen__card">
-                                        <span class="proyecto-resumen__label">Condición Pago</span>
-                                        <span class="proyecto-resumen__value">
-                                            <%= proveedor.condicionPago %> días
-                                        </span>
+                                    <div class="metric-card">
+                                        <div>
+                                            <p class="metric-card__label">Condición Pago</p>
+                                            <p class="metric-card__value">
+                                                <%= proveedor.condicionPago %> días
+                                            </p>
+                                        </div>
                                     </div>
-                                    <div class="proyecto-resumen__card">
-                                        <span class="proyecto-resumen__label">Acciones rápidas</span>
-                                        <span class="proyecto-resumen__value" style="font-size: var(--text-sm);">
-                                            <a href="/ordenes-compra/nuevo?proveedorId=<%= proveedor.id %>"
-                                                class="btn btn--sm btn--primary">+ OC</a>
-                                            <a href="/gastos?rutProveedor=<%= proveedor.rut %>"
-                                                class="btn btn--sm btn--ghost">Ver gastos</a>
-                                        </span>
+                                    <div class="metric-card metric-card--blue">
+                                        <div class="metric-card__icon">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <circle cx="12" cy="12" r="10"></circle>
+                                                <line x1="12" y1="8" x2="12" y2="16"></line>
+                                                <line x1="8" y1="12" x2="16" y2="12"></line>
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <p class="metric-card__label">Acciones rápidas</p>
+                                            <div class="data-table__actions" style="margin-top: var(--space-2);">
+                                                <a href="/ordenes-compra/nuevo?proveedorId=<%= proveedor.id %>"
+                                                    class="btn btn--primary btn--sm">+ OC</a>
+                                                <a href="/gastos?rutProveedor=<%= proveedor.rut %>"
+                                                    class="btn btn--ghost btn--sm">Gastos</a>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
 
                                 <!-- Formulario de edición -->
-                                <form method="post" action="/proveedores/<%= proveedor.id %>/editar" class="form-card">
-                                    <h3 class="form-section-title">Identificación</h3>
-                                    <div class="form-grid form-grid--2">
+                                <form method="post" action="/proveedores/<%= proveedor.id %>/editar" class="card card--full">
+                                    <h3 class="card__title">Identificación</h3>
+                                    <div class="form-grid">
                                         <div class="form-group">
                                             <label class="form-label">RUT</label>
-                                            <input type="text" class="form-input" value="<%= proveedor.rut %>" disabled>
+                                            <input type="text" class="input input--readonly" value="<%= proveedor.rut %>" readonly>
                                             <span class="form-hint">El RUT no puede modificarse</span>
                                         </div>
                                         <div class="form-group">
-                                            <label class="form-label form-label--required">Tipo de persona</label>
-                                            <select name="tipoPersona" class="form-select" required>
+                                            <label class="form-label" for="tipoPersona">Tipo de persona <span class="form-label__req">*</span></label>
+                                            <select id="tipoPersona" name="tipoPersona" class="input input--select" required>
                                                 <option value="persona_juridica"
                                                     <%=proveedor.tipoPersona==='persona_juridica' ? 'selected' : '' %>
                                                     >Persona Jurídica</option>
@@ -81,76 +95,71 @@
                                                     >Persona Natural</option>
                                             </select>
                                         </div>
-                                        <div class="form-group form-grid__col--2">
-                                            <label class="form-label form-label--required">Razón Social</label>
-                                            <input type="text" name="razonSocial" class="form-input"
+                                        <div class="form-group">
+                                            <label class="form-label" for="razonSocial">Razón Social <span class="form-label__req">*</span></label>
+                                            <input type="text" id="razonSocial" name="razonSocial" class="input"
                                                 value="<%= proveedor.razonSocial %>" required>
                                         </div>
                                         <div class="form-group">
-                                            <label class="form-label">Nombre Fantasía</label>
-                                            <input type="text" name="nombreFantasia" class="form-input"
+                                            <label class="form-label" for="nombreFantasia">Nombre Fantasía</label>
+                                            <input type="text" id="nombreFantasia" name="nombreFantasia" class="input"
                                                 value="<%= proveedor.nombreFantasia ?? '' %>">
                                         </div>
                                         <div class="form-group">
-                                            <label class="form-label">Giro</label>
-                                            <input type="text" name="giro" class="form-input"
+                                            <label class="form-label" for="giro">Giro</label>
+                                            <input type="text" id="giro" name="giro" class="input"
                                                 value="<%= proveedor.giro ?? '' %>">
                                         </div>
                                     </div>
 
-                                    <h3 class="form-section-title">Contacto</h3>
-                                    <div class="form-grid form-grid--2">
+                                    <h3 class="card__title" style="margin-top: var(--space-4);">Contacto</h3>
+                                    <div class="form-grid">
                                         <div class="form-group">
-                                            <label class="form-label">Email</label>
-                                            <input type="email" name="email" class="form-input"
+                                            <label class="form-label" for="email">Email</label>
+                                            <input type="email" id="email" name="email" class="input"
                                                 value="<%= proveedor.email ?? '' %>">
                                         </div>
                                         <div class="form-group">
-                                            <label class="form-label">Teléfono</label>
-                                            <input type="text" name="telefono" class="form-input"
+                                            <label class="form-label" for="telefono">Teléfono</label>
+                                            <input type="text" id="telefono" name="telefono" class="input"
                                                 value="<%= proveedor.telefono ?? '' %>">
                                         </div>
-                                        <div class="form-group form-grid__col--2">
-                                            <label class="form-label">Sitio Web</label>
-                                            <input type="url" name="sitioWeb" class="form-input"
+                                        <div class="form-group">
+                                            <label class="form-label" for="sitioWeb">Sitio Web</label>
+                                            <input type="url" id="sitioWeb" name="sitioWeb" class="input"
                                                 value="<%= proveedor.sitioWeb ?? '' %>">
                                         </div>
                                     </div>
 
-                                    <h3 class="form-section-title">Dirección</h3>
-                                    <div class="form-grid form-grid--2">
-                                        <div class="form-group form-grid__col--2">
-                                            <label class="form-label">Dirección</label>
-                                            <input type="text" name="direccion" class="form-input"
+                                    <h3 class="card__title" style="margin-top: var(--space-4);">Dirección</h3>
+                                    <div class="form-grid">
+                                        <div class="form-group">
+                                            <label class="form-label" for="direccion">Dirección</label>
+                                            <input type="text" id="direccion" name="direccion" class="input"
                                                 value="<%= proveedor.direccion ?? '' %>">
                                         </div>
                                         <div class="form-group">
-                                            <label class="form-label">Comuna</label>
-                                            <input type="text" name="comuna" class="form-input"
+                                            <label class="form-label" for="comuna">Comuna</label>
+                                            <input type="text" id="comuna" name="comuna" class="input"
                                                 value="<%= proveedor.comuna ?? '' %>">
                                         </div>
                                         <div class="form-group">
-                                            <label class="form-label">Ciudad</label>
-                                            <input type="text" name="ciudad" class="form-input"
+                                            <label class="form-label" for="ciudad">Ciudad</label>
+                                            <input type="text" id="ciudad" name="ciudad" class="input"
                                                 value="<%= proveedor.ciudad ?? '' %>">
-                                        </div>
-                                        <div class="form-group">
-                                            <label class="form-label">Región</label>
-                                            <input type="text" name="region" class="form-input"
-                                                value="<%= proveedor.region ?? '' %>">
                                         </div>
                                     </div>
 
-                                    <h3 class="form-section-title">Condiciones Comerciales</h3>
-                                    <div class="form-grid form-grid--2">
+                                    <h3 class="card__title" style="margin-top: var(--space-4);">Condiciones Comerciales</h3>
+                                    <div class="form-grid">
                                         <div class="form-group">
-                                            <label class="form-label">Condición de Pago (días)</label>
-                                            <input type="number" name="condicionPago" class="form-input" min="0"
+                                            <label class="form-label" for="condicionPago">Condición de Pago (días)</label>
+                                            <input type="number" id="condicionPago" name="condicionPago" class="input" min="0"
                                                 max="180" value="<%= proveedor.condicionPago %>">
                                         </div>
                                         <div class="form-group">
-                                            <label class="form-label">Estado</label>
-                                            <select name="activo" class="form-select">
+                                            <label class="form-label" for="activo">Estado</label>
+                                            <select id="activo" name="activo" class="input input--select">
                                                 <option value="true" <%=proveedor.activo ? 'selected' : '' %>>Activo
                                                 </option>
                                                 <option value="false" <%=!proveedor.activo ? 'selected' : '' %>>Inactivo
@@ -159,14 +168,15 @@
                                         </div>
                                     </div>
 
-                                    <div class="form-group">
-                                        <label class="form-label">Notas internas</label>
-                                        <textarea name="notas" class="form-textarea"
+                                    <div class="form-group" style="margin-top: var(--space-4);">
+                                        <label class="form-label" for="notas">Notas internas</label>
+                                        <textarea id="notas" name="notas" class="input input--textarea"
                                             rows="3"><%= proveedor.notas ?? '' %></textarea>
                                     </div>
 
-                                    <div class="form-actions">
+                                    <div class="form-footer" style="margin-top: var(--space-4);">
                                         <button type="submit" class="btn btn--primary">Guardar Cambios</button>
+                                        <a href="/proveedores" class="btn btn--ghost">Cancelar</a>
                                     </div>
                                 </form>
 
