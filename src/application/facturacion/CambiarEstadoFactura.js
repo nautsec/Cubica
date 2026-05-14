@@ -36,6 +36,9 @@ export class CambiarEstadoFactura {
     if (accion === 'pagar') {
       // Emitir evento para automatización contable y otros módulos
       await eventBus.publish('FACTURA_PAGADA', actualizada);
+    } else if (accion === 'anular') {
+      // Emitir evento para reversiones contables
+      await eventBus.publish('FACTURA_ANULADA', actualizada);
     }
 
     return actualizada;
