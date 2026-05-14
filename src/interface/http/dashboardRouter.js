@@ -1,10 +1,10 @@
 import { Router } from 'express';
 import { requireAuth } from './middleware/authMiddleware.js';
-import { ListarFacturas } from '../../../application/facturacion/ListarFacturas.js';
-import { ObtenerProyeccionFlujoCaja } from '../../../application/contabilidad/ObtenerProyeccionFlujoCaja.js';
-import { SequelizeFacturaRepository } from '../../../infrastructure/repositories/SequelizeFacturaRepository.js';
-import { SequelizeGastoRepository } from '../../../infrastructure/repositories/SequelizeGastoRepository.js';
-import { SequelizeLiquidacionRepository } from '../../../infrastructure/repositories/SequelizeLiquidacionRepository.js';
+import { ListarFacturas } from '../../application/facturacion/ListarFacturas.js';
+import { ObtenerProyeccionFlujoCaja } from '../../application/contabilidad/ObtenerProyeccionFlujoCaja.js';
+import { SequelizeFacturaRepository } from '../../infrastructure/repositories/SequelizeFacturaRepository.js';
+import { SequelizeGastoRepository } from '../../infrastructure/repositories/SequelizeGastoRepository.js';
+import { SequelizeLiquidacionRepository } from '../../infrastructure/repositories/SequelizeLiquidacionRepository.js';
 
 const router = Router();
 const facturaRepo = new SequelizeFacturaRepository();
