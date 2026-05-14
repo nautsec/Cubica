@@ -2,6 +2,8 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
+
+// Routers
 import authRouter from './auth/authRouter.js';
 import facturacionRouter from './facturacion/facturacionRouter.js';
 import boletasRouter from './boletas/boletasRouter.js';
@@ -13,12 +15,13 @@ import gastosRouter from './gastos/gastosRouter.js';
 import inventarioRouter from './inventario/inventarioRouter.js';
 import proveedoresRouter from './gastos/proveedoresRouter.js';
 import ordenesCompraRouter from './gastos/ordenesCompraRouter.js';
-import { requireAuth, requireRol } from './middleware/authMiddleware.js';
 import usuariosRouter from './usuarios/usuariosRouter.js';
 import adminRouter from './admin/adminRouter.js';
 import bancoRouter from './banco/bancoRouter.js';
-import { SequelizeFacturaRepository } from '../../infrastructure/repositories/SequelizeFacturaRepository.js';
-import { ListarFacturas } from '../../application/facturacion/ListarFacturas.js';
+import dashboardRouter from './dashboardRouter.js';
+
+// Middleware / Utils
+import { requireAuth, requireRol } from './middleware/authMiddleware.js';
 import { perfil, formularioCambiarPassword, cambiarPassword } from './usuarios/UsuariosController.js';
 import { initializeAccountingSubscribers } from '../../infrastructure/events/AccountingSubscribers.js';
 import { initializeBillingSubscribers } from '../../infrastructure/events/BillingSubscribers.js';
@@ -26,10 +29,35 @@ import { initializeBillingSubscribers } from '../../infrastructure/events/Billin
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const app = express();
 
-// Inicializar arquitectura orientada a eventos
+// Inicialización de arquitectura orientada a eventos
 initializeAccountingSubscribers();
 initializeBillingSubscribers();
 
+// Configuración de aplicación
+app.set('trust proxy', 1);
+app.set('view engine', 'ejs');
+app.set('views', join(__dirname, '../views'));
+
+// Middleware global
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
+app.use(express.static(join(__dirname, '../../../public')));
+
+// Seguridad HTTP
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  if (process.env.NODE_ENV === 'production') {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+  next();
+});
+
+// Ayudante de navegación
 function resolveActiveNavigation(pathname) {
   if (pathname === '/dashboard') return { activeSection: 'dashboard', activeSubsection: null };
   if (pathname.startsWith('/clientes/cotizaciones')) return { activeSection: 'cotizaciones', activeSubsection: null };
@@ -57,44 +85,9 @@ function resolveActiveNavigation(pathname) {
   if (pathname.startsWith('/admin/empresa') || pathname.startsWith('/admin/configuracion')) {
     return { activeSection: 'admin-empresa', activeSubsection: null };
   }
-
   return { activeSection: null, activeSubsection: null };
 }
 
-// Confiar en el proxy inverso (Nginx) para IP real y protocolo HTTPS
-app.set('trust proxy', 1);
-
-// Motor de plantillas
-app.set('view engine', 'ejs');
-app.set('views', join(__dirname, '../views'));
-
-// Cabeceras de seguridad HTTP
-app.use((_req, res, next) => {
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
-  res.setHeader('X-XSS-Protection', '1; mode=block');
-  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader(
-    'Permissions-Policy',
-    'camera=(), microphone=(), geolocation=()',
-  );
-  // HSTS solo en producción (Nginx ya termina TLS, pero lo propagamos)
-  if (process.env.NODE_ENV === 'production') {
-    res.setHeader(
-      'Strict-Transport-Security',
-      'max-age=31536000; includeSubDomains',
-    );
-  }
-  next();
-});
-
-// Middleware
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-app.use(cookieParser());
-app.use(express.static(join(__dirname, '../../../public')));
-
-// Inyectar usuario en locals para todas las vistas (después de auth)
 app.use((req, res, next) => {
   res.locals.usuario = null;
   res.locals.breadcrumb = [];
@@ -104,55 +97,13 @@ app.use((req, res, next) => {
   next();
 });
 
-const facturaRepo = new SequelizeFacturaRepository();
-const listarFacturas = new ListarFacturas(facturaRepo);
-
-// Rutas públicas (sin auth)
+// Rutas
 app.use(authRouter);
 app.get('/', (_req, res) => res.redirect('/dashboard'));
 
-// Rutas protegidas
-import { ListarFacturas } from '../../application/facturacion/ListarFacturas.js';
-import { ObtenerProyeccionFlujoCaja } from '../../application/contabilidad/ObtenerProyeccionFlujoCaja.js';
-import { SequelizeFacturaRepository } from '../../infrastructure/repositories/SequelizeFacturaRepository.js';
-import { SequelizeGastoRepository } from '../../infrastructure/repositories/SequelizeGastoRepository.js';
-import { SequelizeLiquidacionRepository } from '../../infrastructure/repositories/SequelizeLiquidacionRepository.js';
-// ...
-app.get('/dashboard', requireAuth, async (_req, res) => {
-  const facturaRepo = new SequelizeFacturaRepository();
-  const gastoRepo = new SequelizeGastoRepository();
-  const liqRepo = new SequelizeLiquidacionRepository();
-  const listarFacturas = new ListarFacturas(facturaRepo);
-  const obtenerProyeccion = new ObtenerProyeccionFlujoCaja(facturaRepo, gastoRepo, liqRepo);
+app.use(dashboardRouter);
 
-  const todasFacturas = await listarFacturas.ejecutar({});
-  const proyeccion = await obtenerProyeccion.ejecutar();
-  
-  const ahora = new Date();
-  const inicioMes = new Date(ahora.getFullYear(), ahora.getMonth(), 1);
-
-  const facturasMes = todasFacturas.filter((f) => new Date(f.fechaEmision) >= inicioMes).length;
-  const montoCobrado = Math.round(
-    todasFacturas
-      .filter((f) => f.estado === 'pagado')
-      .reduce((sum, f) => sum + f.calcularTotal(), 0),
-  );
-  const pendientes = todasFacturas.filter((f) => f.estado === 'pendiente').length;
-  const vencidas = todasFacturas.filter((f) => f.estado === 'vencido').length;
-
-  res.render('dashboard', {
-    title: 'Dashboard',
-    breadcrumb: [{ label: 'Dashboard', href: '/dashboard' }],
-    metrics: { facturasMes, montoCobrado, pendientes, vencidas, proyeccion },
-  });
-});
-
-// Rutas de perfil de usuario (accesibles para todos los usuarios autenticados)
-app.get('/usuarios/perfil', requireAuth, perfil);
-app.get('/usuarios/cambiar-password', requireAuth, formularioCambiarPassword);
-app.post('/usuarios/cambiar-password', requireAuth, cambiarPassword);
-
-// Módulos protegidos
+// Rutas protegidas de módulos
 app.use('/facturacion', requireAuth, facturacionRouter);
 app.use('/boletas', requireAuth, boletasRouter);
 app.use('/contabilidad', requireAuth, contabilidadRouter);
@@ -167,15 +118,16 @@ app.use('/usuarios', requireAuth, requireRol('administracion'), usuariosRouter);
 app.use('/admin', requireAuth, requireRol('administracion'), adminRouter);
 app.use('/banco', requireAuth, bancoRouter);
 
-// Acceso denegado (rol insuficiente)
+// Gestión de perfil
+app.get('/usuarios/perfil', requireAuth, perfil);
+app.get('/usuarios/cambiar-password', requireAuth, formularioCambiarPassword);
+app.post('/usuarios/cambiar-password', requireAuth, cambiarPassword);
+
+// Rutas de error y 404
 app.get('/sin-acceso', requireAuth, (_req, res) => {
-  res.status(403).render('errors/sin-acceso', {
-    title: 'Acceso denegado',
-    breadcrumb: [{ label: 'Error', href: '#' }],
-  });
+  res.status(403).render('errors/sin-acceso', { title: 'Acceso denegado', breadcrumb: [{ label: 'Error', href: '#' }] });
 });
 
-// 404
 app.use((_req, res) => {
   res.status(404).render('404', { title: 'Página no encontrada', breadcrumb: [] });
 });
