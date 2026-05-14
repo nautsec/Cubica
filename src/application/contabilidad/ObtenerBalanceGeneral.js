@@ -37,13 +37,14 @@ export class ObtenerBalanceGeneral {
         .filter((c) => c.tipo === tipo)
         .map((c) => {
           const s = porCuenta.get(c.id) ?? { sumaDebe: 0, sumaHaber: 0 };
+          // Saldo según naturaleza: Deudora (Debe-Haber) o Acreedora (Haber-Debe)
           const saldo =
             c.naturaleza() === 'deudor'
               ? s.sumaDebe - s.sumaHaber
               : s.sumaHaber - s.sumaDebe;
           return { cuenta: c, saldo };
         })
-        .filter((f) => f.saldo !== 0);
+        .filter((f) => Math.abs(f.saldo) > 0);
 
     const activos = agrupar('activo');
     const pasivos = agrupar('pasivo');

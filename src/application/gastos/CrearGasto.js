@@ -1,13 +1,10 @@
 import { Gasto } from '../../domain/gastos/Gasto.js';
+import { eventBus } from '../../infrastructure/events/EventBus.js';
 
 export class CrearGasto {
-  /**
-   * @param {import('../../domain/gastos/IGastoRepository.js').IGastoRepository} repo
-   * @param {import('../../domain/proyectos/IProyectoRepository.js').IProyectoRepository} [proyectoRepo]
-   */
-  constructor(repo, proyectoRepo = null) {
+  /** @param {import('../../domain/gastos/IGastoRepository.js').IGastoRepository} repo */
+  constructor(repo) {
     this.repo = repo;
-    this.proyectoRepo = proyectoRepo;
   }
 
   /**
@@ -22,19 +19,13 @@ export class CrearGasto {
     const gasto = new Gasto({
       ...dto,
       montoIva: dto.montoIva ?? Math.round(Number(dto.montoNeto) * 0.19),
-      origen: dto.origen ?? 'manual',
+      origen: 'manual',
     });
-    const gastoGuardado = await this.repo.guardar(gasto);
+    const guardado = await this.repo.guardar(gasto);
 
-    // Actualizar costoReal del proyecto vinculado (Brecha #3)
-    if (dto.proyectoId && this.proyectoRepo) {
-      const proyecto = await this.proyectoRepo.buscarPorId(dto.proyectoId);
-      if (proyecto) {
-        proyecto.costoReal = Math.round(proyecto.costoReal + gastoGuardado.montoTotal);
-        await this.proyectoRepo.guardar(proyecto);
-      }
-    }
+    // Emitir evento para automatización contable
+    await eventBus.publish('GASTO_REGISTRADO', guardado);
 
-    return gastoGuardado;
+    return guardado;
   }
 }

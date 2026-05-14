@@ -39,7 +39,7 @@
             </div>
 
             <!-- Alertas globales -->
-            <% if (locals.query && query.error && query.error !=='token_no_configurado' ) { %>
+            <% if (locals.query && query.error) { %>
               <div class="alert alert--danger">
                 <strong>Error:</strong>
                 <%= decodeURIComponent(query.error) %>

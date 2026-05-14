@@ -48,7 +48,7 @@ export class Gasto {
     this.descripcion = descripcion ?? null;
     this.proyectoId = proyectoId ?? null;
     this.cuentaContableId = cuentaContableId ?? null;
-    this.origen = origen ?? 'manual'; // manual | sii_rcv | csv | sf_rcv
+    this.origen = origen ?? 'manual'; // manual | sii_rcv | csv
     this.fechaAcuse = fechaAcuse ?? null;
     this.periodoRcv = periodoRcv ?? null;
     this.fechaRecepcion = fechaRecepcion ?? null;

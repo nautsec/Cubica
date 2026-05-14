@@ -56,8 +56,6 @@ export class SequelizeBoletaRepository extends IBoletaRepository {
         folioDte: boleta.folioDte,
         rutReceptor: boleta.rutReceptor,
         dvReceptor: boleta.dvReceptor,
-        fechaConsultaDte: boleta.fechaConsultaDte,
-        sfTrackId: boleta.sfTrackId,
         notas: boleta.notas,
       };
       const [, [updated]] = await FacturaModel.update(campos, {
@@ -81,7 +79,6 @@ export class SequelizeBoletaRepository extends IBoletaRepository {
       rutReceptor: boleta.rutReceptor ?? null,
       dvReceptor: boleta.dvReceptor ?? null,
       folioDte: boleta.folioDte ?? null,
-      sfTrackId: boleta.sfTrackId ?? null,
     });
     return this.#toEntity(created);
   }

@@ -22,7 +22,7 @@ const GastoModel = sequelize.define('Gasto', {
   proyectoId: { type: DataTypes.INTEGER, allowNull: true },
   cuentaContableId: { type: DataTypes.INTEGER, allowNull: true },
   origen: {
-    type: DataTypes.ENUM('manual', 'sii_rcv', 'csv', 'sf_rcv'),
+    type: DataTypes.ENUM('manual', 'sii_rcv', 'csv'),
     allowNull: false,
     defaultValue: 'manual',
   },

@@ -17,18 +17,18 @@ import { requireAuth, requireRol } from './middleware/authMiddleware.js';
 import usuariosRouter from './usuarios/usuariosRouter.js';
 import adminRouter from './admin/adminRouter.js';
 import bancoRouter from './banco/bancoRouter.js';
-import integracionesRouter from './integraciones/integracionesRouter.js';
-import apiV1Router from './api/v1/apiRouter.js';
-import documentosRouter from './documentos/documentosRouter.js';
 import { SequelizeFacturaRepository } from '../../infrastructure/repositories/SequelizeFacturaRepository.js';
 import { ListarFacturas } from '../../application/facturacion/ListarFacturas.js';
 import { perfil, formularioCambiarPassword, cambiarPassword } from './usuarios/UsuariosController.js';
-
-const _facturaRepoApp = new SequelizeFacturaRepository();
-const _listarFacturasApp = new ListarFacturas(_facturaRepoApp);
+import { initializeAccountingSubscribers } from '../../infrastructure/events/AccountingSubscribers.js';
+import { initializeBillingSubscribers } from '../../infrastructure/events/BillingSubscribers.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const app = express();
+
+// Inicializar arquitectura orientada a eventos
+initializeAccountingSubscribers();
+initializeBillingSubscribers();
 
 function resolveActiveNavigation(pathname) {
   if (pathname === '/dashboard') return { activeSection: 'dashboard', activeSubsection: null };
@@ -57,8 +57,6 @@ function resolveActiveNavigation(pathname) {
   if (pathname.startsWith('/admin/empresa') || pathname.startsWith('/admin/configuracion')) {
     return { activeSection: 'admin-empresa', activeSubsection: null };
   }
-  if (pathname.startsWith('/integraciones')) return { activeSection: 'integraciones', activeSubsection: null };
-  if (pathname.startsWith('/documentos')) return { activeSection: 'documentos', activeSubsection: null };
 
   return { activeSection: null, activeSubsection: null };
 }
@@ -106,13 +104,30 @@ app.use((req, res, next) => {
   next();
 });
 
+const facturaRepo = new SequelizeFacturaRepository();
+const listarFacturas = new ListarFacturas(facturaRepo);
+
 // Rutas públicas (sin auth)
 app.use(authRouter);
 app.get('/', (_req, res) => res.redirect('/dashboard'));
 
 // Rutas protegidas
+import { ListarFacturas } from '../../application/facturacion/ListarFacturas.js';
+import { ObtenerProyeccionFlujoCaja } from '../../application/contabilidad/ObtenerProyeccionFlujoCaja.js';
+import { SequelizeFacturaRepository } from '../../infrastructure/repositories/SequelizeFacturaRepository.js';
+import { SequelizeGastoRepository } from '../../infrastructure/repositories/SequelizeGastoRepository.js';
+import { SequelizeLiquidacionRepository } from '../../infrastructure/repositories/SequelizeLiquidacionRepository.js';
+// ...
 app.get('/dashboard', requireAuth, async (_req, res) => {
-  const todasFacturas = await _listarFacturasApp.ejecutar({});
+  const facturaRepo = new SequelizeFacturaRepository();
+  const gastoRepo = new SequelizeGastoRepository();
+  const liqRepo = new SequelizeLiquidacionRepository();
+  const listarFacturas = new ListarFacturas(facturaRepo);
+  const obtenerProyeccion = new ObtenerProyeccionFlujoCaja(facturaRepo, gastoRepo, liqRepo);
+
+  const todasFacturas = await listarFacturas.ejecutar({});
+  const proyeccion = await obtenerProyeccion.ejecutar();
+  
   const ahora = new Date();
   const inicioMes = new Date(ahora.getFullYear(), ahora.getMonth(), 1);
 
@@ -128,7 +143,7 @@ app.get('/dashboard', requireAuth, async (_req, res) => {
   res.render('dashboard', {
     title: 'Dashboard',
     breadcrumb: [{ label: 'Dashboard', href: '/dashboard' }],
-    metrics: { facturasMes, montoCobrado, pendientes, vencidas },
+    metrics: { facturasMes, montoCobrado, pendientes, vencidas, proyeccion },
   });
 });
 
@@ -151,9 +166,6 @@ app.use('/ordenes-compra', requireAuth, ordenesCompraRouter);
 app.use('/usuarios', requireAuth, requireRol('administracion'), usuariosRouter);
 app.use('/admin', requireAuth, requireRol('administracion'), adminRouter);
 app.use('/banco', requireAuth, bancoRouter);
-app.use('/documentos', requireAuth, documentosRouter);
-app.use('/integraciones', integracionesRouter);
-app.use('/api/v1', apiV1Router);
 
 // Acceso denegado (rol insuficiente)
 app.get('/sin-acceso', requireAuth, (_req, res) => {

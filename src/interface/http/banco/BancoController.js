@@ -8,6 +8,8 @@ import { ConciliarMovimiento } from '../../../application/banco/ConciliarMovimie
 import { ListarFacturas } from '../../../application/facturacion/ListarFacturas.js';
 import { ListarGastos } from '../../../application/gastos/ListarGastos.js';
 
+import { ObtenerSugerenciasConciliacion } from '../../../application/banco/ObtenerSugerenciasConciliacion.js';
+
 const repo = new SequelizeMovimientoBancarioRepository();
 const facturaRepo = new SequelizeFacturaRepository();
 const gastoRepo = new SequelizeGastoRepository();
@@ -17,8 +19,10 @@ const listarMovimientos = new ListarMovimientosBancarios(repo);
 const conciliarMovimiento = new ConciliarMovimiento(repo);
 const listarFacturas = new ListarFacturas(facturaRepo);
 const listarGastos = new ListarGastos(gastoRepo);
+const obtenerSugerencias = new ObtenerSugerenciasConciliacion(facturaRepo, gastoRepo);
 
 const upload = multer({
+// ... (mantenido)
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
@@ -40,20 +44,34 @@ const EXTRA_CSS = ['/css/gastos.css'];
 
 export const lista = async (req, res) => {
   const { periodo, tipo, conciliado } = req.query;
-  const movimientos = await listarMovimientos.ejecutar({ periodo, tipo, conciliado });
+  const movimientosEntities = await listarMovimientos.ejecutar({ periodo, tipo, conciliado });
+
+  // Enriquecer movimientos con sugerencias inteligentes (Matching Pro)
+  const movimientos = await Promise.all(movimientosEntities.map(async (m) => {
+    const sug = await obtenerSugerencias.ejecutar(m);
+    return {
+      ...m,
+      sugerencias: sug,
+      tieneSugerencias: sug.facturas.length > 0 || sug.gastos.length > 0,
+      mejorSugerencia: sug.facturas[0] || sug.gastos[0] || null,
+    };
+  }));
 
   const resumen = movimientos.reduce(
+// ... (mantenido)
     (acc, m) => {
       acc.totalAbonos += m.abono;
       acc.totalCargos += m.cargo;
+      acc.total++;
       if (m.conciliado) acc.conciliados++;
       else acc.pendientes++;
       return acc;
     },
-    { totalAbonos: 0, totalCargos: 0, conciliados: 0, pendientes: 0 },
+    { totalAbonos: 0, totalCargos: 0, conciliados: 0, pendientes: 0, total: 0 },
   );
 
   res.render('banco/lista', {
+// ... (mantenido)
     title: 'Banco — Movimientos',
     breadcrumb: [...BREADCRUMB_BASE, { label: 'Movimientos', href: '/banco' }],
     extraCss: EXTRA_CSS,

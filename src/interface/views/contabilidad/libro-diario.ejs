@@ -96,7 +96,7 @@
                                                         </td>
                                                         <td class="data-table__td">
                                                             <span
-                                                                class="badge <%= a.estado === 'confirmado' ? 'badge--green' : 'badge--yellow' %>">
+                                                                class="status-badge status-badge--<%= a.estado === 'confirmado' ? 'pagado' : 'pendiente' %>">
                                                                 <%= a.estado %>
                                                             </span>
                                                         </td>
