@@ -171,8 +171,8 @@ LiquidacionModel.belongsTo(EmpleadoModel, {
 
 EmpleadoModel.belongsTo(AfpModel, {
   foreignKey: 'afp_id',
-  as: 'afp',
-  constraints: true, // FK física en migración 000045
+  as: 'afpRelacion',
+  constraints: true,
 });
 
 AfpModel.hasMany(EmpleadoModel, {
@@ -182,8 +182,8 @@ AfpModel.hasMany(EmpleadoModel, {
 
 EmpleadoModel.belongsTo(IsapreModel, {
   foreignKey: 'isapre_id',
-  as: 'isapre',
-  constraints: true, // FK física en migración 000047
+  as: 'isapreRelacion',
+  constraints: true,
 });
 
 IsapreModel.hasMany(EmpleadoModel, {

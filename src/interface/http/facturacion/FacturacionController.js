@@ -1,4 +1,5 @@
 import ejs from 'ejs';
+import { PdfGenerator } from '../../../infrastructure/services/PdfGenerator.js';
 import { CrearFactura } from '../../../application/facturacion/CrearFactura.js';
 import { ListarFacturas } from '../../../application/facturacion/ListarFacturas.js';
 import { ObtenerFactura } from '../../../application/facturacion/ObtenerFactura.js';
@@ -314,9 +315,6 @@ export const imprimir = async (req, res) => {
       total,
     };
 
-import { PdfGenerator } from '../../../infrastructure/services/PdfGenerator.js';
-
-// ... (dentro de la función imprimir)
     const html = ejs.render(plantilla.contenidoEjs, datos, { escape: (s) => String(s ?? '') });
     
     const pdfBuffer = await PdfGenerator.generate(html);
