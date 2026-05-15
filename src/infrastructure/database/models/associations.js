@@ -14,7 +14,15 @@ import LineaOrdenCompraModel from './LineaOrdenCompraModel.js';
 import EmpleadoModel from './EmpleadoModel.js';
 import AsistenciaModel from './AsistenciaModel.js';
 import LiquidacionModel from './LiquidacionModel.js';
+import FacturaModel from './FacturaModel.js';
+import ClienteModel from './ClienteModel.js';
+import CotizacionModel from './CotizacionModel.js';
+import LineaCotizacionModel from './LineaCotizacionModel.js';
+import OportunidadModel from './OportunidadModel.js';
+import AfpModel from './AfpModel.js';
+import IsapreModel from './IsapreModel.js';
 
+// ── Contabilidad ─────────────────────────────────────────────────────────────
 AsientoContableModel.hasMany(LineaAsientoModel, {
   foreignKey: 'asientoId',
   as: 'lineas',
@@ -36,6 +44,49 @@ CuentaContableModel.hasMany(LineaAsientoModel, {
   as: 'lineas',
 });
 
+// ── Facturación & Clientes ───────────────────────────────────────────────────
+ClienteModel.hasMany(FacturaModel, {
+  foreignKey: 'cliente_id',
+  as: 'facturas',
+});
+
+FacturaModel.belongsTo(ClienteModel, {
+  foreignKey: 'cliente_id',
+  as: 'cliente',
+  constraints: false, // Permitir NULL para boletas "Consumidor Final"
+});
+
+ClienteModel.hasMany(OportunidadModel, {
+  foreignKey: 'clienteId',
+  as: 'oportunidades',
+});
+
+OportunidadModel.belongsTo(ClienteModel, {
+  foreignKey: 'clienteId',
+  as: 'cliente',
+});
+
+ClienteModel.hasMany(CotizacionModel, {
+  foreignKey: 'clienteId',
+  as: 'cotizaciones',
+});
+
+CotizacionModel.belongsTo(ClienteModel, {
+  foreignKey: 'clienteId',
+  as: 'cliente',
+});
+
+CotizacionModel.hasMany(LineaCotizacionModel, {
+  foreignKey: 'cotizacionId',
+  as: 'lineas',
+  onDelete: 'CASCADE',
+});
+
+LineaCotizacionModel.belongsTo(CotizacionModel, {
+  foreignKey: 'cotizacionId',
+  as: 'cotizacion',
+});
+
 // ── Proyectos ────────────────────────────────────────────────────────────────
 ProyectoModel.hasMany(TareaModel, {
   foreignKey: 'proyectoId',
@@ -48,25 +99,24 @@ TareaModel.belongsTo(ProyectoModel, {
   as: 'proyecto',
 });
 
-// ── Proyecto → CuentaContable ────────────────────────────────────────────────
 ProyectoModel.belongsTo(CuentaContableModel, {
   foreignKey: 'cuentaContableId',
   as: 'cuentaContable',
-  constraints: false, // FK lógica; la columna ya existe en la tabla
+  constraints: false, // FK lógica inter-módulo
 });
 
-// ── Gasto → CuentaContable ──────────────────────────────────────────────────
+// ── Gastos ───────────────────────────────────────────────────────────────────
 GastoModel.belongsTo(CuentaContableModel, {
   foreignKey: 'cuentaContableId',
   as: 'cuentaContable',
   constraints: false,
 });
 
-// ── Gasto → Proveedor ───────────────────────────────────────────────────────
 GastoModel.belongsTo(ProveedorModel, {
   foreignKey: 'proveedorId',
   as: 'proveedor',
-  constraints: false,
+  // Se deja en true si la migración tiene physical FK (migración 000033 la tiene)
+  constraints: true, 
 });
 
 ProveedorModel.hasMany(GastoModel, {
@@ -74,7 +124,6 @@ ProveedorModel.hasMany(GastoModel, {
   as: 'gastos',
 });
 
-// ── Proveedor → OrdenCompra ─────────────────────────────────────────────────
 ProveedorModel.hasMany(OrdenCompraModel, {
   foreignKey: 'proveedorId',
   as: 'ordenesCompra',
@@ -86,7 +135,6 @@ OrdenCompraModel.belongsTo(ProveedorModel, {
   as: 'proveedor',
 });
 
-// ── OrdenCompra → LineaOrdenCompra ──────────────────────────────────────────
 OrdenCompraModel.hasMany(LineaOrdenCompraModel, {
   foreignKey: 'ordenCompraId',
   as: 'lineas',
@@ -98,7 +146,7 @@ LineaOrdenCompraModel.belongsTo(OrdenCompraModel, {
   as: 'orden',
 });
 
-// ── Empleado → Asistencia ───────────────────────────────────────────────────
+// ── Recursos Humanos ─────────────────────────────────────────────────────────
 EmpleadoModel.hasMany(AsistenciaModel, {
   foreignKey: 'empleadoId',
   as: 'asistencias',
@@ -110,7 +158,6 @@ AsistenciaModel.belongsTo(EmpleadoModel, {
   as: 'empleado',
 });
 
-// ── Empleado → Liquidacion ──────────────────────────────────────────────────
 EmpleadoModel.hasMany(LiquidacionModel, {
   foreignKey: 'empleadoId',
   as: 'liquidaciones',
@@ -122,12 +169,10 @@ LiquidacionModel.belongsTo(EmpleadoModel, {
   as: 'empleado',
 });
 
-// ── Empleado → AFP (Previsión) ─────────────────────────────────────────────
-import AfpModel from './AfpModel.js';
 EmpleadoModel.belongsTo(AfpModel, {
   foreignKey: 'afp_id',
-  as: 'afpRelacion',
-  constraints: false,
+  as: 'afp',
+  constraints: true, // FK física en migración 000045
 });
 
 AfpModel.hasMany(EmpleadoModel, {
@@ -135,12 +180,10 @@ AfpModel.hasMany(EmpleadoModel, {
   as: 'empleados',
 });
 
-// ── Empleado → Isapre (Previsión Salud) ─────────────────────────────────────
-import IsapreModel from './IsapreModel.js';
 EmpleadoModel.belongsTo(IsapreModel, {
   foreignKey: 'isapre_id',
-  as: 'isapreRelacion',
-  constraints: false,
+  as: 'isapre',
+  constraints: true, // FK física en migración 000047
 });
 
 IsapreModel.hasMany(EmpleadoModel, {
@@ -148,3 +191,16 @@ IsapreModel.hasMany(EmpleadoModel, {
   as: 'empleados',
 });
 
+// ── Trazabilidad Contable (v2.0) ───────────────────────────────────────────
+// Relaciones lógicas para permitir Auditoría
+AsientoContableModel.belongsTo(FacturaModel, {
+  foreignKey: 'factura_id',
+  as: 'factura',
+  constraints: false,
+});
+
+AsientoContableModel.belongsTo(GastoModel, {
+  foreignKey: 'gasto_id',
+  as: 'gasto',
+  constraints: false,
+});

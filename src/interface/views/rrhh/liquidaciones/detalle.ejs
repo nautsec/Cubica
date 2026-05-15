@@ -9,8 +9,7 @@
                         <% const badgeEstado={ borrador: 'badge--yellow' , emitida: 'badge--blue' ,
                             pagada: 'badge--green' }; const periodoLabel=liq.periodo.slice(0,4) + '-' +
                             liq.periodo.slice(4,6); const empleadoNombre=liq.empleado?.nombreCompleto ?? `Empleado
-                            #${liq.empleadoId}`; const fmt=v=> Number(v).toLocaleString('es-CL', {
-                            maximumFractionDigits: 0 });
+                            #${liq.empleadoId}`;
                             %>
 
                             <div class="page-header">
@@ -32,23 +31,23 @@
                             <div class="proyecto-resumen">
                                 <div class="proyecto-resumen__card">
                                     <span class="proyecto-resumen__label">Total Haberes</span>
-                                    <span class="proyecto-resumen__value">$<%= fmt(liq.totalHaberes) %></span>
+                                    <span class="proyecto-resumen__value"><%= formatCurrency(liq.totalHaberes) %></span>
                                 </div>
                                 <div class="proyecto-resumen__card">
                                     <span class="proyecto-resumen__label">Total Descuentos</span>
-                                    <span class="proyecto-resumen__value">$<%= fmt(liq.totalDescuentos) %></span>
+                                    <span class="proyecto-resumen__value"><%= formatCurrency(liq.totalDescuentos) %></span>
                                 </div>
                                 <div class="proyecto-resumen__card">
                                     <span class="proyecto-resumen__label">Líquido a Pagar</span>
                                     <span class="proyecto-resumen__value rrhh-liquidacion__highlight">
-                                        $<%= fmt(liq.montoLiquido) %>
+                                        <%= formatCurrency(liq.montoLiquido) %>
                                     </span>
                                 </div>
                                 <% if (liq.fechaPago) { %>
                                     <div class="proyecto-resumen__card">
                                         <span class="proyecto-resumen__label">Fecha de pago</span>
                                         <span class="proyecto-resumen__value">
-                                            <%= liq.fechaPago %>
+                                            <%= formatDate(liq.fechaPago) %>
                                         </span>
                                     </div>
                                     <% } %>
@@ -71,8 +70,8 @@
                                                 <td class="data-table__td">Sueldo base</td>
                                                 <td class="data-table__td"><span class="badge badge--green">Sí</span>
                                                 </td>
-                                                <td class="data-table__td data-table__td--right data-table__td--mono">$
-                                                    <%= fmt(liq.sueldoBase) %>
+                                                <td class="data-table__td data-table__td--right data-table__td--mono">
+                                                    <%= formatCurrency(liq.sueldoBase) %>
                                                 </td>
                                             </tr>
                                             <% if (liq.diasTrabajados < liq.diasHabiles) { %>
@@ -83,7 +82,7 @@
                                                             class="badge badge--green">Sí</span></td>
                                                     <td
                                                         class="data-table__td data-table__td--right data-table__td--mono">
-                                                        $<%= fmt(Math.round((liq.sueldoBase / liq.diasHabiles) *
+                                                        <%= formatCurrency(Math.round((liq.sueldoBase / liq.diasHabiles) *
                                                             liq.diasTrabajados)) %>
                                                     </td>
                                                 </tr>
@@ -91,12 +90,12 @@
                                                     <% if (liq.horasExtra> 0) { %>
                                                         <tr class="data-table__row">
                                                             <td class="data-table__td">Horas extra (<%= liq.horasExtra
-                                                                    %> hrs × $<%= fmt(liq.valorHoraExtra) %>)</td>
+                                                                    %> hrs × <%= formatCurrency(liq.valorHoraExtra) %>)</td>
                                                             <td class="data-table__td"><span
                                                                     class="badge badge--green">Sí</span></td>
                                                             <td
                                                                 class="data-table__td data-table__td--right data-table__td--mono">
-                                                                $<%= fmt(liq.horasExtra * liq.valorHoraExtra) %>
+                                                                <%= formatCurrency(liq.horasExtra * liq.valorHoraExtra) %>
                                                             </td>
                                                         </tr>
                                                         <% } %>
@@ -107,7 +106,7 @@
                                                                             class="badge badge--green">Sí</span></td>
                                                                     <td
                                                                         class="data-table__td data-table__td--right data-table__td--mono">
-                                                                        $<%= fmt(liq.bonoProduccion) %>
+                                                                        <%= formatCurrency(liq.bonoProduccion) %>
                                                                     </td>
                                                                 </tr>
                                                                 <% } %>
@@ -120,7 +119,7 @@
                                                                             </td>
                                                                             <td
                                                                                 class="data-table__td data-table__td--right data-table__td--mono">
-                                                                                $<%= fmt(liq.bonoAsistencia) %>
+                                                                                <%= formatCurrency(liq.bonoAsistencia) %>
                                                                             </td>
                                                                         </tr>
                                                                         <% } %>
@@ -133,7 +132,7 @@
                                                                                     </td>
                                                                                     <td
                                                                                         class="data-table__td data-table__td--right data-table__td--mono">
-                                                                                        $<%= fmt(liq.otrosHaberes) %>
+                                                                                        <%= formatCurrency(liq.otrosHaberes) %>
                                                                                     </td>
                                                                                 </tr>
                                                                                 <% } %>
@@ -145,7 +144,7 @@
                                                                                                 haberes</strong></td>
                                                                                         <td
                                                                                             class="data-table__td data-table__td--right data-table__td--mono">
-                                                                                            $<%= fmt(liq.totalHaberes)
+                                                                                            <%= formatCurrency(liq.totalHaberes)
                                                                                                 %>
                                                                                         </td>
                                                                                     </tr>
@@ -172,8 +171,8 @@
                                                 <td class="data-table__td">
                                                     <%= (Number(liq.tasaAfp) * 100).toFixed(1) %>%
                                                 </td>
-                                                <td class="data-table__td data-table__td--right data-table__td--mono">$
-                                                    <%= fmt(liq.montoAfp) %>
+                                                <td class="data-table__td data-table__td--right data-table__td--mono">
+                                                    <%= formatCurrency(liq.montoAfp) %>
                                                 </td>
                                             </tr>
                                             <tr class="data-table__row">
@@ -182,8 +181,8 @@
                                                 <td class="data-table__td">
                                                     <%= (Number(liq.tasaSalud) * 100).toFixed(1) %>%
                                                 </td>
-                                                <td class="data-table__td data-table__td--right data-table__td--mono">$
-                                                    <%= fmt(liq.montoSalud) %>
+                                                <td class="data-table__td data-table__td--right data-table__td--mono">
+                                                    <%= formatCurrency(liq.montoSalud) %>
                                                 </td>
                                             </tr>
                                             <% if (liq.montoImpuesto> 0) { %>
@@ -192,7 +191,7 @@
                                                     <td class="data-table__td">—</td>
                                                     <td
                                                         class="data-table__td data-table__td--right data-table__td--mono">
-                                                        $<%= fmt(liq.montoImpuesto) %>
+                                                        <%= formatCurrency(liq.montoImpuesto) %>
                                                     </td>
                                                 </tr>
                                                 <% } %>
@@ -202,7 +201,7 @@
                                                             <td class="data-table__td">—</td>
                                                             <td
                                                                 class="data-table__td data-table__td--right data-table__td--mono">
-                                                                $<%= fmt(liq.otrosDescuentos) %>
+                                                                <%= formatCurrency(liq.otrosDescuentos) %>
                                                             </td>
                                                         </tr>
                                                         <% } %>
@@ -211,7 +210,7 @@
                                                                         descuentos</strong></td>
                                                                 <td
                                                                     class="data-table__td data-table__td--right data-table__td--mono">
-                                                                    $<%= fmt(liq.totalDescuentos) %>
+                                                                    <%= formatCurrency(liq.totalDescuentos) %>
                                                                 </td>
                                                             </tr>
                                         </tbody>

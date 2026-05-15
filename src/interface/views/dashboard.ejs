@@ -37,7 +37,7 @@
                                 </div>
                                 <div>
                                     <p class="metric-card__label">Monto cobrado</p>
-                                    <p class="metric-card__value">$<%= metrics.montoCobrado.toLocaleString('es-CL', { minimumFractionDigits: 0 }) %></p>
+                                    <p class="metric-card__value"><%= formatCurrency(metrics.montoCobrado) %></p>
                                 </div>
                             </div>
 
@@ -107,7 +107,7 @@
                                     </div>
                                     <div>
                                         <p class="metric-card__label">Ingresos esperados</p>
-                                        <p class="metric-card__value">$<%= metrics.proyeccion.ingresos.toLocaleString('es-CL', { minimumFractionDigits: 0 }) %></p>
+                                        <p class="metric-card__value"><%= formatCurrency(metrics.proyeccion.ingresos) %></p>
                                     </div>
                                 </div>
                                 <div class="metric-card metric-card--red">
@@ -118,13 +118,13 @@
                                     </div>
                                     <div>
                                         <p class="metric-card__label">Egresos esperados</p>
-                                        <p class="metric-card__value">$<%= metrics.proyeccion.egresos.toLocaleString('es-CL', { minimumFractionDigits: 0 }) %></p>
+                                        <p class="metric-card__value"><%= formatCurrency(metrics.proyeccion.egresos) %></p>
                                     </div>
                                 </div>
                                 <div class="metric-card <%= metrics.proyeccion.saldoProyectado >= 0 ? 'metric-card--blue' : 'metric-card--red' %>">
                                     <div>
                                         <p class="metric-card__label">Saldo proyectado</p>
-                                        <p class="metric-card__value">$<%= metrics.proyeccion.saldoProyectado.toLocaleString('es-CL', { minimumFractionDigits: 0 }) %></p>
+                                        <p class="metric-card__value"><%= formatCurrency(metrics.proyeccion.saldoProyectado) %></p>
                                     </div>
                                 </div>
                             </div>

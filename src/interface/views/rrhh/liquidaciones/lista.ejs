@@ -98,13 +98,13 @@
                                                                 <%= l.diasTrabajados %> / <%= l.diasHabiles %>
                                                             </td>
                                                             <td class="data-table__td data-table__td--right data-table__td--mono">
-                                                                $<%= Number(l.totalHaberes).toLocaleString('es-CL', { maximumFractionDigits: 0 }) %>
+                                                                <%= formatCurrency(l.totalHaberes) %>
                                                             </td>
                                                             <td class="data-table__td data-table__td--right data-table__td--mono">
-                                                                $<%= Number(l.totalDescuentos).toLocaleString('es-CL', { maximumFractionDigits: 0 }) %>
+                                                                <%= formatCurrency(l.totalDescuentos) %>
                                                             </td>
                                                             <td class="data-table__td data-table__td--right data-table__td--mono">
-                                                                <strong>$<%= Number(l.montoLiquido).toLocaleString('es-CL', { maximumFractionDigits: 0 }) %></strong>
+                                                                <strong><%= formatCurrency(l.montoLiquido) %></strong>
                                                             </td>
                                                             <td class="data-table__td">
                                                                 <span class="badge <%= badgeEstado[l.estado] ?? 'badge' %>">

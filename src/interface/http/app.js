@@ -22,6 +22,7 @@ import { ListarFacturas } from '../../application/facturacion/ListarFacturas.js'
 import { perfil, formularioCambiarPassword, cambiarPassword } from './usuarios/UsuariosController.js';
 import { initializeAccountingSubscribers } from '../../infrastructure/events/AccountingSubscribers.js';
 import { initializeBillingSubscribers } from '../../infrastructure/events/BillingSubscribers.js';
+import { initializeBankSubscribers } from '../../infrastructure/events/BankSubscribers.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -29,6 +30,7 @@ const app = express();
 // Inicializar arquitectura orientada a eventos
 initializeAccountingSubscribers();
 initializeBillingSubscribers();
+initializeBankSubscribers();
 
 function resolveActiveNavigation(pathname) {
   if (pathname === '/dashboard') return { activeSection: 'dashboard', activeSubsection: null };
@@ -94,10 +96,25 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(express.static(join(__dirname, '../../../public')));
 
-// Inyectar usuario en locals para todas las vistas (después de auth)
+// Inyectar usuario y helpers en locals para todas las vistas (después de auth)
 app.use((req, res, next) => {
   res.locals.usuario = null;
   res.locals.breadcrumb = [];
+  
+  // Helpers de formato
+  res.locals.formatCurrency = (monto) => {
+    return new Intl.NumberFormat('es-CL', {
+      style: 'currency',
+      currency: 'CLP',
+      maximumFractionDigits: 0
+    }).format(Math.round(monto || 0));
+  };
+
+  res.locals.formatDate = (fecha) => {
+    if (!fecha) return '-';
+    return new Date(fecha).toLocaleDateString('es-CL');
+  };
+
   const { activeSection, activeSubsection } = resolveActiveNavigation(req.path);
   res.locals.activeSection = activeSection;
   res.locals.activeSubsection = activeSubsection;

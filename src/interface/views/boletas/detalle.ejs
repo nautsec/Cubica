@@ -60,9 +60,7 @@
                                                     <div class="info-list__item">
                                                         <dt class="info-list__label">Fecha de emisión</dt>
                                                         <dd class="info-list__value">
-                                                            <%= new
-                                                                Date(boleta.fechaEmision).toLocaleDateString('es-CL', {
-                                                                dateStyle: 'long' }) %>
+                                                            <%= formatDate(boleta.fechaEmision) %>
                                                         </dd>
                                                     </div>
                                                     <% if (boleta.rutReceptor) { %>
@@ -90,21 +88,21 @@
                                                 <dl class="info-list">
                                                     <div class="info-list__item">
                                                         <dt class="info-list__label">Neto (extr. IVA)</dt>
-                                                        <dd class="info-list__value info-list__value--mono">$<%=
-                                                                netoFormateado %>
+                                                        <dd class="info-list__value info-list__value--mono"><%=
+                                                                formatCurrency(boleta.montoNeto) %>
                                                         </dd>
                                                     </div>
                                                     <div class="info-list__item">
                                                         <dt class="info-list__label">IVA (19%)</dt>
-                                                        <dd class="info-list__value info-list__value--mono">$<%=
-                                                                ivaFormateado %>
+                                                        <dd class="info-list__value info-list__value--mono"><%=
+                                                                formatCurrency(boleta.montoIva) %>
                                                         </dd>
                                                     </div>
                                                     <div class="info-list__item info-list__item--total">
                                                         <dt class="info-list__label">Total (con IVA)</dt>
                                                         <dd
                                                             class="info-list__value info-list__value--total info-list__value--mono">
-                                                            $<%= totalFormateado %>
+                                                            <%= formatCurrency(boleta.montoTotal) %>
                                                         </dd>
                                                     </div>
                                                 </dl>
@@ -143,11 +141,11 @@
                                                                 </td>
                                                                 <td
                                                                     class="data-table__td data-table__td--right data-table__td--mono">
-                                                                    $<%= item.precioUnitarioFormateado %>
+                                                                    <%= formatCurrency(item.precioUnitario) %>
                                                                 </td>
                                                                 <td
                                                                     class="data-table__td data-table__td--right data-table__td--mono">
-                                                                    $<%= item.importeFormateado %>
+                                                                    <%= formatCurrency(item.importe) %>
                                                                 </td>
                                                             </tr>
                                                             <% }) %>

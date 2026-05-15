@@ -50,12 +50,29 @@ export class CrearFactura {
       }
     }
 
+    const rutLimpio = cliente.rut.replace(/\./g, '').replace(/-/g, '').toUpperCase();
+    const rutReceptor = rutLimpio.slice(0, -1);
+    const dvReceptor = rutLimpio.slice(-1);
+
     const factura = new Factura({
       clienteId: dto.clienteId,
       clienteNombre: dto.clienteNombre,
       items: dto.items,
       fechaVencimiento: dto.fechaVencimiento,
+      rutReceptor,
+      dvReceptor,
     });
-    return this.repo.guardar(factura);
+    
+    const guardada = await this.repo.guardar(factura);
+
+    // Notificar otros módulos
+    try {
+      const { eventBus } = await import('../../infrastructure/events/EventBus.js');
+      await eventBus.publish('FACTURA_EMITIDA', guardada);
+    } catch (e) {
+      console.warn('[Facturación] Error publicando FACTURA_EMITIDA:', e.message);
+    }
+
+    return guardada;
   }
 }

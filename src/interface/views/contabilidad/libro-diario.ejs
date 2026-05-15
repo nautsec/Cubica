@@ -76,7 +76,7 @@
                                                             <%= a.numero || `ASI-${String(a.id).padStart(6,'0')}` %>
                                                         </td>
                                                         <td class="data-table__td">
-                                                            <%= new Date(a.fecha).toLocaleDateString('es-CL') %>
+                                                            <%= formatDate(a.fecha) %>
                                                         </td>
                                                         <td class="data-table__td data-table__td--mono">
                                                             <%= a.periodo %>
@@ -86,13 +86,11 @@
                                                         </td>
                                                         <td
                                                             class="data-table__td data-table__td--right data-table__td--mono">
-                                                            $<%= a.totalDebe.toLocaleString('es-CL', {
-                                                                minimumFractionDigits: 0 }) %>
+                                                            <%= formatCurrency(a.totalDebe) %>
                                                         </td>
                                                         <td
                                                             class="data-table__td data-table__td--right data-table__td--mono">
-                                                            $<%= a.totalHaber.toLocaleString('es-CL', {
-                                                                minimumFractionDigits: 0 }) %>
+                                                            <%= formatCurrency(a.totalHaber) %>
                                                         </td>
                                                         <td class="data-table__td">
                                                             <span

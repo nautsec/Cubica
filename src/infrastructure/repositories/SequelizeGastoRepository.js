@@ -8,20 +8,21 @@ export class SequelizeGastoRepository extends IGastoRepository {
     return new Gasto(model.toJSON());
   }
 
-  async guardar(gasto) {
+  async guardar(gasto, transaction = null) {
     if (gasto.id) {
       const [, [updated]] = await GastoModel.update(gasto, {
         where: { id: gasto.id },
         returning: true,
+        transaction,
       });
       return this.#toEntity(updated);
     }
-    const created = await GastoModel.create(gasto);
+    const created = await GastoModel.create(gasto, { transaction });
     return this.#toEntity(created);
   }
 
-  async buscarPorId(id) {
-    const model = await GastoModel.findByPk(id);
+  async buscarPorId(id, transaction = null) {
+    const model = await GastoModel.findByPk(id, { transaction });
     return model ? this.#toEntity(model) : null;
   }
 
@@ -46,9 +47,10 @@ export class SequelizeGastoRepository extends IGastoRepository {
   async importarLote(gastos) {
     let insertados = 0;
     let duplicados = 0;
+    const creados = [];
 
     for (const gasto of gastos) {
-      const [, created] = await GastoModel.findOrCreate({
+      const [model, created] = await GastoModel.findOrCreate({
         where: {
           rutProveedor: gasto.rutProveedor,
           tipoDte: gasto.tipoDte,
@@ -56,10 +58,14 @@ export class SequelizeGastoRepository extends IGastoRepository {
         },
         defaults: gasto,
       });
-      if (created) insertados++;
-      else duplicados++;
+      if (created) {
+        insertados++;
+        creados.push(this.#toEntity(model));
+      } else {
+        duplicados++;
+      }
     }
 
-    return { insertados, duplicados };
+    return { insertados, duplicados, creados };
   }
 }

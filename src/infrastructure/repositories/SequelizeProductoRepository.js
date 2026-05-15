@@ -24,21 +24,22 @@ export class SequelizeProductoRepository extends IProductoRepository {
     return `PRD-${String(maxId + 1).padStart(6, '0')}`;
   }
 
-  async guardar(producto) {
+  async guardar(producto, transaction = null) {
     if (producto.id) {
       const [, [updated]] = await ProductoModel.update(producto, {
         where: { id: producto.id },
         returning: true,
+        transaction,
       });
       return this.#toEntity(updated);
     }
     const codigo = await this.#siguienteNumero();
-    const created = await ProductoModel.create({ ...producto, codigo });
+    const created = await ProductoModel.create({ ...producto, codigo }, { transaction });
     return this.#toEntity(created);
   }
 
-  async buscarPorId(id) {
-    const model = await ProductoModel.findByPk(id);
+  async buscarPorId(id, transaction = null) {
+    const model = await ProductoModel.findByPk(id, { transaction });
     return model ? this.#toEntity(model) : null;
   }
 

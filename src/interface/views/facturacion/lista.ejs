@@ -97,15 +97,14 @@
                                                             <%= f.clienteNombre %>
                                                         </td>
                                                         <td class="data-table__td">
-                                                            <%= new Date(f.fechaEmision).toLocaleDateString('es-CL') %>
+                                                            <%= formatDate(f.fechaEmision) %>
                                                         </td>
                                                         <td class="data-table__td">
-                                                            <%= new Date(f.fechaVencimiento).toLocaleDateString('es-CL')
-                                                                %>
+                                                            <%= formatDate(f.fechaVencimiento) %>
                                                         </td>
                                                         <td
                                                             class="data-table__td data-table__td--right data-table__td--mono">
-                                                            $<%= f.totalFormateado %>
+                                                            <%= formatCurrency(f.totalCLP || (f.calcularTotal ? f.calcularTotal() : 0)) %>
                                                         </td>
                                                         <td class="data-table__td">
                                                             <span class="status-badge status-badge--<%= f.estado %>">

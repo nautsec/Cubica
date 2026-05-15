@@ -15,7 +15,7 @@ export class CrearAsiento {
    * @param {{ fecha: string, concepto: string, periodo: string,
    *           tipo?: 'diario'|'ajuste'|'apertura'|'cierre',
    *           lineas: Array<{cuentaId: number, debe: number, haber: number}>,
-   *           confirmar?: boolean }} dto
+   *           confirmar?: boolean, facturaId?: number, gastoId?: number }} dto
    * @throws {AsientoInvalidoError} si la partida doble no cuadra
    */
   async ejecutar(dto) {
@@ -38,6 +38,8 @@ export class CrearAsiento {
       tipo: dto.tipo ?? 'diario',
       lineas: dto.lineas,
       periodo: dto.periodo,
+      facturaId: dto.facturaId,
+      gastoId: dto.gastoId,
     });
 
     if (dto.confirmar) {

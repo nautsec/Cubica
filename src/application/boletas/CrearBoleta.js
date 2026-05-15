@@ -50,6 +50,12 @@ export class CrearBoleta {
       dvReceptor: dto.dvReceptor?.trim() || null,
     });
 
-    return this.repo.guardar(boleta);
+    const boletaGuardada = await this.repo.guardar(boleta);
+    
+    // Notificar integración contable
+    const { eventBus } = await import('../../infrastructure/events/EventBus.js');
+    await eventBus.publish('BOLETA_EMITIDA', boletaGuardada);
+
+    return boletaGuardada;
   }
 }

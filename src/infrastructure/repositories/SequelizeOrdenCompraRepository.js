@@ -13,8 +13,8 @@ export class SequelizeOrdenCompraRepository extends IOrdenCompraRepository {
     return new OrdenCompra({ ...data, lineas });
   }
 
-  async guardar(orden) {
-    return sequelize.transaction(async (t) => {
+  async guardar(orden, transaction = null) {
+    const executeInTransaction = async (t) => {
       let modelOrden;
       if (orden.id) {
         await OrdenCompraModel.update(
@@ -62,16 +62,22 @@ export class SequelizeOrdenCompraRepository extends IOrdenCompraRepository {
         );
       }
 
-      return this.buscarPorId(modelOrden.id);
-    });
+      return this.buscarPorId(modelOrden.id, t);
+    };
+
+    if (transaction) {
+      return executeInTransaction(transaction);
+    }
+    return sequelize.transaction(executeInTransaction);
   }
 
-  async buscarPorId(id) {
+  async buscarPorId(id, transaction = null) {
     const model = await OrdenCompraModel.findByPk(id, {
       include: [
         { model: LineaOrdenCompraModel, as: 'lineas' },
         { model: ProveedorModel, as: 'proveedor' },
       ],
+      transaction,
     });
     return model ? this.#toEntity(model) : null;
   }

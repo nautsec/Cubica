@@ -13,8 +13,8 @@ export class SequelizeMovimientoRepository extends IMovimientoRepository {
     });
   }
 
-  async guardar(movimiento) {
-    const created = await MovimientoStockModel.create(movimiento);
+  async guardar(movimiento, transaction = null) {
+    const created = await MovimientoStockModel.create(movimiento, { transaction });
     return this.#toEntity(created);
   }
 

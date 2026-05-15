@@ -2,7 +2,7 @@
  * Entidad de dominio: Cliente
  * No depende de ninguna capa de infraestructura.
  */
-import { validarRut, formatearRut } from './validarRut.js';
+import { validarRut, formatearRut } from '../shared/validarRut.js';
 import { ClienteInvalidoError } from './errors/ClienteInvalidoError.js';
 
 const TIPOS_VALIDOS = ['persona_natural', 'persona_juridica'];

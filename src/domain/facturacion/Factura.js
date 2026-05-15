@@ -1,3 +1,5 @@
+import { TASA_IVA } from '../shared/Constantes.js';
+
 /**
  * Entidad de dominio: Factura
  * No depende de ninguna capa de infraestructura.
@@ -47,12 +49,12 @@ export class Factura {
     return this.items.reduce((sum, item) => sum + item.cantidad * item.precioUnitario, 0);
   }
 
-  /** @param {number} tasaIva  Porcentaje (ej. 0.19 para Chile) */
-  calcularIva(tasaIva = 0.19) {
+  /** @param {number} tasaIva  Porcentaje (ej. TASA_IVA para Chile) */
+  calcularIva(tasaIva = TASA_IVA) {
     return this.calcularSubtotal() * tasaIva;
   }
 
-  calcularTotal(tasaIva = 0.19) {
+  calcularTotal(tasaIva = TASA_IVA) {
     return this.calcularSubtotal() + this.calcularIva(tasaIva);
   }
 

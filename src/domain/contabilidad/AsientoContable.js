@@ -11,9 +11,9 @@ export class AsientoContable {
    * @param {{ id?: number|null, numero?: string|null, fecha?: Date|string,
    *           concepto: string, lineas?: object[], estado?: 'borrador'|'confirmado',
    *           tipo?: 'diario'|'ajuste'|'apertura'|'cierre',
-   *           periodo: string }} props
+   *           periodo: string, facturaId?: number|null, gastoId?: number|null }} props
    */
-  constructor({ id, numero, fecha, concepto, lineas, estado, tipo, periodo }) {
+  constructor({ id, numero, fecha, concepto, lineas, estado, tipo, periodo, facturaId, gastoId }) {
     this.id = id ?? null;
     this.numero = numero ?? null;
     this.fecha = fecha ? new Date(fecha) : new Date();
@@ -24,6 +24,8 @@ export class AsientoContable {
     );
     this.estado = estado ?? 'borrador';
     this.periodo = periodo; // formato YYYY-MM
+    this.facturaId = facturaId ?? null;
+    this.gastoId = gastoId ?? null;
   }
 
   /** @returns {number} */

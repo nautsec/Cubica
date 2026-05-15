@@ -18,8 +18,10 @@ export class SequelizeAsientoRepository extends IAsientoRepository {
       estado: data.estado,
       tipo: data.tipo ?? 'diario',
       periodo: data.periodo,
+      facturaId: data.facturaId,
+      gastoId: data.gastoId,
       lineas: (data.lineas ?? []).map(
-        (l) => new LineaAsiento({ id: l.id, cuentaId: l.cuentaId, debe: l.debe, haber: l.haber })
+        (l) => new LineaAsiento({ id: l.id, cuentaId: l.cuentaId, debe: Number(l.debe), haber: Number(l.haber) })
       ),
     });
   }
@@ -33,18 +35,22 @@ export class SequelizeAsientoRepository extends IAsientoRepository {
     return sequelize.transaction(async (t) => {
       let asientoModel;
 
+      const modelData = {
+        fecha: asiento.fecha,
+        concepto: asiento.concepto,
+        estado: asiento.estado,
+        tipo: asiento.tipo,
+        periodo: asiento.periodo,
+        facturaId: asiento.facturaId,
+        gastoId: asiento.gastoId,
+      };
+
       if (asiento.id) {
-        await AsientoContableModel.update(
-          { fecha: asiento.fecha, concepto: asiento.concepto, estado: asiento.estado, tipo: asiento.tipo, periodo: asiento.periodo },
-          { where: { id: asiento.id }, transaction: t }
-        );
+        await AsientoContableModel.update(modelData, { where: { id: asiento.id }, transaction: t });
         await LineaAsientoModel.destroy({ where: { asientoId: asiento.id }, transaction: t });
         asientoModel = await AsientoContableModel.findByPk(asiento.id, { transaction: t });
       } else {
-        asientoModel = await AsientoContableModel.create(
-          { fecha: asiento.fecha, concepto: asiento.concepto, estado: asiento.estado, tipo: asiento.tipo, periodo: asiento.periodo },
-          { transaction: t }
-        );
+        asientoModel = await AsientoContableModel.create(modelData, { transaction: t });
         // Generar numero correlativo con el ID asignado por la BD (sin race condition)
         const numero = `ASI-${String(asientoModel.id).padStart(6, '0')}`;
         await AsientoContableModel.update({ numero }, { where: { id: asientoModel.id }, transaction: t });

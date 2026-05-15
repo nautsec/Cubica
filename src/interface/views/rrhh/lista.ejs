@@ -133,7 +133,7 @@
                                                             </span>
                                                         </td>
                                                         <td class="data-table__td data-table__td--right data-table__td--mono">
-                                                            $<%= e.sueldoBase.toLocaleString('es-CL', { maximumFractionDigits: 0 }) %>
+                                                            <%= formatCurrency(e.sueldoBase) %>
                                                         </td>
                                                         <td class="data-table__td">
                                                             <span class="status-badge status-badge--<%= e.estado === 'activo' ? 'pagado' : e.estado === 'licencia' ? 'pendiente' : 'anulado' %>">

@@ -14,8 +14,8 @@ const LineaAsientoModel = sequelize.define('LineaAsiento', {
     allowNull: false,
     references: { model: 'cuentas_contables', key: 'id' },
   },
-  debe: { type: DataTypes.DECIMAL(15, 2), allowNull: false, defaultValue: 0 },
-  haber: { type: DataTypes.DECIMAL(15, 2), allowNull: false, defaultValue: 0 },
+  debe: { type: DataTypes.BIGINT, allowNull: false, defaultValue: 0 },
+  haber: { type: DataTypes.BIGINT, allowNull: false, defaultValue: 0 },
 }, {
   tableName: 'lineas_asiento',
   timestamps: false,

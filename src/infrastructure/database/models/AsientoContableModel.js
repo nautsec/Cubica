@@ -17,6 +17,8 @@ const AsientoContableModel = sequelize.define('AsientoContable', {
     defaultValue: 'diario',
   },
   periodo: { type: DataTypes.STRING(7), allowNull: false, comment: 'Formato YYYY-MM' },
+  facturaId: { type: DataTypes.INTEGER, allowNull: true },
+  gastoId: { type: DataTypes.INTEGER, allowNull: true },
 }, {
   tableName: 'asientos_contables',
   timestamps: true,

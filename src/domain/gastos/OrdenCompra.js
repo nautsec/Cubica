@@ -10,6 +10,7 @@
  *   anulada           → cancelada
  */
 import { LineaOrdenCompra } from './LineaOrdenCompra.js';
+import { TASA_IVA } from '../shared/Constantes.js';
 
 export class OrdenCompra {
   constructor({
@@ -45,7 +46,7 @@ export class OrdenCompra {
 
   /** Total IVA de la orden (19%) */
   get montoIva() {
-    return Math.round(this.montoNeto * 0.19);
+    return Math.round(this.montoNeto * TASA_IVA);
   }
 
   /** Total con IVA */

@@ -37,13 +37,13 @@
                             <div class="metric-card">
                                 <div>
                                     <p class="metric-card__label">Neto total</p>
-                                    <p class="metric-card__value">$<%= totales.neto.toLocaleString('es-CL', { minimumFractionDigits: 0 }) %></p>
+                                    <p class="metric-card__value"><%= formatCurrency(totales.neto) %></p>
                                 </div>
                             </div>
                             <div class="metric-card">
                                 <div>
                                     <p class="metric-card__label">IVA total (19%)</p>
-                                    <p class="metric-card__value">$<%= totales.iva.toLocaleString('es-CL', { minimumFractionDigits: 0 }) %></p>
+                                    <p class="metric-card__value"><%= formatCurrency(totales.iva) %></p>
                                 </div>
                             </div>
                             <div class="metric-card metric-card--green">
@@ -55,7 +55,7 @@
                                 </div>
                                 <div>
                                     <p class="metric-card__label">Total compra</p>
-                                    <p class="metric-card__value">$<%= totales.total.toLocaleString('es-CL', { minimumFractionDigits: 0 }) %></p>
+                                    <p class="metric-card__value"><%= formatCurrency(totales.total) %></p>
                                 </div>
                             </div>
                         </div>
@@ -123,20 +123,16 @@
                                                             <div class="data-table__sub-text">DTE <%= g.tipoDte %></div>
                                                         </td>
                                                         <td class="data-table__td">
-                                                            <%= g.fechaEmision ? new Date(g.fechaEmision + 'T00:00:00'
-                                                                ).toLocaleDateString('es-CL') : '—' %>
+                                                            <%= g.fechaEmision ? formatDate(g.fechaEmision) : '—' %>
                                                         </td>
                                                         <td class="data-table__td data-table__td--right data-table__td--mono">
-                                                            $<%= g.montoNeto.toLocaleString('es-CL', {
-                                                                minimumFractionDigits: 0 }) %>
+                                                            <%= formatCurrency(g.montoNeto) %>
                                                         </td>
                                                         <td class="data-table__td data-table__td--right data-table__td--mono">
-                                                            $<%= g.montoIva.toLocaleString('es-CL', {
-                                                                minimumFractionDigits: 0 }) %>
+                                                            <%= formatCurrency(g.montoIva) %>
                                                         </td>
                                                         <td class="data-table__td data-table__td--right data-table__td--mono">
-                                                            <strong>$<%= g.montoTotal.toLocaleString('es-CL', {
-                                                                    minimumFractionDigits: 0 }) %></strong>
+                                                            <strong><%= formatCurrency(g.montoTotal) %></strong>
                                                         </td>
                                                         <td class="data-table__td">
                                                             <span class="status-badge status-badge--<%= g.estadoRcv === 'REGISTRO' ? 'pagado' : 'pendiente' %>">

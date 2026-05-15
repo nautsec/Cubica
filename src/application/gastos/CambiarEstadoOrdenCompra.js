@@ -1,4 +1,6 @@
 import { Gasto } from '../../domain/gastos/Gasto.js';
+import { eventBus } from '../../infrastructure/events/EventBus.js';
+import sequelize from '../../infrastructure/database/connection.js';
 
 export class CambiarEstadoOrdenCompra {
   /**
@@ -15,26 +17,29 @@ export class CambiarEstadoOrdenCompra {
   }
 
   async ejecutar(id, nuevoEstado) {
-    const orden = await this.ordenRepo.buscarPorId(id);
-    if (!orden) throw new Error(`Orden de compra con id ${id} no encontrada`);
+    return sequelize.transaction(async (t) => {
+      const orden = await this.ordenRepo.buscarPorId(id, t);
+      if (!orden) throw new Error(`Orden de compra con id ${id} no encontrada`);
 
-    orden.cambiarEstado(nuevoEstado); // valida la transición en el dominio
-    await this.ordenRepo.guardar(orden);
+      orden.cambiarEstado(nuevoEstado); // valida la transición en el dominio
+      await this.ordenRepo.guardar(orden, t);
 
-    // Al recepcionar completamente la OC, generar Gasto y mover stock
-    if (nuevoEstado === 'recibida') {
-      await this.#procesarRecepcion(orden);
-    }
+      // Al recepcionar completamente la OC, generar Gasto y mover stock
+      if (nuevoEstado === 'recibida') {
+        await this.#procesarRecepcion(orden, t);
+      }
 
-    return orden;
+      return orden;
+    });
   }
 
   /**
    * Genera un Gasto y registra entradas de inventario (solo líneas con productoId)
    * cuando la OC es marcada como recibida.
    * @param {import('../../domain/gastos/OrdenCompra.js').OrdenCompra} orden
+   * @param {any} t Transacción de Sequelize
    */
-  async #procesarRecepcion(orden) {
+  async #procesarRecepcion(orden, t) {
     // ── 1. Gasto automático (pasivo contable) ──────────────────────────────
     if (this.gastoRepo) {
       const gasto = new Gasto({
@@ -52,19 +57,20 @@ export class CambiarEstadoOrdenCompra {
         proyectoId: orden.proyectoId ?? null,
         origen: 'orden_compra',
       });
-      await this.gastoRepo.guardar(gasto);
+      const gastoGuardado = await this.gastoRepo.guardar(gasto, t);
+      await eventBus.publish('GASTO_REGISTRADO', gastoGuardado);
     }
 
     // ── 2. Movimientos de entrada en inventario (solo líneas con productoId) ─
     if (this.productoRepo && this.movimientoRepo) {
       const lineasConProducto = orden.lineas.filter((l) => l.productoId != null);
       for (const linea of lineasConProducto) {
-        const producto = await this.productoRepo.buscarPorId(linea.productoId);
+        const producto = await this.productoRepo.buscarPorId(linea.productoId, t);
         if (!producto) continue;
 
         const stockAnterior = producto.stockActual;
         producto.stockActual = stockAnterior + linea.cantidad;
-        await this.productoRepo.guardar(producto);
+        await this.productoRepo.guardar(producto, t);
 
         const { MovimientoStock } = await import('../../domain/inventario/MovimientoStock.js');
         const movimiento = new MovimientoStock({
@@ -79,7 +85,7 @@ export class CambiarEstadoOrdenCompra {
           gastoId: null,
           facturaId: null,
         });
-        await this.movimientoRepo.guardar(movimiento);
+        await this.movimientoRepo.guardar(movimiento, t);
       }
     }
   }
