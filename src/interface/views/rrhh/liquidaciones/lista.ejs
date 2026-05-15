@@ -16,48 +16,39 @@
                                     </span>
                                     <% } %>
                             </div>
-                            <% if (locals.empleado) { %>
-                                <a href="/rrhh/<%= empleado.id %>/liquidaciones/generar" class="btn btn--primary">
-                                    + Generar liquidación
-                                </a>
-                                <% } %>
                         </div>
 
-                        <!-- Filtros (solo en vista global) -->
-                        <% if (!locals.empleado) { %>
-                            <form method="GET" action="/rrhh/liquidaciones" class="filtros-form">
-                                <div class="filtros-form__grid">
-                                    <div class="form-group">
-                                        <label class="form-label" for="periodo">Período (AAAAMM)</label>
-                                        <input type="text" id="periodo" name="periodo" class="form-input"
-                                            placeholder="Ej: 202506" maxlength="6" value="<%= filtroPeriodo %>">
-                                    </div>
-                                    <div class="form-group">
-                                        <label class="form-label" for="estado">Estado</label>
-                                        <select id="estado" name="estado" class="form-select">
-                                            <option value="">Todos</option>
-                                            <option value="borrador" <%=filtroEstado==='borrador' ? 'selected' : '' %>
-                                                >Borrador</option>
-                                            <option value="emitida" <%=filtroEstado==='emitida' ? 'selected' : '' %>
-                                                >Emitida</option>
-                                            <option value="pagada" <%=filtroEstado==='pagada' ? 'selected' : '' %>
-                                                >Pagada</option>
-                                        </select>
-                                    </div>
-                                    <div class="form-group rrhh-liquidaciones__filter-actions">
-                                        <button type="submit" class="btn btn--primary">Filtrar</button>
-                                        <a href="/rrhh/liquidaciones" class="btn btn--ghost">Limpiar</a>
-                                    </div>
-                                </div>
-                            </form>
-                            <% } %>
-
                                 <div class="table-card">
-                                    <div class="table-card__toolbar">
-                                        <span class="table-card__count">
-                                            <%= liquidaciones.length %> liquidaci<%= liquidaciones.length === 1 ? 'ón' : 'ones' %>
-                                        </span>
-                                    </div>
+                                    <form method="GET" action="/rrhh/liquidaciones" class="table-card__toolbar">
+                                        <% if (!locals.empleado) { %>
+                                            <div class="filtros-grid">
+                                                <div class="form-group">
+                                                    <input type="text" id="periodo" name="periodo" class="input"
+                                                        placeholder="Período (AAAAMM)" maxlength="6" value="<%= filtroPeriodo %>">
+                                                </div>
+                                                <div class="form-group">
+                                                    <select id="estado" name="estado" class="input input--select">
+                                                        <option value="">Estado</option>
+                                                        <option value="borrador" <%=filtroEstado==='borrador' ? 'selected' : '' %>>Borrador</option>
+                                                        <option value="emitida" <%=filtroEstado==='emitida' ? 'selected' : '' %>>Emitida</option>
+                                                        <option value="pagada" <%=filtroEstado==='pagada' ? 'selected' : '' %>>Pagada</option>
+                                                    </select>
+                                                </div>
+                                                <button type="submit" class="btn btn--ghost">Filtrar</button>
+                                            </div>
+                                        <% } %>
+
+                                        <div class="toolbar__actions">
+                                            <% if (locals.empleado) { %>
+                                                <a href="/rrhh/<%= empleado.id %>/liquidaciones/generar" class="btn btn--primary">
+                                                    + Generar liquidación
+                                                </a>
+                                            <% } %>
+                                            <span class="table-card__count">
+                                                <%= liquidaciones.length %> liquidaci<%= liquidaciones.length === 1 ? 'ón' : 'ones' %>
+                                            </span>
+                                        </div>
+                                    </form>
 
                                     <div class="table-wrapper">
                                         <table class="data-table">

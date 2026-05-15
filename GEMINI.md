@@ -33,10 +33,17 @@ Cúbica ERP is a comprehensive management system tailored for the Chilean market
 - **Inventory**: Real-time stock tracking with atomic movements and event-driven updates.
 - **Projects**: Cost calculation based on real-time expense and labor data.
 - **RRHH**: Payroll management integrated with accounting (prevención and liquidaciones).
+- **Document Management (Documentos)**: Persists an immutable HTML "snapshot" of every issued document (Invoices, Boletas, Payroll) for legal and audit purposes.
+- **Integrations API**: Public v1 API with granular RBAC permissions for third-party system synchronization (e.g., biometric clocks, e-commerce).
 
-## Infrastructure Rules
-- **Migrations**: Must be transactional. Use `src/infrastructure/database/migrations/run.js` as the execution engine.
-- **Database**: Sequelize ORM with explicit associations in `src/infrastructure/database/models/associations.js`.
+## UI/UX Standards
+- **BEM Methodology** for CSS naming.
+- **EJS Templates** using global formatting helpers injected in `app.js`.
+- **Security**: No `.innerHTML` in client-side scripts. Use `.textContent` to prevent XSS.
+- **List View Pattern**: 
+  - Standardized `.table-card__toolbar` using flexbox.
+  - Search/Filters expand to fill space.
+  - Action buttons and record counts are grouped in `.toolbar__actions` and aligned to the right.
 
 ---
 *Note: This file is a living document. Gemini CLI will update this information as the project evolves and at the conclusion of significant milestones or sessions.*

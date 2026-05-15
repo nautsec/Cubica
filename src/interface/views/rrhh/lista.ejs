@@ -11,16 +11,6 @@
                                 <h1 class="page-header__title">Empleados</h1>
                                 <span class="page-header__subtitle">Gestión de capital humano</span>
                             </div>
-                            <% if (locals.usuario?.rol==='administracion' ) { %>
-                                <a href="/rrhh/nuevo" class="btn btn--primary">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                        width="16" height="16">
-                                        <line x1="12" y1="5" x2="12" y2="19" />
-                                        <line x1="5" y1="12" x2="19" y2="12" />
-                                    </svg>
-                                    Nuevo empleado
-                                </a>
-                                <% } %>
                         </div>
 
                         <!-- Resumen -->
@@ -51,34 +41,41 @@
                             </a>
                         </div>
 
-                        <!-- Filtros -->
-                        <div class="rrhh-filtros">
-                            <form method="GET" action="/rrhh" class="rrhh-filtros__form">
-                                <select name="departamento" class="input input--select" onchange="this.form.submit()">
-                                    <option value="">Todos los departamentos</option>
-                                    <% departamentosUsados.forEach(dep=> { %>
-                                        <option value="<%= dep %>" <%=filtroDepartamento===dep ? 'selected' : '' %>><%=
-                                                dep %>
-                                        </option>
-                                        <% }) %>
-                                </select>
-                                <% if (filtroDepartamento) { %>
-                                    <a href="/rrhh<%= filtroEstado ? '?estado=' + filtroEstado : '' %>"
-                                        class="btn btn--ghost btn--sm">
-                                        Limpiar filtro
-                                    </a>
-                                    <% } %>
-                            </form>
-                        </div>
-
                         <!-- Tabla -->
                         <div class="table-card">
                             <div class="table-card__toolbar">
-                                <input type="search" id="buscador" class="input input--search"
-                                    placeholder="Buscar por nombre, cargo, RUT…" />
-                                <span class="table-card__count">
-                                    <%= empleados.length %> empleados
-                                </span>
+                                <div class="filtros-grid">
+                                    <div class="form-group">
+                                        <input type="search" id="buscador" class="input input--search"
+                                            placeholder="Buscar por nombre, cargo, RUT…" />
+                                    </div>
+                                    <form method="GET" action="/rrhh" class="form-group">
+                                        <select name="departamento" class="input input--select" onchange="this.form.submit()">
+                                            <option value="">Todos los departamentos</option>
+                                            <% departamentosUsados.forEach(dep=> { %>
+                                                <option value="<%= dep %>" <%=filtroDepartamento===dep ? 'selected' : '' %>><%=
+                                                        dep %>
+                                                </option>
+                                                <% }) %>
+                                        </select>
+                                    </form>
+                                </div>
+
+                                <div class="toolbar__actions">
+                                    <% if (locals.usuario?.rol==='administracion' ) { %>
+                                        <a href="/rrhh/nuevo" class="btn btn--primary">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                                width="16" height="16">
+                                                <line x1="12" y1="5" x2="12" y2="19" />
+                                                <line x1="5" y1="12" x2="19" y2="12" />
+                                            </svg>
+                                            Nuevo empleado
+                                        </a>
+                                    <% } %>
+                                    <span class="table-card__count">
+                                        <%= empleados.length %> empleados
+                                    </span>
+                                </div>
                             </div>
 
                             <div class="table-wrapper">

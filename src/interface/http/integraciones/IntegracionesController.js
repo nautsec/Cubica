@@ -2,6 +2,7 @@ import { CrearIntegracion } from '../../../application/integraciones/CrearIntegr
 import { ListarIntegraciones } from '../../../application/integraciones/ListarIntegraciones.js';
 import { RevocarIntegracion } from '../../../application/integraciones/RevocarIntegracion.js';
 import { RegenerarApiKey } from '../../../application/integraciones/RegenerarApiKey.js';
+import { EliminarIntegracion } from '../../../application/integraciones/EliminarIntegracion.js';
 import { SequelizeIntegracionRepository } from '../../../infrastructure/repositories/SequelizeIntegracionRepository.js';
 import { PERMISOS_API } from '../../../domain/integraciones/Integracion.js';
 
@@ -10,6 +11,7 @@ const crearIntegracion = new CrearIntegracion(integracionRepo);
 const listarIntegraciones = new ListarIntegraciones(integracionRepo);
 const revocarIntegracion = new RevocarIntegracion(integracionRepo);
 const regenerarApiKey = new RegenerarApiKey(integracionRepo);
+const eliminarIntegracion = new EliminarIntegracion(integracionRepo);
 
 const BREADCRUMB_BASE = [
   { label: 'Dashboard', href: '/dashboard' },
@@ -103,9 +105,10 @@ export const regenerar = async (req, res) => {
 // ── Eliminar ──────────────────────────────────────────────────────────────────
 export const eliminar = async (req, res) => {
   try {
-    await integracionRepo.eliminar(Number(req.params.id));
+    await eliminarIntegracion.ejecutar(Number(req.params.id));
     return res.redirect('/integraciones?exito=eliminada');
-  } catch {
-    return res.redirect('/integraciones?error=no-encontrada');
+  } catch (err) {
+    console.error('[integraciones/eliminar]', err.message);
+    return res.redirect(`/integraciones?error=${encodeURIComponent(err.message)}`);
   }
 };

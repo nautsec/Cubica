@@ -380,11 +380,38 @@
 
 .table-card__toolbar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-4);
     padding: var(--space-4) var(--space-5);
     border-bottom: 1px solid var(--color-border-light);
+}
+
+.table-card__toolbar .input--search {
+    flex: 1;
+    min-width: 200px;
+}
+
+.table-card__toolbar .filtros-grid {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+}
+
+.filtros-grid .form-group {
+    margin-bottom: 0;
+    flex: 1;
+    min-width: 140px;
+}
+
+.toolbar__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-left: auto;
 }
 
 .table-card__count {
