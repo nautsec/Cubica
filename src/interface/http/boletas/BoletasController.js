@@ -11,14 +11,16 @@ import { ObtenerEmpresa } from '../../../application/admin/ObtenerEmpresa.js';
 import { GuardarDocumento } from '../../../application/documentos/GuardarDocumento.js';
 import { SequelizeDocumentoRepository } from '../../../infrastructure/repositories/SequelizeDocumentoRepository.js';
 import { ListarClientes } from '../../../application/clientes/ListarClientes.js';
+import { DteValidationError } from '../../../domain/facturacion/errors/DteValidationError.js';
 
 const repo = new SequelizeBoletaRepository();
 const clienteRepo = new SequelizeClienteRepository();
 const plantillaRepo = new SequelizePlantillaRepository();
-const obtenerEmpresa = new ObtenerEmpresa(new SequelizeEmpresaRepository());
+const empresaRepo = new SequelizeEmpresaRepository();
+const obtenerEmpresa = new ObtenerEmpresa(empresaRepo);
 const guardarDocumento = new GuardarDocumento(new SequelizeDocumentoRepository());
 const listarBoletas = new ListarBoletas(repo);
-const crearBoleta = new CrearBoleta(repo);
+const crearBoleta = new CrearBoleta(repo, empresaRepo, clienteRepo);
 const obtenerBoleta = new ObtenerBoleta(repo);
 const listarClientes = new ListarClientes(clienteRepo);
 
@@ -111,6 +113,9 @@ export const crear = async (req, res) => {
     res.redirect('/boletas?ok=creada');
   } catch (err) {
     console.error('[boletas/crear]', err.message);
+    if (err instanceof DteValidationError) {
+      return await _renderForm(err.errores);
+    }
     await _renderForm([err.message]);
   }
 };
@@ -222,7 +227,12 @@ export const imprimir = async (req, res) => {
       contenidoHtml: html,
       generadoPor: req.session?.usuario?.id ?? null,
     }).catch((e) => console.error('[guardarDocumento boleta]', e.message));
-    res.send(html);
+
+    const pdfBuffer = await PdfGenerator.generate(html);
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `inline; filename="Boleta_${boleta.numero}.pdf"`);
+    res.send(pdfBuffer);
   } catch (err) {
     console.error('[imprimir boleta]', err.message);
     res.status(500).send(

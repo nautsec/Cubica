@@ -12,11 +12,20 @@ import { SequelizePlantillaRepository } from '../../../infrastructure/repositori
 import { SequelizeEmpresaRepository } from '../../../infrastructure/repositories/SequelizeEmpresaRepository.js';
 import { ObtenerEmpresa } from '../../../application/admin/ObtenerEmpresa.js';
 import { ListarClientes } from '../../../application/clientes/ListarClientes.js';
+import { PdfGenerator } from '../../../infrastructure/services/PdfGenerator.js';
+import { GuardarDocumento } from '../../../application/documentos/GuardarDocumento.js';
+import { SequelizeDocumentoRepository } from '../../../infrastructure/repositories/SequelizeDocumentoRepository.js';
+
+import { DteValidationError } from '../../../domain/facturacion/errors/DteValidationError.js';
 
 const repo = new SequelizeFacturaRepository();
 const clienteRepo = new SequelizeClienteRepository();
+const plantillaRepo = new SequelizePlantillaRepository();
+const empresaRepo = new SequelizeEmpresaRepository();
+const obtenerEmpresa = new ObtenerEmpresa(empresaRepo);
+const guardarDocumento = new GuardarDocumento(new SequelizeDocumentoRepository());
 const listarFacturas = new ListarFacturas(repo);
-const crearFactura = new CrearFactura(repo, clienteRepo);
+const crearFactura = new CrearFactura(repo, clienteRepo, empresaRepo);
 const obtenerFactura = new ObtenerFactura(repo);
 const actualizarFactura = new ActualizarFactura(repo, clienteRepo);
 const listarClientes = new ListarClientes(clienteRepo);
@@ -104,11 +113,17 @@ export const crear = async (req, res) => {
   } catch (err) {
     console.error('[crear]', err.message);
     const clientes = await listarClientes.ejecutar({ estado: 'activo' });
+    
+    let errores = [err.message];
+    if (err instanceof DteValidationError) {
+      errores = err.errores;
+    }
+
     res.status(422).render('facturacion/crear', {
       title: 'Nueva Factura',
       breadcrumb: [...BREADCRUMB_BASE, { label: 'Nueva Factura', href: '/facturacion/nueva' }],
       clientes,
-      errores: [err.message],
+      errores,
     });
   }
 };
@@ -249,9 +264,6 @@ export const editar = async (req, res) => {
 
 // ── Imprimir factura con plantilla ───────────────────────────────────────────
 
-const plantillaRepo = new SequelizePlantillaRepository();
-const obtenerEmpresa = new ObtenerEmpresa(new SequelizeEmpresaRepository());
-
 export const imprimir = async (req, res) => {
   try {
     const factura = await obtenerFactura.ejecutar(req.params.id);
@@ -314,20 +326,26 @@ export const imprimir = async (req, res) => {
       total,
     };
 
-import { PdfGenerator } from '../../../infrastructure/services/PdfGenerator.js';
-
-// ... (dentro de la función imprimir)
     const html = ejs.render(plantilla.contenidoEjs, datos, { escape: (s) => String(s ?? '') });
-    
+
+    // Persistir documento generado (fire-and-forget)
+    guardarDocumento.ejecutar({
+      tipo: 'factura',
+      referenciaId: factura.id,
+      referenciaNombre: `Factura ${factura.numero}`,
+      contenidoHtml: html,
+      generadoPor: req.session?.usuario?.id ?? null,
+    }).catch((e) => console.error('[guardarDocumento factura]', e.message));
+
     const pdfBuffer = await PdfGenerator.generate(html);
-    
+
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `inline; filename="Factura_${factura.numero}.pdf"`);
     res.send(pdfBuffer);
   } catch (err) {
     console.error('[imprimir factura]', err.message);
     res.status(500).send(
-      `<pre style="font-family:monospace;color:red;padding:1rem">Error al generar el PDF:\n${err.message}</pre>`
+      `<pre style="font-family:monospace;color:red;padding:1rem">Error al generar la impresión:\n${err.message}</pre>`
     );
   }
 };

@@ -1,13 +1,16 @@
 import { Factura } from '../../domain/facturacion/Factura.js';
+import { DteValidator } from '../../infrastructure/services/DteValidator.js';
 
 export class CrearFactura {
   /**
    * @param {import('../../domain/facturacion/IFacturaRepository.js').IFacturaRepository} repo
    * @param {import('../../domain/clientes/IClienteRepository.js').IClienteRepository} clienteRepo
+   * @param {import('../../domain/admin/IEmpresaRepository.js').IEmpresaRepository} empresaRepo
    */
-  constructor(repo, clienteRepo) {
+  constructor(repo, clienteRepo, empresaRepo) {
     this.repo = repo;
     this.clienteRepo = clienteRepo;
+    this.empresaRepo = empresaRepo;
   }
 
   /**
@@ -27,7 +30,7 @@ export class CrearFactura {
       throw new Error(`Cliente con ID ${dto.clienteId} no encontrado.`);
     }
     if (cliente.estado !== 'activo') {
-      throw new Error('El cliente seleccionado está inactivo y no puede usarse en facturas.');
+      throw new Error('El cliente seleccionado está inactivo and no puede usarse en facturas.');
     }
 
     if (!dto.fechaVencimiento) {
@@ -50,12 +53,36 @@ export class CrearFactura {
       }
     }
 
+    // Obtener datos de la empresa para validación DTE
+    const empresa = await this.empresaRepo.obtener();
+    if (!empresa) {
+      throw new Error('No se han configurado los datos de la empresa.');
+    }
+
+    // Extraer RUT y DV del cliente (formato esperado: "XX.XXX.XXX-X")
+    let rutReceptor = null;
+    let dvReceptor = null;
+    if (cliente.rut) {
+      const cleanRut = cliente.rut.replace(/\./g, ''); // Remover puntos
+      const parts = cleanRut.split('-');
+      if (parts.length === 2) {
+        rutReceptor = parts[0];
+        dvReceptor = parts[1];
+      }
+    }
+
     const factura = new Factura({
       clienteId: dto.clienteId,
       clienteNombre: dto.clienteNombre,
       items: dto.items,
       fechaVencimiento: dto.fechaVencimiento,
+      rutReceptor,
+      dvReceptor,
     });
+
+    // Validar reglas DTE del SII
+    DteValidator.validar(factura, empresa);
+
     return this.repo.guardar(factura);
   }
 }

@@ -1,4 +1,5 @@
 import { Boleta } from '../../domain/boletas/Boleta.js';
+import { DteValidator } from '../../infrastructure/services/DteValidator.js';
 
 /**
  * Caso de uso: emitir una nueva boleta electrónica (DTE tipo 39, SII Chile).
@@ -9,9 +10,15 @@ import { Boleta } from '../../domain/boletas/Boleta.js';
  *   - La boleta se registra directamente como 'pagado' (pago al contado).
  */
 export class CrearBoleta {
-  /** @param {import('../../domain/boletas/IBoletaRepository.js').IBoletaRepository} repo */
-  constructor(repo) {
+  /**
+   * @param {import('../../domain/boletas/IBoletaRepository.js').IBoletaRepository} repo
+   * @param {import('../../domain/admin/IEmpresaRepository.js').IEmpresaRepository} empresaRepo
+   * @param {import('../../domain/clientes/IClienteRepository.js').IClienteRepository} clienteRepo
+   */
+  constructor(repo, empresaRepo, clienteRepo) {
     this.repo = repo;
+    this.empresaRepo = empresaRepo;
+    this.clienteRepo = clienteRepo;
   }
 
   /**
@@ -41,14 +48,31 @@ export class CrearBoleta {
       precioUnitario: Number(i.precioUnitario),
     }));
 
+    let rutReceptor = dto.rutReceptor?.trim() || null;
+    let dvReceptor = dto.dvReceptor?.trim() || null;
+
+    if (dto.clienteId && !rutReceptor) {
+      const cliente = await this.clienteRepo.buscarPorId(dto.clienteId);
+      if (cliente && cliente.rut) {
+        const parts = cliente.rut.replace(/\./g, '').split('-');
+        if (parts.length === 2) {
+          rutReceptor = parts[0];
+          dvReceptor = parts[1];
+        }
+      }
+    }
+
     const boleta = new Boleta({
       clienteId: dto.clienteId ?? null,
       clienteNombre: dto.clienteNombre?.trim() || 'Consumidor Final',
       items: itemsNormalizados,
       notas: dto.notas?.trim() || null,
-      rutReceptor: dto.rutReceptor?.trim() || null,
-      dvReceptor: dto.dvReceptor?.trim() || null,
+      rutReceptor,
+      dvReceptor,
     });
+
+    const empresa = await this.empresaRepo.obtener();
+    DteValidator.validar(boleta, empresa);
 
     return this.repo.guardar(boleta);
   }
