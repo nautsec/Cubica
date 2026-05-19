@@ -1,5 +1,6 @@
 import express from 'express';
 import cookieParser from 'cookie-parser';
+import jwt from 'jsonwebtoken';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 
@@ -23,11 +24,13 @@ import dashboardRouter from './dashboardRouter.js';
 // Middleware / Utils
 import { requireAuth, requireRol } from './middleware/authMiddleware.js';
 import { perfil, formularioCambiarPassword, cambiarPassword } from './usuarios/UsuariosController.js';
+import { SequelizeNotificacionRepository } from '../../infrastructure/repositories/SequelizeNotificacionRepository.js';
 import { initializeAccountingSubscribers } from '../../infrastructure/events/AccountingSubscribers.js';
 import { initializeBillingSubscribers } from '../../infrastructure/events/BillingSubscribers.js';
 import { initializeInventorySubscribers } from '../../infrastructure/events/InventorySubscribers.js';
 import { initializeExpenseSubscribers } from '../../infrastructure/events/ExpenseSubscribers.js';
 import { initializeProjectSubscribers } from '../../infrastructure/events/ProjectSubscribers.js';
+import { initializeNotificationSubscribers } from '../../infrastructure/events/NotificationSubscribers.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -38,6 +41,7 @@ initializeBillingSubscribers();
 initializeInventorySubscribers();
 initializeExpenseSubscribers();
 initializeProjectSubscribers();
+initializeNotificationSubscribers();
 
 // Configuración de aplicación
 app.set('trust proxy', 1);
@@ -94,12 +98,39 @@ function resolveActiveNavigation(pathname) {
   return { activeSection: null, activeSubsection: null };
 }
 
-app.use((req, res, next) => {
+app.use(async (req, res, next) => {
   res.locals.usuario = null;
   res.locals.breadcrumb = [];
   const { activeSection, activeSubsection } = resolveActiveNavigation(req.path);
   res.locals.activeSection = activeSection;
   res.locals.activeSubsection = activeSubsection;
+
+  // Autenticación global para SSR (disponibilidad de usuario y notificaciones)
+  const token = req.cookies?.token || (req.headers.authorization?.startsWith('Bearer ') ? req.headers.authorization.slice(7) : null);
+  if (token) {
+    try {
+      const payload = jwt.verify(token, process.env.JWT_SECRET);
+      res.locals.usuario = payload;
+    } catch (err) {
+      // Token inválido o expirado, ignorar silenciosamente en middleware global
+    }
+  }
+
+  // Estado de notificaciones
+  res.locals.notificacionesState = { recientes: [], contar: 0 };
+  if (res.locals.usuario) {
+    try {
+      const repo = new SequelizeNotificacionRepository();
+      const [recientes, contar] = await Promise.all([
+        repo.listarRecientes(res.locals.usuario.id),
+        repo.contarNoLeidas(res.locals.usuario.id)
+      ]);
+      res.locals.notificacionesState = { recientes, contar };
+    } catch (err) {
+      console.error('[Middleware Notificaciones] Error:', err.message);
+    }
+  }
+
   next();
 });
 
@@ -128,6 +159,35 @@ app.use('/banco', requireAuth, bancoRouter);
 app.get('/usuarios/perfil', requireAuth, perfil);
 app.get('/usuarios/cambiar-password', requireAuth, formularioCambiarPassword);
 app.post('/usuarios/cambiar-password', requireAuth, cambiarPassword);
+
+// Notificaciones
+app.post('/notificaciones/:id/leer', requireAuth, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const repo = new SequelizeNotificacionRepository();
+    const notificacion = await repo.obtenerPorId(id);
+
+    if (!notificacion) {
+      return res.status(404).json({ error: 'Notificación no encontrada' });
+    }
+
+    // Verificar propiedad (o que sea global)
+    if (notificacion.usuarioId && notificacion.usuarioId !== res.locals.usuario.id) {
+      return res.status(403).json({ error: 'No tienes permiso para leer esta notificación' });
+    }
+
+    await repo.marcarComoLeida(id);
+
+    const referer = req.get('Referer') || '/dashboard';
+    if (req.xhr || req.headers.accept.includes('application/json')) {
+      return res.json({ success: true });
+    }
+    res.redirect(referer);
+  } catch (err) {
+    console.error('[Route Notificaciones] Error:', err.message);
+    res.status(500).json({ error: 'Error al marcar la notificación como leída' });
+  }
+});
 
 // Rutas de error y 404
 app.get('/sin-acceso', requireAuth, (_req, res) => {

@@ -21,6 +21,26 @@
             <%= new Date().toLocaleDateString('es-CL', { dateStyle: 'medium' }) %>
         </span>
         <% if (locals.usuario) { %>
+            <div class="topbar__notifications-menu">
+                <button class="topbar__btn topbar__notifications" type="button" title="Notificaciones">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                        <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                        <path d="M13.73 21a2 2 0 01-3.46 0"/>
+                    </svg>
+                    <span class="topbar__badge" id="notifications-badge" style="display: none;">0</span>
+                </button>
+                <div class="topbar__dropdown topbar__notifications-panel" data-notifications-dropdown>
+                    <div class="topbar__dropdown-header">
+                        <span class="topbar__dropdown-title">Notificaciones</span>
+                        <button type="button" class="topbar__link-btn" id="mark-all-read">Marcar todo como leído</button>
+                    </div>
+                    <div class="topbar__notifications-list" id="notifications-list">
+                        <div class="topbar__dropdown-empty">Cargando notificaciones...</div>
+                    </div>
+                    <a href="/notificaciones" class="topbar__dropdown-footer">Ver todas las notificaciones</a>
+                </div>
+            </div>
+
             <div class="topbar__user-menu">
                 <button class="topbar__user" type="button" title="<%= locals.usuario.email %>">
                     <%= locals.usuario.nombre ?? locals.usuario.email %>
@@ -57,27 +77,94 @@
                 </div>
             </div>
             <% } %>
-                <!-- Botón Notificaciones reservado para implementación futura -->
     </div>
 </header>
 
 <script>
 (() => {
-    const menu = document.querySelector('.topbar__user-menu');
-    const button = menu?.querySelector('.topbar__user');
-    const dropdown = menu?.querySelector('[data-user-dropdown]');
+    // User menu logic
+    const userMenu = document.querySelector('.topbar__user-menu');
+    const userButton = userMenu?.querySelector('.topbar__user');
+    const userDropdown = userMenu?.querySelector('[data-user-dropdown]');
 
-    if (!button || !dropdown) return;
+    // Notifications logic
+    const notifMenu = document.querySelector('.topbar__notifications-menu');
+    const notifButton = notifMenu?.querySelector('.topbar__notifications');
+    const notifDropdown = notifMenu?.querySelector('[data-notifications-dropdown]');
 
-    button.addEventListener('click', (event) => {
-        event.stopPropagation();
-        dropdown.classList.toggle('topbar__dropdown--active');
-    });
+    if (userButton && userDropdown) {
+        userButton.addEventListener('click', (event) => {
+            event.stopPropagation();
+            notifDropdown?.classList.remove('topbar__dropdown--active');
+            userDropdown.classList.toggle('topbar__dropdown--active');
+        });
+    }
+
+    if (notifButton && notifDropdown) {
+        notifButton.addEventListener('click', (event) => {
+            event.stopPropagation();
+            userDropdown?.classList.remove('topbar__dropdown--active');
+            notifDropdown.classList.toggle('topbar__dropdown--active');
+        });
+    }
 
     document.addEventListener('click', (event) => {
         if (!event.target.closest('.topbar__user-menu')) {
-            dropdown.classList.remove('topbar__dropdown--active');
+            userDropdown?.classList.remove('topbar__dropdown--active');
+        }
+        if (!event.target.closest('.topbar__notifications-menu')) {
+            notifDropdown?.classList.remove('topbar__dropdown--active');
         }
     });
+
+    // Render notifications if state is available
+    const renderNotifications = () => {
+        const list = document.getElementById('notifications-list');
+        const badge = document.getElementById('notifications-badge');
+        
+        if (!list || !badge || typeof notificacionesState === 'undefined') return;
+
+        const { recientes, contar } = notificacionesState;
+
+        // Update badge
+        if (contar > 0) {
+            badge.textContent = contar > 99 ? '99+' : contar;
+            badge.style.display = 'flex';
+        } else {
+            badge.style.display = 'none';
+        }
+
+        // Update list
+        if (!recientes || recientes.length === 0) {
+            list.innerHTML = '<div class="topbar__dropdown-empty">No hay notificaciones pendientes</div>';
+            return;
+        }
+
+        const icons = {
+            info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+            success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+            warning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+            danger: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'
+        };
+
+        list.innerHTML = recientes.map(n => `
+            <a href="${n.link || '#'}" class="notification-item ${n.leida ? '' : 'notification-item--unread'} notification-item--${n.tipo || 'info'}">
+                <div class="notification-item__icon">
+                    ${icons[n.tipo] || icons.info}
+                </div>
+                <div class="notification-item__content">
+                    <div class="notification-item__title">${n.titulo}</div>
+                    <div class="notification-item__message">${n.mensaje}</div>
+                    <div class="notification-item__time">${n.fecha}</div>
+                </div>
+            </a>
+        `).join('');
+    };
+
+    // Initial render and listen for state changes if applicable
+    renderNotifications();
+    
+    // If there's a custom event for notification updates
+    document.addEventListener('notificationsUpdated', renderNotifications);
 })();
 </script>

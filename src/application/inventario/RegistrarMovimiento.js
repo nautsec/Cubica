@@ -1,4 +1,5 @@
 import { MovimientoStock } from '../../domain/inventario/MovimientoStock.js';
+import { eventBus } from '../../infrastructure/events/EventBus.js';
 
 /**
  * Caso de uso: RegistrarMovimiento
@@ -51,5 +52,8 @@ export class RegistrarMovimiento {
     });
 
     await this.movimientoRepo.guardar(movimiento);
+
+    // Emitir evento de actualización de stock
+    await eventBus.publish('PRODUCTO_STOCK_ACTUALIZADO', producto);
   }
 }
