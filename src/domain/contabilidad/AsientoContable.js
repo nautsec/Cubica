@@ -41,6 +41,11 @@ export class AsientoContable {
     return this.totalDebe === this.totalHaber && this.lineas.length >= 2;
   }
 
+  /** @returns {boolean} */
+  get esDeCierre() {
+    return this.tipo === 'cierre';
+  }
+
   /**
    * Formatea un monto CLP para mensajes de error.
    * @param {number} monto
