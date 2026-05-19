@@ -12,6 +12,9 @@
  *   - Campos vacíos cuando el movimiento no aplica (cargo vacío si es abono y viceversa)
  */
 import { MovimientoBancario } from '../../domain/banco/MovimientoBancario.js';
+import { AutoConciliarMovimientos } from './AutoConciliarMovimientos.js';
+import { SequelizeFacturaRepository } from '../../infrastructure/repositories/SequelizeFacturaRepository.js';
+import { SequelizeGastoRepository } from '../../infrastructure/repositories/SequelizeGastoRepository.js';
 
 /** Convierte "1.234.567" → 1234567 */
 const _parsearMonto = (str) => {
@@ -100,6 +103,20 @@ export class ImportarCartolaBCI {
     const movimientos = parsearCartolaBci(contenidoCsv, periodo);
     if (movimientos.length === 0) return { insertados: 0, duplicados: 0, total: 0 };
     const resultado = await this.repo.importarLote(movimientos);
+
+    // Conciliación Automática tras importación exitosa
+    try {
+      const autoConciliador = new AutoConciliarMovimientos(
+        this.repo,
+        new SequelizeFacturaRepository(),
+        new SequelizeGastoRepository()
+      );
+      const autoResult = await autoConciliador.ejecutar();
+      console.log(`[Banco] Conciliación automática finalizada:`, autoResult);
+    } catch (err) {
+      console.error(`[Banco] Error en conciliación automática tras importación: ${err.message}`);
+    }
+
     return { ...resultado, total: movimientos.length };
   }
 }
