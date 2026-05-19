@@ -18,6 +18,21 @@ const MovimientoBancarioModel = sequelize.define('MovimientoBancario', {
   notas: { type: DataTypes.TEXT, allowNull: true },
   origen: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'csv_bci' },
   periodo: { type: DataTypes.STRING(6), allowNull: true },
+  metodoConciliacion: {
+    type: DataTypes.STRING(20),
+    allowNull: true,
+    field: 'metodo_conciliacion',
+  },
+  conciliadoPor: {
+    type: DataTypes.STRING(50),
+    allowNull: true,
+    field: 'conciliado_por',
+  },
+  fechaConciliacion: {
+    type: DataTypes.DATE,
+    allowNull: true,
+    field: 'fecha_conciliacion',
+  },
 }, {
   tableName: 'movimientos_bancarios',
   timestamps: true,

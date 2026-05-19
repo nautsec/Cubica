@@ -19,6 +19,9 @@ export class MovimientoBancario {
     notas,
     origen,
     periodo,
+    metodoConciliacion,
+    conciliadoPor,
+    fechaConciliacion,
   }) {
     this.id = id ?? null;
     this.fecha = fecha;
@@ -33,6 +36,9 @@ export class MovimientoBancario {
     this.notas = notas ?? null;
     this.origen = origen ?? 'csv_bci';
     this.periodo = periodo ?? null;
+    this.metodoConciliacion = metodoConciliacion ?? null;
+    this.conciliadoPor = conciliadoPor ?? null;
+    this.fechaConciliacion = fechaConciliacion ?? null;
   }
 
   /** Monto relevante del movimiento (cargo o abono) */

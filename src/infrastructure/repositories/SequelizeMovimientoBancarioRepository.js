@@ -16,6 +16,9 @@ const _toEntity = (m) => new MovimientoBancario({
   notas: m.notas,
   origen: m.origen,
   periodo: m.periodo,
+  metodoConciliacion: m.metodoConciliacion,
+  conciliadoPor: m.conciliadoPor,
+  fechaConciliacion: m.fechaConciliacion,
 });
 
 export class SequelizeMovimientoBancarioRepository {
@@ -79,16 +82,38 @@ export class SequelizeMovimientoBancarioRepository {
     return row ? _toEntity(row) : null;
   }
 
-  async conciliar(id, { facturaId, gastoId, notas }) {
+  async conciliar(id, {
+    facturaId,
+    gastoId,
+    notas,
+    metodoConciliacion = 'manual',
+    conciliadoPor = 'sistema',
+    fechaConciliacion = new Date(),
+  }) {
     await MovimientoBancarioModel.update(
-      { conciliado: true, facturaId, gastoId, notas },
+      {
+        conciliado: true,
+        facturaId,
+        gastoId,
+        notas,
+        metodoConciliacion,
+        conciliadoPor,
+        fechaConciliacion,
+      },
       { where: { id } },
     );
   }
 
   async desconciliar(id) {
     await MovimientoBancarioModel.update(
-      { conciliado: false, facturaId: null, gastoId: null },
+      {
+        conciliado: false,
+        facturaId: null,
+        gastoId: null,
+        metodoConciliacion: null,
+        conciliadoPor: null,
+        fechaConciliacion: null,
+      },
       { where: { id } },
     );
   }
