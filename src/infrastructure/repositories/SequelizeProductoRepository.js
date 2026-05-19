@@ -19,21 +19,22 @@ export class SequelizeProductoRepository extends IProductoRepository {
     return ProductoModel.count();
   }
 
-  async #siguienteNumero() {
-    const maxId = (await ProductoModel.max('id')) ?? 0;
+  async #siguienteNumero(transaction) {
+    const maxId = (await ProductoModel.max('id', { transaction })) ?? 0;
     return `PRD-${String(maxId + 1).padStart(6, '0')}`;
   }
 
-  async guardar(producto) {
+  async guardar(producto, { transaction } = {}) {
     if (producto.id) {
       const [, [updated]] = await ProductoModel.update(producto, {
         where: { id: producto.id },
         returning: true,
+        transaction,
       });
       return this.#toEntity(updated);
     }
-    const codigo = await this.#siguienteNumero();
-    const created = await ProductoModel.create({ ...producto, codigo });
+    const codigo = await this.#siguienteNumero(transaction);
+    const created = await ProductoModel.create({ ...producto, codigo }, { transaction });
     return this.#toEntity(created);
   }
 
@@ -62,7 +63,7 @@ export class SequelizeProductoRepository extends IProductoRepository {
     return rows.map((r) => this.#toEntity(r));
   }
 
-  async eliminar(id) {
-    await ProductoModel.destroy({ where: { id } });
+  async eliminar(id, { transaction } = {}) {
+    await ProductoModel.destroy({ where: { id }, transaction });
   }
 }

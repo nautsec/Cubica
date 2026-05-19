@@ -13,8 +13,8 @@ export class SequelizeOrdenCompraRepository extends IOrdenCompraRepository {
     return new OrdenCompra({ ...data, lineas });
   }
 
-  async guardar(orden) {
-    return sequelize.transaction(async (t) => {
+  async guardar(orden, { transaction: existingTransaction } = {}) {
+    const executeWork = async (t) => {
       let modelOrden;
       if (orden.id) {
         await OrdenCompraModel.update(
@@ -63,7 +63,12 @@ export class SequelizeOrdenCompraRepository extends IOrdenCompraRepository {
       }
 
       return this.buscarPorId(modelOrden.id);
-    });
+    };
+
+    if (existingTransaction) {
+      return executeWork(existingTransaction);
+    }
+    return sequelize.transaction(executeWork);
   }
 
   async buscarPorId(id) {
@@ -93,8 +98,8 @@ export class SequelizeOrdenCompraRepository extends IOrdenCompraRepository {
     return rows.map((r) => this.#toEntity(r));
   }
 
-  async eliminar(id) {
-    await OrdenCompraModel.destroy({ where: { id } });
+  async eliminar(id, { transaction } = {}) {
+    await OrdenCompraModel.destroy({ where: { id }, transaction });
   }
 
   async siguienteNumero(transaction) {

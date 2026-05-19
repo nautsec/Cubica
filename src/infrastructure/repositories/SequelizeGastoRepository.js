@@ -8,15 +8,16 @@ export class SequelizeGastoRepository extends IGastoRepository {
     return new Gasto(model.toJSON());
   }
 
-  async guardar(gasto) {
+  async guardar(gasto, { transaction } = {}) {
     if (gasto.id) {
       const [, [updated]] = await GastoModel.update(gasto, {
         where: { id: gasto.id },
         returning: true,
+        transaction,
       });
       return this.#toEntity(updated);
     }
-    const created = await GastoModel.create(gasto);
+    const created = await GastoModel.create(gasto, { transaction });
     return this.#toEntity(created);
   }
 
@@ -39,11 +40,11 @@ export class SequelizeGastoRepository extends IGastoRepository {
     return rows.map((r) => this.#toEntity(r));
   }
 
-  async eliminar(id) {
-    await GastoModel.destroy({ where: { id } });
+  async eliminar(id, { transaction } = {}) {
+    await GastoModel.destroy({ where: { id }, transaction });
   }
 
-  async importarLote(gastos) {
+  async importarLote(gastos, { transaction } = {}) {
     let insertados = 0;
     let duplicados = 0;
 
@@ -55,6 +56,7 @@ export class SequelizeGastoRepository extends IGastoRepository {
           folio: gasto.folio,
         },
         defaults: gasto,
+        transaction,
       });
       if (created) insertados++;
       else duplicados++;
