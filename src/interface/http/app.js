@@ -25,6 +25,7 @@ import { requireAuth, requireRol } from './middleware/authMiddleware.js';
 import { perfil, formularioCambiarPassword, cambiarPassword } from './usuarios/UsuariosController.js';
 import { initializeAccountingSubscribers } from '../../infrastructure/events/AccountingSubscribers.js';
 import { initializeBillingSubscribers } from '../../infrastructure/events/BillingSubscribers.js';
+import { initializeInventorySubscribers } from '../../infrastructure/events/InventorySubscribers.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -32,6 +33,7 @@ const app = express();
 // Inicialización de arquitectura orientada a eventos
 initializeAccountingSubscribers();
 initializeBillingSubscribers();
+initializeInventorySubscribers();
 
 // Configuración de aplicación
 app.set('trust proxy', 1);
