@@ -2,9 +2,6 @@ import ejs from 'ejs';
 import { SequelizeOrdenCompraRepository } from '../../../infrastructure/repositories/SequelizeOrdenCompraRepository.js';
 import { SequelizeProveedorRepository } from '../../../infrastructure/repositories/SequelizeProveedorRepository.js';
 import { SequelizeProyectoRepository } from '../../../infrastructure/repositories/SequelizeProyectoRepository.js';
-import { SequelizeGastoRepository } from '../../../infrastructure/repositories/SequelizeGastoRepository.js';
-import { SequelizeProductoRepository } from '../../../infrastructure/repositories/SequelizeProductoRepository.js';
-import { SequelizeMovimientoRepository } from '../../../infrastructure/repositories/SequelizeMovimientoRepository.js';
 import { ListarOrdenesCompra } from '../../../application/gastos/ListarOrdenesCompra.js';
 import { CrearOrdenCompra } from '../../../application/gastos/CrearOrdenCompra.js';
 import { ObtenerOrdenCompra } from '../../../application/gastos/ObtenerOrdenCompra.js';
@@ -21,14 +18,11 @@ import { SequelizeDocumentoRepository } from '../../../infrastructure/repositori
 const ordenRepo = new SequelizeOrdenCompraRepository();
 const proveedorRepo = new SequelizeProveedorRepository();
 const proyectoRepo = new SequelizeProyectoRepository();
-const gastoRepo = new SequelizeGastoRepository();
-const productoRepo = new SequelizeProductoRepository();
-const movimientoRepo = new SequelizeMovimientoRepository();
 
 const listarOrdenes = new ListarOrdenesCompra(ordenRepo);
 const crearOrden = new CrearOrdenCompra(ordenRepo, proveedorRepo);
 const obtenerOrden = new ObtenerOrdenCompra(ordenRepo);
-const cambiarEstado = new CambiarEstadoOrdenCompra(ordenRepo, gastoRepo, productoRepo, movimientoRepo);
+const cambiarEstado = new CambiarEstadoOrdenCompra(ordenRepo);
 const listarProveedores = new ListarProveedores(proveedorRepo);
 const listarProyectos = new ListarProyectos(proyectoRepo);
 const listarProductos = new ListarProductos(productoRepo);
@@ -237,7 +231,12 @@ export const imprimirOrden = async (req, res) => {
       contenidoHtml: html,
       generadoPor: req.session?.usuario?.id ?? null,
     }).catch((e) => console.error('[guardarDocumento orden_compra]', e.message));
-    res.send(html);
+
+    const pdfBuffer = await PdfGenerator.generate(html);
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `inline; filename="OrdenCompra_${String(orden.numero).padStart(4, '0')}.pdf"`);
+    res.send(pdfBuffer);
   } catch (err) {
     console.error('[imprimir orden compra]', err.message);
     res.status(500).send(
