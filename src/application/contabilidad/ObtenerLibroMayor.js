@@ -9,17 +9,24 @@ export class ObtenerLibroMayor {
   }
 
   /**
-   * @param {{ cuentaId: number|string }} params
-   * @returns {Promise<{ cuenta: object, movimientos: object[], saldoFinal: number }>}
+   * @param {{ cuentaId: number|string, fechaInicio?: string, fechaFin?: string }} params
+   * @returns {Promise<{ cuenta: object, movimientos: object[], saldoFinal: number, saldoInicial: number, totalDebe: number, totalHaber: number }>}
    */
-  async ejecutar({ cuentaId }) {
+  async ejecutar({ cuentaId, fechaInicio, fechaFin }) {
     const cuenta = await this.cuentaRepo.buscarPorId(Number(cuentaId));
     if (!cuenta) throw new Error('Cuenta no encontrada.');
 
-    const movimientos = await this.asientoRepo.obtenerMovimientosPorCuenta(Number(cuentaId));
-
     const esDeudor = cuenta.naturaleza() === 'deudor';
-    let saldoAcumulado = 0;
+    let saldoInicial = 0;
+
+    if (fechaInicio) {
+      const { sumaDebe, sumaHaber } = await this.asientoRepo.obtenerSaldoAcumuladoAntesDe(Number(cuentaId), fechaInicio);
+      saldoInicial = esDeudor ? (sumaDebe - sumaHaber) : (sumaHaber - sumaDebe);
+    }
+
+    const movimientos = await this.asientoRepo.obtenerMovimientosPorCuenta(Number(cuentaId), { fechaInicio, fechaFin });
+
+    let saldoAcumulado = saldoInicial;
 
     const movimientosConSaldo = movimientos.map((m) => {
       saldoAcumulado += esDeudor ? m.debe - m.haber : m.haber - m.debe;
@@ -29,6 +36,13 @@ export class ObtenerLibroMayor {
     const totalDebe = movimientosConSaldo.reduce((s, m) => s + m.debe, 0);
     const totalHaber = movimientosConSaldo.reduce((s, m) => s + m.haber, 0);
 
-    return { cuenta, movimientos: movimientosConSaldo, saldoFinal: saldoAcumulado, totalDebe, totalHaber };
+    return { 
+      cuenta, 
+      movimientos: movimientosConSaldo, 
+      saldoInicial,
+      saldoFinal: saldoAcumulado, 
+      totalDebe, 
+      totalHaber 
+    };
   }
 }

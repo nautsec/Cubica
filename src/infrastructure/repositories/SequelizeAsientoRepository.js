@@ -6,6 +6,7 @@ import AsientoContableModel from '../database/models/AsientoContableModel.js';
 import LineaAsientoModel from '../database/models/LineaAsientoModel.js';
 import CuentaContableModel from '../database/models/CuentaContableModel.js';
 import '../database/models/associations.js';
+import { Op } from 'sequelize';
 
 export class SequelizeAsientoRepository extends IAsientoRepository {
   #toEntity(model) {
@@ -89,14 +90,24 @@ export class SequelizeAsientoRepository extends IAsientoRepository {
     return rows.map((r) => this.#toEntity(r));
   }
 
-  async obtenerMovimientosPorCuenta(cuentaId) {
+  async obtenerMovimientosPorCuenta(cuentaId, { fechaInicio, fechaFin } = {}) {
+    const asientoWhere = { estado: 'confirmado' };
+
+    if (fechaInicio && fechaFin) {
+      asientoWhere.fecha = { [Op.between]: [fechaInicio, fechaFin] };
+    } else if (fechaInicio) {
+      asientoWhere.fecha = { [Op.gte]: fechaInicio };
+    } else if (fechaFin) {
+      asientoWhere.fecha = { [Op.lte]: fechaFin };
+    }
+
     const rows = await LineaAsientoModel.findAll({
       where: { cuentaId },
       include: [
         {
           model: AsientoContableModel,
           as: 'asiento',
-          where: { estado: 'confirmado' },
+          where: asientoWhere,
           attributes: ['id', 'fecha', 'concepto', 'periodo'],
         },
       ],
@@ -141,5 +152,32 @@ export class SequelizeAsientoRepository extends IAsientoRepository {
       sumaDebe: parseFloat(r.sumaDebe) || 0,
       sumaHaber: parseFloat(r.sumaHaber) || 0,
     }));
+  }
+
+  async obtenerSaldoAcumuladoAntesDe(cuentaId, fecha) {
+    const result = await LineaAsientoModel.findOne({
+      attributes: [
+        [sequelize.fn('SUM', sequelize.col('LineaAsiento.debe')), 'sumaDebe'],
+        [sequelize.fn('SUM', sequelize.col('LineaAsiento.haber')), 'sumaHaber'],
+      ],
+      include: [
+        {
+          model: AsientoContableModel,
+          as: 'asiento',
+          where: {
+            estado: 'confirmado',
+            fecha: { [Op.lt]: fecha }
+          },
+          attributes: [],
+        },
+      ],
+      where: { cuentaId },
+      raw: true,
+    });
+
+    return {
+      sumaDebe: parseFloat(result?.sumaDebe) || 0,
+      sumaHaber: parseFloat(result?.sumaHaber) || 0,
+    };
   }
 }

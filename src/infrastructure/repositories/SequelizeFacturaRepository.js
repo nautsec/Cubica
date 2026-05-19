@@ -3,6 +3,7 @@ import { Factura } from '../../domain/facturacion/Factura.js';
 import FacturaModel from '../database/models/FacturaModel.js';
 import ConfiguracionModel from '../database/models/ConfiguracionModel.js';
 import sequelize from '../database/connection.js';
+import { Op } from 'sequelize';
 
 export class SequelizeFacturaRepository extends IFacturaRepository {
   #toEntity(model) {
@@ -84,7 +85,17 @@ export class SequelizeFacturaRepository extends IFacturaRepository {
   async listar(filtros = {}) {
     const where = {};
     if (filtros.estado) where.estado = filtros.estado;
+    if (filtros.estadoNot) where.estado = { [Op.ne]: filtros.estadoNot };
     if (filtros.clienteId) where.clienteId = filtros.clienteId;
+
+    if (filtros.fechaInicio && filtros.fechaFin) {
+      where.fechaEmision = { [Op.between]: [filtros.fechaInicio, filtros.fechaFin] };
+    } else if (filtros.fechaInicio) {
+      where.fechaEmision = { [Op.gte]: filtros.fechaInicio };
+    } else if (filtros.fechaFin) {
+      where.fechaEmision = { [Op.lte]: filtros.fechaFin };
+    }
+
     const rows = await FacturaModel.findAll({ where, order: [['createdAt', 'DESC']] });
     return rows.map((r) => this.#toEntity(r));
   }

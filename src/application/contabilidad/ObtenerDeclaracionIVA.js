@@ -43,11 +43,10 @@ export class ObtenerDeclaracionIVA {
     const inicioMes = new Date(anio, mes - 1, 1);
     const finMes = new Date(anio, mes, 0);   // último día del mes
 
-    const todasFacturas = await this.facturaRepo.listar({});
-    const ventas = todasFacturas.filter((f) => {
-      if (f.estado === 'anulado') return false;
-      const fe = new Date(f.fechaEmision);
-      return fe >= inicioMes && fe <= finMes;
+    const ventas = await this.facturaRepo.listar({
+      fechaInicio: inicioMes,
+      fechaFin: finMes,
+      estadoNot: 'anulado'
     });
 
     const compras = await this.gastoRepo.listar({ periodo });

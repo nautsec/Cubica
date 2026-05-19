@@ -105,11 +105,19 @@ export const crearCuentaHandler = async (req, res) => {
 export const libroDiario = async (req, res) => {
   const { periodo, estado } = req.query;
   const asientos = await listarAsientos.ejecutar({ periodo, estado });
+
+  const resumen = {
+    total: asientos.length,
+    confirmados: asientos.filter(a => a.estado === 'confirmado').length,
+    borradores: asientos.filter(a => a.estado === 'borrador').length,
+  };
+
   res.render('contabilidad/libro-diario', {
     title: 'Libro Diario',
     breadcrumb: [...BREADCRUMB_BASE, { label: 'Libro Diario', href: '/contabilidad/libro-diario' }],
     extraCss: EXTRA_CSS,
     asientos,
+    resumen,
     filtroPeriodo: periodo ?? '',
     filtroEstado: estado ?? '',
   });
@@ -171,13 +179,13 @@ export const crearAsientoHandler = async (req, res) => {
 // ── Libro Mayor ──────────────────────────────────────────────────────────────
 
 export const libroMayor = async (req, res) => {
-  const { cuentaId } = req.query;
+  const { cuentaId, fechaInicio, fechaFin } = req.query;
   const cuentas = await listarCuentas.ejecutar({ soloDetalle: true });
   let resultado = null;
 
   if (cuentaId) {
     try {
-      resultado = await obtenerLibroMayor.ejecutar({ cuentaId });
+      resultado = await obtenerLibroMayor.ejecutar({ cuentaId, fechaInicio, fechaFin });
     } catch (_err) {
       resultado = null;
     }
@@ -190,6 +198,8 @@ export const libroMayor = async (req, res) => {
     cuentas,
     resultado,
     cuentaIdSeleccionada: cuentaId ?? '',
+    fechaInicio: fechaInicio ?? '',
+    fechaFin: fechaFin ?? '',
   });
 };
 

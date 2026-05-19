@@ -15,7 +15,7 @@
 
                         <!-- Selector de cuenta -->
                         <form method="GET" action="/contabilidad/libro-mayor" class="filtros-bar">
-                            <div class="form-group form-group--inline form-group--wide">
+                            <div class="form-group form-group--inline">
                                 <label class="form-label" for="cuentaId">Cuenta</label>
                                 <select class="input" id="cuentaId" name="cuentaId" required>
                                     <option value="">— Seleccione una cuenta —</option>
@@ -26,7 +26,15 @@
                                         <% }) %>
                                 </select>
                             </div>
-                            <button type="submit" class="btn btn--primary">Ver movimientos</button>
+                            <div class="form-group form-group--inline">
+                                <label class="form-label" for="fechaInicio">Desde</label>
+                                <input type="date" class="input" id="fechaInicio" name="fechaInicio" value="<%= fechaInicio %>">
+                            </div>
+                            <div class="form-group form-group--inline">
+                                <label class="form-label" for="fechaFin">Hasta</label>
+                                <input type="date" class="input" id="fechaFin" name="fechaFin" value="<%= fechaFin %>">
+                            </div>
+                            <button type="submit" class="btn btn--primary">Filtrar</button>
                         </form>
 
                         <% if (resultado) { %>
@@ -68,6 +76,23 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody>
+                                                    <% if (resultado.saldoInicial !== 0 || fechaInicio) { %>
+                                                        <tr class="data-table__row data-table__row--highlight">
+                                                            <td class="data-table__td" colspan="4">
+                                                                <strong>Saldo Inicial</strong>
+                                                            </td>
+                                                            <td class="data-table__td data-table__td--right data-table__td--mono">
+                                                                -
+                                                            </td>
+                                                            <td class="data-table__td data-table__td--right data-table__td--mono">
+                                                                -
+                                                            </td>
+                                                            <td class="data-table__td data-table__td--right data-table__td--mono">
+                                                                $<%= resultado.saldoInicial.toLocaleString('es-CL', {
+                                                                    minimumFractionDigits: 0 }) %>
+                                                            </td>
+                                                        </tr>
+                                                    <% } %>
                                                     <% resultado.movimientos.forEach(m=> { %>
                                                         <tr class="data-table__row">
                                                             <td class="data-table__td data-table__td--mono">
