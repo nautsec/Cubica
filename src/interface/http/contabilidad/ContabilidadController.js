@@ -14,6 +14,7 @@ import { CrearActivoFijo } from '../../../application/contabilidad/CrearActivoFi
 import { ListarActivosFijos } from '../../../application/contabilidad/ListarActivosFijos.js';
 import { ObtenerActivoFijo } from '../../../application/contabilidad/ObtenerActivoFijo.js';
 import { RegistrarDepreciacion } from '../../../application/contabilidad/RegistrarDepreciacion.js';
+import { CerrarEjercicioFiscal } from '../../../application/contabilidad/CerrarEjercicioFiscal.js';
 import { SequelizeCuentaRepository } from '../../../infrastructure/repositories/SequelizeCuentaRepository.js';
 import { SequelizeAsientoRepository } from '../../../infrastructure/repositories/SequelizeAsientoRepository.js';
 import { SequelizeFacturaRepository } from '../../../infrastructure/repositories/SequelizeFacturaRepository.js';
@@ -42,6 +43,7 @@ const crearActivoFijo = new CrearActivoFijo(activoRepo);
 const listarActivosFijos = new ListarActivosFijos(activoRepo);
 const obtenerActivoFijo = new ObtenerActivoFijo(activoRepo);
 const registrarDepreciacion = new RegistrarDepreciacion(activoRepo);
+const cerrarEjercicioFiscal = new CerrarEjercicioFiscal(asientoRepo, cuentaRepo);
 
 const EXTRA_CSS = ['/css/contabilidad.css'];
 
@@ -393,6 +395,63 @@ export const registrarDepreciacionHandler = async (req, res) => {
       depreciaciones,
       periodoActual,
       errores: [err.message],
+    });
+  }
+};
+
+// ── Cierre de Ejercicio ──────────────────────────────────────────────────────
+
+export const formularioCierre = async (req, res) => {
+  const anio = req.query.anio ? parseInt(req.query.anio) : new Date().getFullYear();
+  let resultado = null;
+  let errores = [];
+
+  try {
+    // Intentamos obtener un preview del estado de resultados para ese año
+    resultado = await obtenerEstadoResultados.ejecutar({ periodo: anio.toString() });
+  } catch (err) {
+    errores.push(err.message);
+  }
+
+  res.render('contabilidad/cierre-ejercicio', {
+    title: 'Cierre de Ejercicio',
+    breadcrumb: [
+      ...BREADCRUMB_BASE,
+      { label: 'Cierre de Ejercicio', href: '/contabilidad/cierre' },
+    ],
+    extraCss: EXTRA_CSS,
+    anio,
+    resultado,
+    errores,
+    query: req.query,
+  });
+};
+
+export const ejecutarCierre = async (req, res) => {
+  const { anio } = req.body;
+  try {
+    await cerrarEjercicioFiscal.ejecutar({ anio: parseInt(anio) });
+    res.redirect('/contabilidad/libro-diario?ok=cierre_exitoso');
+  } catch (err) {
+    let resultado = null;
+    const errores = [err.message];
+    try {
+      resultado = await obtenerEstadoResultados.ejecutar({ periodo: anio.toString() });
+    } catch (_e) {
+      // Ignorar error de preview si ya falló el cierre
+    }
+
+    res.render('contabilidad/cierre-ejercicio', {
+      title: 'Cierre de Ejercicio',
+      breadcrumb: [
+        ...BREADCRUMB_BASE,
+        { label: 'Cierre de Ejercicio', href: '/contabilidad/cierre' },
+      ],
+      extraCss: EXTRA_CSS,
+      anio: parseInt(anio),
+      resultado,
+      errores,
+      query: {},
     });
   }
 };

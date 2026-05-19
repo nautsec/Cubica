@@ -19,6 +19,8 @@ import {
   crearActivoFijoHandler,
   detalleActivoFijo,
   registrarDepreciacionHandler,
+  formularioCierre,
+  ejecutarCierre,
 } from './ContabilidadController.js';
 import { requireRol } from '../middleware/authMiddleware.js';
 
@@ -65,6 +67,10 @@ router.get('/activos-fijos/nuevo', formularioCrearActivoFijo);
 router.post('/activos-fijos', crearActivoFijoHandler);
 router.get('/activos-fijos/:id', detalleActivoFijo);
 router.post('/activos-fijos/:id/depreciacion', registrarDepreciacionHandler);
+
+// Cierre de Ejercicio
+router.get('/cierre', requireRol('administracion', 'contabilidad'), formularioCierre);
+router.post('/cierre', requireRol('administracion', 'contabilidad'), ejecutarCierre);
 
 // Seed Plan de Cuentas SII — solo admin
 router.post('/seed', requireRol('administracion'), seedHandler);
