@@ -19,6 +19,8 @@ import ordenesCompraRouter from './gastos/ordenesCompraRouter.js';
 import usuariosRouter from './usuarios/usuariosRouter.js';
 import adminRouter from './admin/adminRouter.js';
 import bancoRouter from './banco/bancoRouter.js';
+import integracionesRouter from './integraciones/integracionesRouter.js';
+import documentosRouter from './documentos/documentosRouter.js';
 import dashboardRouter from './dashboardRouter.js';
 
 // Middleware / Utils
@@ -95,6 +97,8 @@ function resolveActiveNavigation(pathname) {
   if (pathname.startsWith('/admin/empresa') || pathname.startsWith('/admin/configuracion')) {
     return { activeSection: 'admin-empresa', activeSubsection: null };
   }
+  if (pathname.startsWith('/integraciones')) return { activeSection: 'integraciones', activeSubsection: null };
+  if (pathname.startsWith('/documentos')) return { activeSection: 'documentos', activeSubsection: null };
   return { activeSection: null, activeSubsection: null };
 }
 
@@ -157,6 +161,8 @@ app.use('/ordenes-compra', requireAuth, ordenesCompraRouter);
 app.use('/usuarios', requireAuth, requireRol('administracion'), usuariosRouter);
 app.use('/admin', requireAuth, requireRol('administracion'), adminRouter);
 app.use('/banco', requireAuth, bancoRouter);
+app.use('/integraciones', requireAuth, requireRol('administracion'), integracionesRouter);
+app.use('/documentos', requireAuth, documentosRouter);
 
 // Gestión de perfil
 app.get('/usuarios/perfil', requireAuth, perfil);
