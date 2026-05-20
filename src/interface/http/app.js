@@ -94,9 +94,8 @@ function resolveActiveNavigation(pathname) {
   if (pathname.startsWith('/contabilidad')) return { activeSection: 'contabilidad', activeSubsection: null };
   if (pathname.startsWith('/usuarios')) return { activeSection: 'usuarios', activeSubsection: null };
   if (pathname.startsWith('/admin/plantillas')) return { activeSection: 'admin-plantillas', activeSubsection: null };
-  if (pathname.startsWith('/admin/empresa') || pathname.startsWith('/admin/configuracion')) {
-    return { activeSection: 'admin-empresa', activeSubsection: null };
-  }
+  if (pathname.startsWith('/admin/configuracion')) return { activeSection: 'admin-configuracion', activeSubsection: null };
+  if (pathname.startsWith('/admin/empresa')) return { activeSection: 'admin-empresa', activeSubsection: null };
   if (pathname.startsWith('/integraciones')) return { activeSection: 'integraciones', activeSubsection: null };
   if (pathname.startsWith('/documentos')) return { activeSection: 'documentos', activeSubsection: null };
   return { activeSection: null, activeSubsection: null };

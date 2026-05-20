@@ -1,122 +1,122 @@
-<%- include('../partials/head') %>
+<%- include('../partials/head', { extraCss: ['/css/contabilidad.css'] }) %>
 
-<body class="app">
-    <%- include('../partials/sidebar') %>
-    <div class="app__main">
-        <%- include('../partials/topbar') %>
-        <main class="app__content">
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
 
-            <div class="page-header">
-                <div class="breadcrumb">
-                    <% breadcrumb.forEach((item, index) => { %>
-                        <a href="<%= item.href %>" class="breadcrumb__item"><%= item.label %></a>
-                        <% if (index < breadcrumb.length - 1) { %>
-                            <span class="breadcrumb__separator">/</span>
-                        <% } %>
-                    <% }) %>
-                </div>
-                <h1 class="page-header__title">Cierre de Ejercicio Fiscal</h1>
-                <p class="page-header__subtitle">Proceso de cierre anual y traspaso a cuenta de patrimonio</p>
-            </div>
-
-            <% if (errores && errores.length > 0) { %>
-                <div class="alert alert--danger">
-                    <ul>
-                        <% errores.forEach(err => { %>
-                            <li><%= err %></li>
-                        <% }) %>
-                    </ul>
-                </div>
-            <% } %>
-
-            <div class="grid grid--2">
-                <!-- Configuración de Cierre -->
-                <section class="card">
-                    <div class="card__header">
-                        <h2 class="card__title">Seleccionar Periodo</h2>
-                    </div>
-                    <div class="card__content">
-                        <form method="GET" action="/contabilidad/cierre" class="form">
-                            <div class="form-group">
-                                <label class="form-label" for="anio">Año a cerrar</label>
-                                <select class="input" name="anio" id="anio" onchange="this.form.submit()">
-                                    <% const currentYear = new Date().getFullYear(); %>
-                                    <% for(let y = currentYear; y >= currentYear - 5; y--) { %>
-                                        <option value="<%= y %>" <%= anio === y ? 'selected' : '' %>><%= y %></option>
-                                    <% } %>
-                                </select>
+                        <div class="page-header">
+                            <div>
+                                <h1 class="page-header__title">Cierre de Ejercicio Fiscal</h1>
+                                <span class="page-header__subtitle">Proceso de cierre anual y traspaso a cuenta de
+                                    patrimonio</span>
                             </div>
-                        </form>
-
-                        <div class="warning-box u-margin-top-md">
-                            <h3 class="warning-box__title">
-                                <i class="icon-warning"></i> ¡Atención!
-                            </h3>
-                            <p>El cierre de ejercicio es un proceso <strong>irreversible</strong> que:</p>
-                            <ul class="u-margin-left-md">
-                                <li>Saldará todas las cuentas de Ingresos, Costos y Gastos.</li>
-                                <li>Traspasará la utilidad o pérdida neta a la cuenta de patrimonio correspondiente.</li>
-                                <li>Generará un asiento de cierre automático en el libro diario.</li>
-                                <li>Bloqueará futuros movimientos en el año cerrado (según configuración).</li>
-                            </ul>
                         </div>
 
-                        <form method="POST" action="/contabilidad/cierre" class="u-margin-top-lg" onsubmit="return confirm('¿Está seguro de que desea ejecutar el cierre del ejercicio <%= anio %>? Esta acción no se puede deshacer.')">
-                            <input type="hidden" name="anio" value="<%= anio %>">
-                            <button type="submit" class="btn btn--primary btn--large u-full-width">
-                                Ejecutar Cierre Anual <%= anio %>
-                            </button>
-                        </form>
-                    </div>
-                </section>
-
-                <!-- Preview de Resultados -->
-                <section class="card">
-                    <div class="card__header">
-                        <h2 class="card__title">Preview de Resultados <%= anio %></h2>
-                    </div>
-                    <div class="card__content">
-                        <% if (resultado) { %>
-                            <div class="preview-results">
-                                <div class="preview-item">
-                                    <span>Total Ingresos:</span>
-                                    <span class="u-text-success">
-                                        <%= resultado.totalIngresos.toLocaleString('es-CL', { style: 'currency', currency: 'CLP' }) %>
-                                    </span>
-                                </div>
-                                <div class="preview-item">
-                                    <span>Total Costos:</span>
-                                    <span class="u-text-danger">
-                                        <%= (resultado.totalCostos).toLocaleString('es-CL', { style: 'currency', currency: 'CLP' }) %>
-                                    </span>
-                                </div>
-                                <div class="preview-item">
-                                    <span>Total Gastos:</span>
-                                    <span class="u-text-danger">
-                                        <%= (resultado.totalGastos).toLocaleString('es-CL', { style: 'currency', currency: 'CLP' }) %>
-                                    </span>
-                                </div>
-                                <hr class="u-margin-vertical-sm">
-                                <div class="preview-item preview-item--total">
-                                    <strong>Utilidad / Pérdida estimada:</strong>
-                                    <strong class="<%= resultado.utilidadNeta >= 0 ? 'u-text-success' : 'u-text-danger' %>">
-                                        <%= resultado.utilidadNeta.toLocaleString('es-CL', { style: 'currency', currency: 'CLP' }) %>
-                                    </strong>
-                                </div>
+                        <% if (errores && errores.length> 0) { %>
+                            <div class="alert alert--error">
+                                <ul class="alert__list">
+                                    <% errores.forEach(err=> { %>
+                                        <li>
+                                            <%= err %>
+                                        </li>
+                                        <% }) %>
+                                </ul>
                             </div>
-                            
-                            <p class="u-text-muted u-text-small u-margin-top-sm">
-                                * Estos valores son referenciales y se basan en los asientos confirmados actualmente.
-                            </p>
-                        <% } else { %>
-                            <p class="u-text-muted">No se pudo generar la previsualización para el periodo seleccionado.</p>
-                        <% } %>
-                    </div>
-                </section>
+                            <% } %>
+
+                                <div class="grid grid--2">
+                                    <!-- Configuración de Cierre -->
+                                    <section class="card">
+                                        <div class="card__header">
+                                            <h2 class="card__title">Seleccionar Periodo</h2>
+                                        </div>
+                                        <div class="card__content">
+                                            <form method="GET" action="/contabilidad/cierre" class="admin-form">
+                                                <div class="admin-form__field">
+                                                    <label class="label" for="anio">Año a cerrar</label>
+                                                    <select class="input" name="anio" id="anio"
+                                                        onchange="this.form.submit()">
+                                                        <% const currentYear=new Date().getFullYear(); %>
+                                                            <% for(let y=currentYear; y>= currentYear - 5; y--) { %>
+                                                                <option value="<%= y %>" <%=anio===y ? 'selected' : ''
+                                                                    %>><%= y %>
+                                                                </option>
+                                                                <% } %>
+                                                    </select>
+                                                </div>
+                                            </form>
+
+                                            <div class="alert alert--info u-margin-top-md">
+                                                <p><strong>¡Atención!</strong> El cierre de ejercicio es un proceso
+                                                    irreversible que:</p>
+                                                <ul class="u-margin-left-md">
+                                                    <li>Saldará todas las cuentas de Ingresos, Costos y Gastos.</li>
+                                                    <li>Traspasará el resultado neto a Patrimonio.</li>
+                                                    <li>Bloqueará movimientos en el periodo cerrado.</li>
+                                                </ul>
+                                            </div>
+
+                                            <form method="POST" action="/contabilidad/cierre" class="u-margin-top-lg"
+                                                onsubmit="return confirm('¿Está seguro de que desea ejecutar el cierre del ejercicio <%= anio %>? Esta acción no se puede deshacer.')">
+                                                <input type="hidden" name="anio" value="<%= anio %>">
+                                                <button type="submit" class="btn btn--primary btn--large u-full-width">
+                                                    Ejecutar Cierre Anual <%= anio %>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </section>
+
+                                    <!-- Preview de Resultados -->
+                                    <section class="card">
+                                        <div class="card__header">
+                                            <h2 class="card__title">Preview de Resultados <%= anio %>
+                                            </h2>
+                                        </div>
+                                        <div class="card__content">
+                                            <% if (resultado) { %>
+                                                <div class="summary-list">
+                                                    <div class="summary-list__item">
+                                                        <span class="summary-list__label">Total Ingresos:</span>
+                                                        <span class="summary-list__value u-text-success">
+                                                            <%= formatCurrency(resultado.totalIngresos) %>
+                                                        </span>
+                                                    </div>
+                                                    <div class="summary-list__item">
+                                                        <span class="summary-list__label">Total Costos:</span>
+                                                        <span class="summary-list__value u-text-error">
+                                                            <%= formatCurrency(resultado.totalCostos) %>
+                                                        </span>
+                                                    </div>
+                                                    <div class="summary-list__item">
+                                                        <span class="summary-list__label">Total Gastos:</span>
+                                                        <span class="summary-list__value u-text-error">
+                                                            <%= formatCurrency(resultado.totalGastos) %>
+                                                        </span>
+                                                    </div>
+                                                    <div class="summary-list__item summary-list__item--total">
+                                                        <span class="summary-list__label">Utilidad / Pérdida:</span>
+                                                        <span
+                                                            class="summary-list__value <%= resultado.utilidadNeta >= 0 ? 'u-text-success' : 'u-text-error' %>">
+                                                            <%= formatCurrency(resultado.utilidadNeta) %>
+                                                        </span>
+                                                    </div>
+                                                </div>
+
+                                                <p class="field-hint u-margin-top-sm">
+                                                    * Valores referenciales basados en asientos confirmados.
+                                                </p>
+                                                <% } else { %>
+                                                    <p class="u-text-muted">No hay datos disponibles para este periodo.
+                                                    </p>
+                                                    <% } %>
+                                        </div>
+                                    </section>
+                                </div>
+
+                    </main>
             </div>
+    </body>
 
-        </main>
-    </div>
-</body>
-
-</html>
+    </html>
