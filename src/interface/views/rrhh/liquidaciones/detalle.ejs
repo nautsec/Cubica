@@ -87,6 +87,15 @@
                                                         <%= fmt(liq.sueldoBase) %>
                                                     </td>
                                                 </tr>
+                                                <% if (liq.montoGratificacion > 0) { %>
+                                                    <tr class="data-table__row">
+                                                        <td class="data-table__td">Gratificación Legal</td>
+                                                        <td class="data-table__td"><span class="badge badge--green">Sí</span></td>
+                                                        <td class="data-table__td data-table__td--right data-table__td--mono">$
+                                                            <%= fmt(liq.montoGratificacion) %>
+                                                        </td>
+                                                    </tr>
+                                                <% } %>
                                                 <% if (liq.diasTrabajados < liq.diasHabiles) { %>
                                                     <tr class="data-table__row">
                                                         <td class="data-table__td">Sueldo proporcional (<%=
@@ -197,6 +206,17 @@
                                                         <%= fmt(liq.montoSalud) %>
                                                     </td>
                                                 </tr>
+                                                <% if (liq.montoAfcEmpleado > 0) { %>
+                                                    <tr class="data-table__row">
+                                                        <td class="data-table__td">Seguro Cesantía (AFC)</td>
+                                                        <td class="data-table__td">
+                                                            <%= (Number(liq.tasaAfcEmpleado || 0.006) * 100).toFixed(1) %>%
+                                                        </td>
+                                                        <td class="data-table__td data-table__td--right data-table__td--mono">$
+                                                            <%= fmt(liq.montoAfcEmpleado) %>
+                                                        </td>
+                                                    </tr>
+                                                <% } %>
                                                 <% if (liq.montoImpuesto> 0) { %>
                                                     <tr class="data-table__row">
                                                         <td class="data-table__td" title="Cuenta Contable: 2-01-02-004">Impuesto único</td>
@@ -227,6 +247,11 @@
                                                 </tr>
                                             </tfoot>
                                         </table>
+                                    </div>
+                                    <div class="card__footer">
+                                        <p class="text--muted" style="font-size: 0.75rem; margin-top: var(--space-2);">
+                                            * El aporte del empleador al Seguro de Cesantía (AFC) se registra internamente para fines de costo empresa.
+                                        </p>
                                     </div>
                                 </div>
                             </div>

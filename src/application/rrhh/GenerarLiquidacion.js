@@ -77,7 +77,7 @@ export class GenerarLiquidacion {
       notas: dto.notas ?? null,
     });
 
-    liq.recalcular();
+    liq.recalcular({ tipoContrato: empleado.tipoContrato });
     const guardada = await this.liquidacionRepo.guardar(liq);
 
     // Emitir evento para automatización (ej: centralización contable en borrador o avisos)
