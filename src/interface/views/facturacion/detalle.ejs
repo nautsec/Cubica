@@ -76,15 +76,13 @@
                                   <div class="info-list__item">
                                     <dt class="info-list__label">Fecha de emisión</dt>
                                     <dd class="info-list__value">
-                                      <%= new Date(factura.fechaEmision).toLocaleDateString('es-CL', { dateStyle: 'long'
-                                        }) %>
+                                      <%= formatDate(factura.fechaEmision) %>
                                     </dd>
                                   </div>
                                   <div class="info-list__item">
                                     <dt class="info-list__label">Fecha de vencimiento</dt>
                                     <dd class="info-list__value <%= estaVencida ? 'info-list__value--danger' : '' %>">
-                                      <%= new Date(factura.fechaVencimiento).toLocaleDateString('es-CL', {
-                                        dateStyle: 'long' }) %>
+                                      <%= formatDate(factura.fechaVencimiento) %>
                                         <% if (estaVencida) { %><span class="tag tag--red">Vencida</span>
                                           <% } %>
                                     </dd>
@@ -167,18 +165,18 @@
                                 <dl class="info-list">
                                   <div class="info-list__item">
                                     <dt class="info-list__label">Subtotal</dt>
-                                    <dd class="info-list__value info-list__value--mono">$<%= subtotalFormateado %>
+                                    <dd class="info-list__value info-list__value--mono"><%= formatCurrency(factura.calcularSubtotal()) %>
                                     </dd>
                                   </div>
                                   <div class="info-list__item">
                                     <dt class="info-list__label">IVA (19%)</dt>
-                                    <dd class="info-list__value info-list__value--mono">$<%= ivaFormateado %>
+                                    <dd class="info-list__value info-list__value--mono"><%= formatCurrency(factura.calcularIva()) %>
                                     </dd>
                                   </div>
                                   <div class="info-list__item info-list__item--total">
                                     <dt class="info-list__label">Total</dt>
-                                    <dd class="info-list__value info-list__value--total info-list__value--mono">$<%=
-                                        totalFormateado %>
+                                    <dd class="info-list__value info-list__value--total info-list__value--mono"><%=
+                                        formatCurrency(factura.calcularTotal()) %>
                                     </dd>
                                   </div>
                                 </dl>
@@ -212,11 +210,11 @@
                                         <td class="data-table__td data-table__td--right">
                                           <%= item.cantidad %>
                                         </td>
-                                        <td class="data-table__td data-table__td--right data-table__td--mono">$<%=
-                                            item.precioUnitarioFormateado %>
+                                        <td class="data-table__td data-table__td--right data-table__td--mono"><%=
+                                            formatCurrency(item.precioUnitario) %>
                                         </td>
-                                        <td class="data-table__td data-table__td--right data-table__td--mono">$<%=
-                                            item.importeFormateado %>
+                                        <td class="data-table__td data-table__td--right data-table__td--mono"><%=
+                                            formatCurrency(item.cantidad * item.precioUnitario) %>
                                         </td>
                                       </tr>
                                       <% }) %>

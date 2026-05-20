@@ -1,3 +1,6 @@
+import { TASA_IVA } from '../shared/Constantes.js';
+import { validarRut, formatearRut } from '../shared/validarRut.js';
+
 /**
  * Entidad de dominio: Gasto
  * Representa un documento de compra recibido (DTE tipo 33, 46, 56, 61).
@@ -56,9 +59,24 @@ export class Gasto {
     this.ivaNoRecuperable = Math.round(Number(ivaNoRecuperable ?? 0));
   }
 
+  /**
+   * Valida las reglas de negocio del gasto.
+   * @throws {Error} si los datos son inválidos.
+   */
+  validar() {
+    if (!this.rutProveedor) throw new Error('El RUT del proveedor es obligatorio.');
+    if (!validarRut(this.rutProveedor)) {
+      throw new Error(`El RUT "${this.rutProveedor}" no es válido.`);
+    }
+    this.rutProveedor = formatearRut(this.rutProveedor);
+
+    if (this.folio <= 0) throw new Error('El folio debe ser un número positivo.');
+    if (this.montoTotal < 0) throw new Error('El monto total no puede ser negativo.');
+  }
+
   /** Calcula IVA esperado sobre el monto neto (19%) */
   calcularIvaEsperado() {
-    return Math.round(this.montoNeto * 0.19);
+    return Math.round(this.montoNeto * TASA_IVA);
   }
 
   /** Calcula total esperado: neto + IVA + exento */

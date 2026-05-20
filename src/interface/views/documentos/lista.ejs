@@ -14,70 +14,79 @@
                             </div>
                         </div>
 
-                        <!-- Filtro por tipo -->
-                        <div class="table-card" style="margin-bottom:1rem;padding:1rem 1.5rem;">
-                            <form method="get" action="/documentos"
-                                style="display:flex;gap:1rem;align-items:flex-end;flex-wrap:wrap;">
-                                <div class="form-group" style="margin:0;min-width:200px;">
-                                    <label class="form-label" for="tipo">Tipo de documento</label>
-                                    <select name="tipo" id="tipo" class="select" onchange="this.form.submit()">
-                                        <option value="">Todos</option>
-                                        <% tiposDisponibles.forEach(function(t) { %>
-                                            <option value="<%= t.value %>" <%=filtroTipo===t.value ? 'selected' : '' %>>
-                                                <%= t.label %>
-                                            </option>
-                                            <% }); %>
-                                    </select>
-                                </div>
-                            </form>
-                        </div>
-
                         <!-- Tabla de documentos -->
                         <div class="table-card">
-                            <div class="table-card__toolbar">
-                                <span class="table-card__count">
-                                    <%= documentos.length %> documento<%= documentos.length !==1 ? 's' : '' %>
-                                </span>
-                            </div>
+                            <form method="get" action="/documentos" class="table-card__toolbar">
+                                <div class="filtros-grid">
+                                    <div class="form-group">
+                                        <select name="tipo" id="tipo" class="input input--select" onchange="this.form.submit()">
+                                            <option value="">Todos los tipos</option>
+                                            <% tiposDisponibles.forEach(function(t) { %>
+                                                <option value="<%= t.value %>" <%=filtroTipo===t.value ? 'selected' : '' %>>
+                                                    <%= t.label %>
+                                                </option>
+                                                <% }); %>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="toolbar__actions">
+                                    <span class="table-card__count">
+                                        <%= documentos.length %> documento<%= documentos.length !==1 ? 's' : '' %>
+                                    </span>
+                                </div>
+                            </form>
                             <div class="table-wrapper">
                                 <table class="data-table" id="tablaDocumentos">
                                     <thead>
                                         <tr>
-                                            <th>Tipo</th>
-                                            <th>Nombre / Referencia</th>
-                                            <th>Fecha generado</th>
-                                            <th>Acciones</th>
+                                            <th class="data-table__th">Tipo</th>
+                                            <th class="data-table__th">Nombre / Referencia</th>
+                                            <th class="data-table__th">Generado el</th>
+                                            <th class="data-table__th data-table__th--actions">Acciones</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <% if (documentos.length===0) { %>
                                             <tr>
-                                                <td colspan="4"
-                                                    style="text-align:center;padding:2rem;color:var(--color-text-muted);">
+                                                <td colspan="4" class="data-table__empty">
                                                     No hay documentos generados aún.
                                                 </td>
                                             </tr>
                                             <% } else { %>
-                                                <% documentos.forEach(function(doc) { %>
-                                                    <tr>
-                                                        <td><span class="badge">
+                                                <% documentos.forEach(function(doc) { 
+                                                    let badgeClass = 'badge';
+                                                    if (doc.tipo === 'factura') badgeClass += ' badge--blue';
+                                                    if (doc.tipo === 'boleta') badgeClass += ' badge--teal';
+                                                    if (doc.tipo === 'gasto') badgeClass += ' badge--orange';
+                                                    if (doc.tipo === 'liquidacion') badgeClass += ' badge--purple';
+                                                    if (doc.tipo === 'orden_compra') badgeClass += ' badge--green';
+                                                %>
+                                                    <tr class="data-table__row">
+                                                        <td class="data-table__td">
+                                                            <span class="<%= badgeClass %>">
                                                                 <%= doc.tipoLabel %>
-                                                            </span></td>
-                                                        <td>
+                                                            </span>
+                                                        </td>
+                                                        <td class="data-table__td">
                                                             <% if (doc.hrefOrigen) { %>
                                                                 <a href="<%= doc.hrefOrigen %>" class="link">
                                                                     <%= doc.referenciaNombre %>
                                                                 </a>
                                                                 <% } else { %>
-                                                                    <%= doc.referenciaNombre %>
-                                                                        <% } %>
+                                                                    <strong><%= doc.referenciaNombre %></strong>
+                                                                <% } %>
                                                         </td>
-                                                        <td>
+                                                        <td class="data-table__td data-table__td--mono">
                                                             <%= doc.fechaFormateada %>
                                                         </td>
-                                                        <td>
+                                                        <td class="data-table__td data-table__td--actions">
                                                             <a href="/documentos/<%= doc.id %>" target="_blank"
-                                                                class="btn btn--sm btn--outline">
+                                                                class="btn btn--ghost btn--sm" title="Ver PDF">
+                                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                                                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                                                    <circle cx="12" cy="12" r="3"/>
+                                                                </svg>
                                                                 Ver PDF
                                                             </a>
                                                         </td>
@@ -90,17 +99,15 @@
 
                             <!-- Paginación -->
                             <% if (currentPage> 1 || hasMas) { %>
-                                <div class="table-card__footer" style="display:flex;gap:0.5rem;padding:1rem 1.5rem;">
+                                <div class="table-card__footer">
                                     <% if (currentPage> 1) { %>
                                         <a href="/documentos?tipo=<%= filtroTipo %>&page=<%= currentPage - 1 %>"
-                                            class="btn btn--sm btn--outline">← Anterior</a>
+                                            class="btn btn--secondary btn--sm">← Anterior</a>
                                         <% } %>
-                                            <span
-                                                style="padding:0.4rem 0.75rem;font-size:0.875rem;color:var(--color-text-muted);">Página
-                                                <%= currentPage %></span>
+                                            <span class="text-muted text-sm">Página <%= currentPage %></span>
                                             <% if (hasMas) { %>
                                                 <a href="/documentos?tipo=<%= filtroTipo %>&page=<%= currentPage + 1 %>"
-                                                    class="btn btn--sm btn--outline">Siguiente →</a>
+                                                    class="btn btn--secondary btn--sm">Siguiente →</a>
                                                 <% } %>
                                 </div>
                                 <% } %>

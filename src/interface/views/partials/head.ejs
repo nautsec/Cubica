@@ -11,6 +11,12 @@
     <link rel="stylesheet" href="/css/layouts.css" />
     <link rel="stylesheet" href="/css/components.css" />
     <link rel="stylesheet" href="/css/utils.css" />
+    <script>
+        window.CUBICA_CONFIG = {
+            TASA_IVA: 0.19,
+            MONEDA: 'CLP'
+        };
+    </script>
     <% if (locals.extraCss) { locals.extraCss.forEach(function(href) { %>
         <link rel="stylesheet" href="<%= href %>" />
         <% }) } %>

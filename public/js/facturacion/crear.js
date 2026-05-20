@@ -30,7 +30,8 @@
       if (importeCell) importeCell.textContent = fmt(importe);
     });
 
-    const iva = subtotal * 0.19;
+    const tasaIva = window.CUBICA_CONFIG?.TASA_IVA || 0.19;
+    const iva = subtotal * tasaIva;
     const total = subtotal + iva;
 
     const sub = document.getElementById('subtotalDisplay');

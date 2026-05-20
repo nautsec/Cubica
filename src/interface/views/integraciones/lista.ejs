@@ -12,7 +12,6 @@
                                 <span class="page-header__subtitle">Gestiona accesos externos a la API de Cúbica
                                     ERP</span>
                             </div>
-                            <button class="btn btn--primary" id="btnNuevaIntegracion">+ Nueva Integración</button>
                         </div>
 
                         <% if (exito) { %>
@@ -46,16 +45,19 @@
 
                                                 <% if (integraciones.length===0) { %>
                                                     <div class="empty-state">
-                                                        <p class="empty-state__text">No hay integraciones configuradas.
-                                                        </p>
+                                                        <p class="empty-state__text">No hay integraciones configuradas.</p>
+                                                        <button class="btn btn--primary m-t-4" id="btnNuevaIntegracion">+ Nueva Integración</button>
                                                     </div>
                                                     <% } else { %>
                                                         <div class="table-card">
                                                             <div class="table-card__toolbar">
-                                                                <span class="table-card__count">
-                                                                    <%= integraciones.length %> integración<%=
-                                                                            integraciones.length !==1 ? 'es' : '' %>
-                                                                </span>
+                                                                <div class="toolbar__actions">
+                                                                    <button class="btn btn--primary" id="btnNuevaIntegracion">+ Nueva Integración</button>
+                                                                    <span class="table-card__count">
+                                                                        <%= integraciones.length %> integración<%=
+                                                                                integraciones.length !==1 ? 'es' : '' %>
+                                                                    </span>
+                                                                </div>
                                                             </div>
                                                             <div class="table-wrapper">
                                                                 <table class="data-table">
@@ -73,10 +75,10 @@
                                                                     </thead>
                                                                     <tbody>
                                                                         <% integraciones.forEach(function(int) { %>
-                                                                            <tr>
-                                                                                <td class="data-table__td"><strong>
-                                                                                        <%= int.nombre %>
-                                                                                    </strong></td>
+                                                                            <tr class="data-table__row">
+                                                                                <td class="data-table__td">
+                                                                                    <strong><%= int.nombre %></strong>
+                                                                                </td>
                                                                                 <td class="data-table__td">
                                                                                     <%= int.descripcion ?? '—' %>
                                                                                 </td>
@@ -91,13 +93,13 @@
                                                                                 <td class="data-table__td">
                                                                                     <% if (int.activo) { %>
                                                                                         <span
-                                                                                            class="badge badge--green">Activa</span>
+                                                                                            class="status-badge status-badge--pagado">Activa</span>
                                                                                         <% } else { %>
                                                                                             <span
-                                                                                                class="badge badge--gray">Revocada</span>
+                                                                                                class="status-badge status-badge--anulado">Revocada</span>
                                                                                             <% } %>
                                                                                 </td>
-                                                                                <td class="data-table__td">
+                                                                                <td class="data-table__td data-table__td--mono">
                                                                                     <%= int.ultimoUso ? new
                                                                                         Date(int.ultimoUso).toLocaleString('es-CL')
                                                                                         : '—' %>

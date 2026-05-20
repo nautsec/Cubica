@@ -41,6 +41,11 @@ export class ConvertirCotizacionAFactura {
     const fechaVencimiento = new Date(hoy);
     fechaVencimiento.setDate(fechaVencimiento.getDate() + 30);
 
+    // Extraer RUT y DV del cliente para el DTE
+    const rutLimpio = cliente.rut.replace(/\./g, '').replace(/-/g, '').toUpperCase();
+    const rutReceptor = rutLimpio.slice(0, -1);
+    const dvReceptor = rutLimpio.slice(-1);
+
     const factura = new Factura({
       clienteId: cliente.id,
       clienteNombre: cliente.nombre,
@@ -49,10 +54,20 @@ export class ConvertirCotizacionAFactura {
       fechaEmision: hoy.toISOString().slice(0, 10),
       fechaVencimiento: fechaVencimiento.toISOString().slice(0, 10),
       tipoDte: 33,
+      rutReceptor,
+      dvReceptor,
       notas: `Generada desde cotización ${cotizacion.numero}`,
     });
 
     const facturaGuardada = await this.facturaRepo.guardar(factura);
+
+    // Emitir evento para otros módulos (ej. Notificaciones, Auditoría)
+    try {
+      const { eventBus } = await import('../../infrastructure/events/EventBus.js');
+      await eventBus.publish('FACTURA_EMITIDA', facturaGuardada);
+    } catch (e) {
+      console.warn('[Integración] No se pudo publicar FACTURA_EMITIDA:', e.message);
+    }
 
     // Marcar la cotización como convertida para evitar duplicados
     cotizacion.cambiarEstado('convertida');

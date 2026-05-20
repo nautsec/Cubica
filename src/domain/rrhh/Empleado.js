@@ -9,11 +9,8 @@
  * Todos los montos en CLP (integer, sin decimales).
  */
 
-/** Tasa AFP estándar obligatoria (10%) */
-export const TASA_AFP_LEGAL = 0.10;
-
-/** Tasa salud estándar (7% Fonasa) */
-export const TASA_SALUD_LEGAL = 0.07;
+import { validarRut, formatearRut } from '../shared/validarRut.js';
+import { TASA_AFP_LEGAL, TASA_SALUD_LEGAL } from '../shared/Constantes.js';
 
 /** Valor hora diurna = sueldoBase / 30 días / 8 horas */
 export const valorHoraNormal = (sueldoBase) => Math.round(sueldoBase / 30 / 8);
@@ -65,7 +62,7 @@ export class Empleado {
   }) {
     this.id = id ?? null;
     this.codigo = codigo ?? null;
-    this.rut = rut ?? null;
+    this.rut = rut ? formatearRut(rut) : null;
     this.nombre = nombre;
     this.apellidoPaterno = apellidoPaterno;
     this.apellidoMaterno = apellidoMaterno ?? null;

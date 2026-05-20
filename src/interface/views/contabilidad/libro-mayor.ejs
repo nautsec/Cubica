@@ -52,8 +52,7 @@
                                         </span>
                                     </div>
                                     <div class="libro-mayor__saldo-final">
-                                        Saldo: <strong>$<%= resultado.saldoFinal.toLocaleString('es-CL', {
-                                                minimumFractionDigits: 0 }) %></strong>
+                                        Saldo: <strong><%= formatCurrency(resultado.saldoFinal) %></strong>
                                     </div>
                                 </div>
 
@@ -99,7 +98,7 @@
                                                                 <%= m.asientoId %>
                                                             </td>
                                                             <td class="data-table__td">
-                                                                <%= new Date(m.fecha).toLocaleDateString('es-CL') %>
+                                                                <%= formatDate(m.fecha) %>
                                                             </td>
                                                             <td class="data-table__td data-table__td--mono">
                                                                 <%= m.periodo %>
@@ -110,21 +109,18 @@
                                                             <td
                                                                 class="data-table__td data-table__td--right data-table__td--mono">
                                                                 <% if (m.debe> 0) { %>
-                                                                    $<%= m.debe.toLocaleString('es-CL', {
-                                                                        minimumFractionDigits: 0 }) %>
+                                                                    <%= formatCurrency(m.debe) %>
                                                                         <% } %>
                                                             </td>
                                                             <td
                                                                 class="data-table__td data-table__td--right data-table__td--mono">
                                                                 <% if (m.haber> 0) { %>
-                                                                    $<%= m.haber.toLocaleString('es-CL', {
-                                                                        minimumFractionDigits: 0 }) %>
+                                                                    <%= formatCurrency(m.haber) %>
                                                                         <% } %>
                                                             </td>
                                                             <td class="data-table__td data-table__td--right data-table__td--mono
                                     <%= m.saldo < 0 ? 'data-table__td--negativo' : '' %>">
-                                                                $<%= m.saldo.toLocaleString('es-CL', {
-                                                                    minimumFractionDigits: 0 }) %>
+                                                                <%= formatCurrency(m.saldo) %>
                                                             </td>
                                                         </tr>
                                                         <% }) %>
@@ -136,18 +132,15 @@
                                                         </td>
                                                         <td
                                                             class="data-table__td data-table__td--right data-table__td--mono data-table__td--bold">
-                                                            $<%= resultado.totalDebe.toLocaleString('es-CL', {
-                                                                minimumFractionDigits: 0 }) %>
+                                                            <%= formatCurrency(resultado.totalDebe) %>
                                                         </td>
                                                         <td
                                                             class="data-table__td data-table__td--right data-table__td--mono data-table__td--bold">
-                                                            $<%= resultado.totalHaber.toLocaleString('es-CL', {
-                                                                minimumFractionDigits: 0 }) %>
+                                                            <%= formatCurrency(resultado.totalHaber) %>
                                                         </td>
                                                         <td
                                                             class="data-table__td data-table__td--right data-table__td--mono data-table__td--bold">
-                                                            $<%= resultado.saldoFinal.toLocaleString('es-CL', {
-                                                                minimumFractionDigits: 0 }) %>
+                                                            <%= formatCurrency(resultado.saldoFinal) %>
                                                         </td>
                                                     </tr>
                                                 </tfoot>

@@ -3,8 +3,8 @@
  * IVA 19% según normativa SII Chile. Sin dependencias de infraestructura.
  */
 import { LineaCotizacion } from './LineaCotizacion.js';
+import { TASA_IVA } from '../shared/Constantes.js';
 
-const TASA_IVA = 0.19;
 const ESTADOS_VALIDOS = ['borrador', 'enviada', 'aceptada', 'rechazada', 'convertida'];
 
 export class Cotizacion {

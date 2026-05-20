@@ -59,17 +59,9 @@ export class CrearFactura {
       throw new Error('No se han configurado los datos de la empresa.');
     }
 
-    // Extraer RUT y DV del cliente (formato esperado: "XX.XXX.XXX-X")
-    let rutReceptor = null;
-    let dvReceptor = null;
-    if (cliente.rut) {
-      const cleanRut = cliente.rut.replace(/\./g, ''); // Remover puntos
-      const parts = cleanRut.split('-');
-      if (parts.length === 2) {
-        rutReceptor = parts[0];
-        dvReceptor = parts[1];
-      }
-    }
+    const rutLimpio = cliente.rut.replace(/\./g, '').replace(/-/g, '').toUpperCase();
+    const rutReceptor = rutLimpio.slice(0, -1);
+    const dvReceptor = rutLimpio.slice(-1);
 
     const factura = new Factura({
       clienteId: dto.clienteId,
@@ -79,10 +71,20 @@ export class CrearFactura {
       rutReceptor,
       dvReceptor,
     });
-
+    
     // Validar reglas DTE del SII
     DteValidator.validar(factura, empresa);
 
-    return this.repo.guardar(factura);
+    const guardada = await this.repo.guardar(factura);
+
+    // Notificar otros módulos
+    try {
+      const { eventBus } = await import('../../infrastructure/events/EventBus.js');
+      await eventBus.publish('FACTURA_EMITIDA', guardada);
+    } catch (e) {
+      console.warn('[Facturación] Error publicando FACTURA_EMITIDA:', e.message);
+    }
+
+    return guardada;
   }
 }

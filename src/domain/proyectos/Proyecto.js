@@ -56,13 +56,14 @@ export class Proyecto {
    * Calcula el saldo disponible del presupuesto.
    * @param {number} montoFacturado - Total facturado y vinculado al proyecto (CLP)
    * @param {number} costoManoObra  - Costo acumulado de mano de obra por tareas (CLP)
+   * @param {number} costoGastos    - Costo acumulado de gastos reales vinculados (CLP)
    * @returns {{ saldo: number, desviacion: number, pctEjecucion: number }}
    */
-  calcularSaldo(montoFacturado = 0, costoManoObra = 0) {
-    const gastado = this.costoReal + costoManoObra;
-    const saldo = this.presupuesto - montoFacturado - gastado;
+  calcularSaldo(montoFacturado = 0, costoManoObra = 0, costoGastos = 0) {
+    const gastado = costoGastos + costoManoObra;
+    const saldo = this.presupuesto - gastado; // El saldo es presupuesto - costos (la facturación es ingreso)
     const pctEjecucion = this.presupuesto > 0
-      ? Math.round(((montoFacturado + gastado) / this.presupuesto) * 100)
+      ? Math.round((gastado / this.presupuesto) * 100)
       : 0;
     return { saldo, desviacion: -saldo, pctEjecucion };
   }

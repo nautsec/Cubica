@@ -44,8 +44,7 @@
                                                     <%= f.cuenta.nombre %>
                                                 </span>
                                                 <span class="eer-fila__monto">
-                                                    <%= f.saldo.toLocaleString('es-CL', { style: 'currency' ,
-                                                        currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                                    <%= formatCurrency(f.saldo) %>
                                                 </span>
                                             </div>
                                             <% }) %>
@@ -53,9 +52,7 @@
                                                     <div class="eer-subtotal">
                                                         <span>Total Ingresos</span>
                                                         <span class="eer-subtotal__monto">
-                                                            <%= resultado.totalIngresos.toLocaleString('es-CL', {
-                                                                style: 'currency' , currency: 'CLP' ,
-                                                                maximumFractionDigits: 0 }) %>
+                                                            <%= formatCurrency(resultado.totalIngresos) %>
                                                         </span>
                                                     </div>
                             </section>
@@ -75,8 +72,7 @@
                                                     <%= f.cuenta.nombre %>
                                                 </span>
                                                 <span class="eer-fila__monto eer-fila__monto--negativo">
-                                                    <%= f.saldo.toLocaleString('es-CL', { style: 'currency' ,
-                                                        currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                                    <%= formatCurrency(f.saldo) %>
                                                 </span>
                                             </div>
                                             <% }) %>
@@ -84,9 +80,7 @@
                                                     <div class="eer-subtotal">
                                                         <span>Total Costos</span>
                                                         <span class="eer-subtotal__monto eer-subtotal__monto--negativo">
-                                                            <%= resultado.totalCostos.toLocaleString('es-CL', {
-                                                                style: 'currency' , currency: 'CLP' ,
-                                                                maximumFractionDigits: 0 }) %>
+                                                            <%= formatCurrency(resultado.totalCostos) %>
                                                         </span>
                                                     </div>
                             </section>
@@ -96,8 +90,7 @@
                                 <span>Utilidad Bruta</span>
                                 <span
                                     class="eer-resultado__monto <%= resultado.utilidadBruta >= 0 ? 'eer-resultado__monto--positivo' : 'eer-resultado__monto--negativo' %>">
-                                    <%= resultado.utilidadBruta.toLocaleString('es-CL', { style: 'currency' ,
-                                        currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                    <%= formatCurrency(resultado.utilidadBruta) %>
                                 </span>
                             </div>
 
@@ -116,8 +109,7 @@
                                                     <%= f.cuenta.nombre %>
                                                 </span>
                                                 <span class="eer-fila__monto eer-fila__monto--negativo">
-                                                    <%= f.saldo.toLocaleString('es-CL', { style: 'currency' ,
-                                                        currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                                    <%= formatCurrency(f.saldo) %>
                                                 </span>
                                             </div>
                                             <% }) %>
@@ -125,9 +117,7 @@
                                                     <div class="eer-subtotal">
                                                         <span>Total Gastos</span>
                                                         <span class="eer-subtotal__monto eer-subtotal__monto--negativo">
-                                                            <%= resultado.totalGastos.toLocaleString('es-CL', {
-                                                                style: 'currency' , currency: 'CLP' ,
-                                                                maximumFractionDigits: 0 }) %>
+                                                            <%= formatCurrency(resultado.totalGastos) %>
                                                         </span>
                                                     </div>
                             </section>
@@ -137,8 +127,7 @@
                                 <span>Utilidad / Pérdida del Ejercicio</span>
                                 <span
                                     class="eer-resultado__monto <%= resultado.utilidadNeta >= 0 ? 'eer-resultado__monto--positivo' : 'eer-resultado__monto--negativo' %>">
-                                    <%= resultado.utilidadNeta.toLocaleString('es-CL', { style: 'currency' ,
-                                        currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                    <%= formatCurrency(resultado.utilidadNeta) %>
                                 </span>
                             </div>
 

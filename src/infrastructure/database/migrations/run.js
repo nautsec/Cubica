@@ -54,13 +54,21 @@ async function runUp() {
 
   for (const file of pending) {
     console.log(`[migrations] Aplicando: ${file}`);
-    const { up } = await import(pathToFileURL(join(__dirname, file)).href);
-    await up(qi, sequelize.constructor);
-    await sequelize.query(
-      `INSERT INTO "${MIGRATIONS_TABLE}" (name, applied_at) VALUES (:name, NOW())`,
-      { replacements: { name: file }, type: QueryTypes.INSERT }
-    );
-    console.log(`[migrations] ✓ ${file}`);
+    const tx = await sequelize.transaction();
+    try {
+      const { up } = await import(pathToFileURL(join(__dirname, file)).href);
+      await up(qi, sequelize.constructor);
+      await sequelize.query(
+        `INSERT INTO "${MIGRATIONS_TABLE}" (name, applied_at) VALUES (:name, NOW())`,
+        { replacements: { name: file }, type: QueryTypes.INSERT, transaction: tx }
+      );
+      await tx.commit();
+      console.log(`[migrations] ✓ ${file}`);
+    } catch (err) {
+      await tx.rollback();
+      console.error(`[migrations] ❌ Error en ${file}: ${err.message}`);
+      throw err;
+    }
   }
 }
 
@@ -77,13 +85,21 @@ async function runDown() {
 
   const last = appliedList[0];
   console.log(`[migrations] Revirtiendo: ${last}`);
-  const { down } = await import(pathToFileURL(join(__dirname, last)).href);
-  await down(qi, sequelize.constructor);
-  await sequelize.query(
-    `DELETE FROM "${MIGRATIONS_TABLE}" WHERE name = :name`,
-    { replacements: { name: last }, type: QueryTypes.DELETE }
-  );
-  console.log(`[migrations] ✓ Revertida: ${last}`);
+  const tx = await sequelize.transaction();
+  try {
+    const { down } = await import(pathToFileURL(join(__dirname, last)).href);
+    await down(qi, sequelize.constructor);
+    await sequelize.query(
+      `DELETE FROM "${MIGRATIONS_TABLE}" WHERE name = :name`,
+      { replacements: { name: last }, type: QueryTypes.DELETE, transaction: tx }
+    );
+    await tx.commit();
+    console.log(`[migrations] ✓ Revertida: ${last}`);
+  } catch (err) {
+    await tx.rollback();
+    console.error(`[migrations] ❌ Error revirtiendo ${last}: ${err.message}`);
+    throw err;
+  }
 }
 
 async function runStatus() {

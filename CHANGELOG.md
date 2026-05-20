@@ -8,6 +8,64 @@ versionado según [SemVer](https://semver.org/lang/es/).
 
 ---
 
+## [2.7.0] - 2026-05-14
+
+### Added
+
+**Auditoría y Remediación Integral**
+
+- Nueva migración `20260514_000053_correccion-moneda-y-fks` para estandarizar tipos de moneda y corregir llaves foráneas.
+- Implementada normalización y validación de RUT centralizada en `src/domain/shared/validarRut.js`.
+- Agregada constante `TASA_IVA` en `src/domain/shared/Constantes.js`.
+- Nuevo middleware de auditoría y mejoras en el manejo de errores globales.
+
+### Changed
+
+- **Arquitectura**: Desacoplamiento de entidades `Empresa` y `Proveedor` siguiendo principios de diseño limpio.
+- **Inventario**: Refactorización de `RegistrarMovimiento` para asegurar integridad atómica entre stock y registros.
+- **Vistas**: Actualización de reportes contables (Balance General, Estado de Resultados) con mejor legibilidad y formateo CLP.
+- **RRHH**: Mejoras en la vista de detalle de liquidaciones y listados.
+
+### Fixed
+
+- Corregidos problemas de inconsistencia en alias de asociaciones Sequelize (`afpRelacion`, `isapreRelacion`).
+- Limpieza de código y optimización de imports en controladores de facturación.
+- Ajustes en la lógica de anulación de boletas y creación de facturas.
+
+---
+
+## [2.6.0] - 2026-05-10
+
+### Added
+
+**Arquitectura Orientada a Eventos (v2.0)**
+
+- Implementación de `EventBus` para desacoplamiento de módulos.
+- Suscriptores automáticos: `AccountingSubscribers` (asientos automáticos) y `BillingSubscribers`.
+- Los cambios de estado en facturas y gastos ahora emiten eventos que la contabilidad procesa de forma asíncrona.
+
+**Módulo Banco — Conciliación Bancaria**
+
+- Nueva funcionalidad de conciliación de movimientos bancarios con facturas y gastos.
+- Algoritmo de sugerencias de conciliación basado en montos y fechas.
+- Vista de movimientos bancarios rediseñada con métricas de flujo neto.
+
+**Servicios de Infraestructura**
+
+- Nuevo `PdfGenerator` basado en Puppeteer para generación de documentos PDF de alta fidelidad.
+
+### Changed
+
+- **UI/UX**: Refactorización masiva de vistas usando metodología BEM en módulos de Gastos, Proveedores, Inventario y Proyectos.
+- **Dashboard**: Nuevas métricas en tiempo real y gráficos de flujo de caja.
+
+### Fixed
+
+- Optimización de consultas en el Libro Diario y Libro Mayor para grandes volúmenes de datos.
+- Corrección de bugs menores en la conversión de cotizaciones a facturas.
+
+---
+
 ## [2.5.0] - 2026-05-04
 
 ### Added

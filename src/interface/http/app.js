@@ -105,15 +105,12 @@ app.use(async (req, res, next) => {
   res.locals.activeSection = activeSection;
   res.locals.activeSubsection = activeSubsection;
 
-  // Autenticación global para SSR (disponibilidad de usuario y notificaciones)
   const token = req.cookies?.token || (req.headers.authorization?.startsWith('Bearer ') ? req.headers.authorization.slice(7) : null);
   if (token) {
     try {
       const payload = jwt.verify(token, process.env.JWT_SECRET);
       res.locals.usuario = payload;
-    } catch (err) {
-      // Token inválido o expirado, ignorar silenciosamente en middleware global
-    }
+    } catch (err) { }
   }
 
   // Estado de notificaciones
@@ -137,10 +134,9 @@ app.use(async (req, res, next) => {
 // Rutas
 app.use(authRouter);
 app.get('/', (_req, res) => res.redirect('/dashboard'));
-
 app.use(dashboardRouter);
 
-// Rutas protegidas de módulos
+// Rutas protegidas
 app.use('/facturacion', requireAuth, facturacionRouter);
 app.use('/boletas', requireAuth, boletasRouter);
 app.use('/contabilidad', requireAuth, contabilidadRouter);
@@ -165,23 +161,8 @@ app.post('/notificaciones/:id/leer', requireAuth, async (req, res) => {
   try {
     const { id } = req.params;
     const repo = new SequelizeNotificacionRepository();
-    const notificacion = await repo.obtenerPorId(id);
-
-    if (!notificacion) {
-      return res.status(404).json({ error: 'Notificación no encontrada' });
-    }
-
-    // Verificar propiedad (o que sea global)
-    if (notificacion.usuarioId && notificacion.usuarioId !== res.locals.usuario.id) {
-      return res.status(403).json({ error: 'No tienes permiso para leer esta notificación' });
-    }
-
     await repo.marcarComoLeida(id);
-
     const referer = req.get('Referer') || '/dashboard';
-    if (req.xhr || req.headers.accept.includes('application/json')) {
-      return res.json({ success: true });
-    }
     res.redirect(referer);
   } catch (err) {
     console.error('[Route Notificaciones] Error:', err.message);

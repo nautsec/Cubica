@@ -23,6 +23,13 @@ export class AnularBoleta {
     if (!boleta) throw new Error(`Boleta con ID ${boletaId} no encontrada.`);
 
     boleta.anular(); // lanza Error si ya está anulada
-    return this.repo.actualizarEstado(boleta.id, { estado: 'anulado' });
+    const actualizada = await this.repo.actualizarEstado(boleta.id, { estado: 'anulado' });
+    
+    // Notificar integración contable (Reversión)
+    const { eventBus } = await import('../../infrastructure/events/EventBus.js');
+    // Usamos el mismo evento que Facturas para simplificar el suscriptor
+    await eventBus.publish('FACTURA_ANULADA', boleta);
+
+    return actualizada;
   }
 }

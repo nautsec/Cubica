@@ -43,7 +43,7 @@ export class ObtenerProyecto {
 
     // costoReal = gastos reales de BD + mano de obra de tareas
     const costoRealTotal = costoGastos + costoManoObra;
-    const { saldo, pctEjecucion } = proyecto.calcularSaldo(montoFacturado, costoManoObra);
+    const { saldo, pctEjecucion } = proyecto.calcularSaldo(montoFacturado, costoManoObra, costoGastos);
 
     return {
       proyecto,

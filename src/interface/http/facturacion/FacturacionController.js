@@ -1,4 +1,5 @@
 import ejs from 'ejs';
+import { PdfGenerator } from '../../../infrastructure/services/PdfGenerator.js';
 import { CrearFactura } from '../../../application/facturacion/CrearFactura.js';
 import { ListarFacturas } from '../../../application/facturacion/ListarFacturas.js';
 import { ObtenerFactura } from '../../../application/facturacion/ObtenerFactura.js';

@@ -11,7 +11,7 @@ const CuentaContableModel = sequelize.define('CuentaContable', {
   },
   naturaleza: {
     type: DataTypes.ENUM('deudora', 'acreedora'),
-    allowNull: true,
+    allowNull: false,
   },
   nivel: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 1 },
   codigoPadre: { type: DataTypes.STRING(30), allowNull: true, defaultValue: null },

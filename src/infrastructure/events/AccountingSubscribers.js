@@ -29,7 +29,6 @@ export const initializeAccountingSubscribers = () => {
 
   // 1. Escuchar cuando una factura de venta es pagada
   eventBus.subscribe('FACTURA_PAGADA', async (factura) => {
-    // ...
     console.log(`[Contabilidad] Generando asiento por factura #${factura.numero}`);
     try {
       const [cuentaCaja, cuentaVentas, cuentaIva] = await Promise.all([
@@ -37,15 +36,21 @@ export const initializeAccountingSubscribers = () => {
         cuentaRepo.buscarPorCodigo(CODIGO_VENTAS_NETAS),
         cuentaRepo.buscarPorCodigo(CODIGO_IVA_DEBITO),
       ]);
-      if (!cuentaCaja || !cuentaVentas || !cuentaIva) return;
+      if (!cuentaCaja || !cuentaVentas || !cuentaIva) {
+        console.error(`[Contabilidad] ❌ Error: Cuentas contables no configuradas para facturación`);
+        return;
+      }
+      
       const neto = Math.round(factura.calcularSubtotal());
-      const iva = Math.round(factura.calcularIva(0.19));
       const total = Math.round(factura.calcularTotal(0.19));
+      const iva = total - neto;
+      
       const hoy = new Date();
       await crearAsiento.ejecutar({
         fecha: hoy.toISOString().slice(0, 10),
         concepto: `Pago factura ${factura.numero} (Automático)`,
         periodo: hoy.toISOString().slice(0, 7),
+        facturaId: factura.id,
         lineas: [
           { cuentaId: cuentaCaja.id, debe: total, haber: 0 },
           { cuentaId: cuentaVentas.id, debe: 0, haber: neto },
@@ -53,12 +58,73 @@ export const initializeAccountingSubscribers = () => {
         ],
         confirmar: true,
       });
-    } catch (err) { console.error(err.message); }
+    } catch (err) { console.error(`[Contabilidad] ❌ Error en suscriptor FACTURA_PAGADA: ${err.message}`); }
   });
 
-  // 2. Escuchar cuando se registra un gasto de proveedor
+  // 1.b Escuchar cuando una boleta es emitida
+  eventBus.subscribe('BOLETA_EMITIDA', async (boleta) => {
+    console.log(`[Contabilidad] Generando asiento por boleta #${boleta.numero}`);
+    try {
+      const [cuentaCaja, cuentaVentas, cuentaIva] = await Promise.all([
+        cuentaRepo.buscarPorCodigo(CODIGO_CAJA_BANCOS),
+        cuentaRepo.buscarPorCodigo(CODIGO_VENTAS_NETAS),
+        cuentaRepo.buscarPorCodigo(CODIGO_IVA_DEBITO),
+      ]);
+      if (!cuentaCaja || !cuentaVentas || !cuentaIva) return;
+      
+      const total = Math.round(boleta.calcularTotal());
+      const iva = Math.round(boleta.calcularIva());
+      const neto = total - iva;
+      
+      const hoy = new Date();
+      await crearAsiento.ejecutar({
+        fecha: hoy.toISOString().slice(0, 10),
+        concepto: `Venta boleta ${boleta.numero} (Automático)`,
+        periodo: hoy.toISOString().slice(0, 7),
+        facturaId: boleta.id, 
+        lineas: [
+          { cuentaId: cuentaCaja.id, debe: total, haber: 0 },
+          { cuentaId: cuentaVentas.id, debe: 0, haber: neto },
+          { cuentaId: cuentaIva.id, debe: 0, haber: iva },
+        ],
+        confirmar: true,
+      });
+    } catch (err) { console.error(`[Contabilidad] ❌ Error en suscriptor BOLETA_EMITIDA: ${err.message}`); }
+  });
+
+  // 1.c Escuchar cuando una factura o boleta es ANULADA
+  eventBus.subscribe('FACTURA_ANULADA', async (doc) => {
+    console.log(`[Contabilidad] Generando asiento de REVERSIÓN por anulación de documento #${doc.numero}`);
+    try {
+      const [cuentaCaja, cuentaVentas, cuentaIva] = await Promise.all([
+        cuentaRepo.buscarPorCodigo(CODIGO_CAJA_BANCOS),
+        cuentaRepo.buscarPorCodigo(CODIGO_VENTAS_NETAS),
+        cuentaRepo.buscarPorCodigo(CODIGO_IVA_DEBITO),
+      ]);
+      if (!cuentaCaja || !cuentaVentas || !cuentaIva) return;
+      
+      const total = Math.round(doc.calcularTotal?.(0.19) || doc.calcularTotal());
+      const iva = Math.round(doc.calcularIva?.(0.19) || doc.calcularIva());
+      const neto = total - iva;
+      
+      const hoy = new Date();
+      await crearAsiento.ejecutar({
+        fecha: hoy.toISOString().slice(0, 10),
+        concepto: `REVERSIÓN: Anulación documento ${doc.numero}`,
+        periodo: hoy.toISOString().slice(0, 7),
+        facturaId: doc.id,
+        lineas: [
+          { cuentaId: cuentaCaja.id, debe: 0, haber: total },
+          { cuentaId: cuentaVentas.id, debe: neto, haber: 0 },
+          { cuentaId: cuentaIva.id, debe: iva, haber: 0 },
+        ],
+        confirmar: true,
+      });
+    } catch (err) { console.error(`[Contabilidad] ❌ Error en suscriptor FACTURA_ANULADA: ${err.message}`); }
+  });
+
+  // 2. Escuchar cuando se registra un gasto
   eventBus.subscribe('GASTO_REGISTRADO', async (gasto) => {
-    // ...
     console.log(`[Contabilidad] Generando asiento por gasto #${gasto.folio}`);
     try {
       const [cuentaGasto, cuentaCaja, cuentaIva] = await Promise.all([
@@ -67,23 +133,29 @@ export const initializeAccountingSubscribers = () => {
         cuentaRepo.buscarPorCodigo(CODIGO_IVA_CREDITO),
       ]);
       if (!cuentaGasto || !cuentaCaja || !cuentaIva) return;
+
+      const neto = Math.round(gasto.montoNeto);
+      const total = Math.round(gasto.montoTotal);
+      const iva = total - neto;
+
       await crearAsiento.ejecutar({
         fecha: gasto.fechaEmision,
         concepto: `Gasto #${gasto.folio} — ${gasto.nombreProveedor} (Automático)`,
         periodo: gasto.fechaEmision.slice(0, 7),
+        gastoId: gasto.id,
         lineas: [
-          { cuentaId: cuentaGasto.id, debe: Math.round(gasto.montoNeto), haber: 0 },
-          { cuentaId: cuentaIva.id, debe: Math.round(gasto.montoIva), haber: 0 },
-          { cuentaId: cuentaCaja.id, debe: 0, haber: Math.round(gasto.montoTotal) },
+          { cuentaId: cuentaGasto.id, debe: neto, haber: 0 },
+          { cuentaId: cuentaIva.id, debe: iva, haber: 0 },
+          { cuentaId: cuentaCaja.id, debe: 0, haber: total },
         ],
         confirmar: true,
       });
-    } catch (err) { console.error(err.message); }
+    } catch (err) { console.error(`[Contabilidad] ❌ Error en suscriptor GASTO_REGISTRADO: ${err.message}`); }
   });
 
-  // 3. Centralización de Remuneraciones (Etapa 1: Devengo)
+  // 3. Centralización de Remuneraciones (Devengo)
   eventBus.subscribe('LIQUIDACION_GENERADA', async (liq) => {
-    console.log(`[Contabilidad] Centralizando liquidación empleado ID ${liq.empleadoId} período ${liq.periodo}`);
+    console.log(`[Contabilidad] Centralizando liquidación empleado ID ${liq.empleadoId}`);
     try {
       const [cuentaGasto, cuentaSueldos, cuentaPrevision, cuentaImpuesto] = await Promise.all([
         cuentaRepo.buscarPorCodigo(CODIGO_GASTO_REMUNERACIONES),
@@ -92,12 +164,9 @@ export const initializeAccountingSubscribers = () => {
         cuentaRepo.buscarPorCodigo(CODIGO_IMPUESTO_TRABAJADORES),
       ]);
 
-      if (!cuentaGasto || !cuentaSueldos || !cuentaPrevision || !cuentaImpuesto) {
-        console.warn('[Contabilidad] Cuentas para centralización RRHH no encontradas.');
-        return;
-      }
+      if (!cuentaGasto || !cuentaSueldos || !cuentaPrevision || !cuentaImpuesto) return;
 
-      const montoPrevision = Math.round(liq.montoAfp + liq.montoSalud + liq.otrosDescuentos);
+      const montoPrevision = Math.round(liq.montoAfp + liq.montoSalud + (liq.otrosDescuentos || 0));
       const hoy = new Date().toISOString().slice(0, 10);
 
       await crearAsiento.ejecutar({
@@ -112,42 +181,34 @@ export const initializeAccountingSubscribers = () => {
         ],
         confirmar: true,
       });
-      console.log('[Contabilidad] Asiento de centralización generado.');
-    } catch (err) {
-      console.error(`[Contabilidad] Error en centralización RRHH: ${err.message}`);
-    }
+    } catch (err) { console.error(`[Contabilidad] Error en centralización RRHH: ${err.message}`); }
   });
 
-  // 4. Pago de Remuneraciones (Etapa 2: Egreso)
+  // 4. Pago de Remuneraciones (Egreso)
   eventBus.subscribe('LIQUIDACION_PAGADA', async (liq) => {
-    console.log(`[Contabilidad] Generando asiento por pago liquidación empleado ID ${liq.empleadoId} período ${liq.periodo}`);
+    console.log(`[Contabilidad] Generando asiento por pago liquidación empleado ID ${liq.empleadoId}`);
     try {
       const [cuentaSueldos, cuentaCaja] = await Promise.all([
         cuentaRepo.buscarPorCodigo(CODIGO_SUELDOS_POR_PAGAR),
         cuentaRepo.buscarPorCodigo(CODIGO_CAJA_BANCOS),
       ]);
 
-      if (!cuentaSueldos || !cuentaCaja) {
-        console.warn('[Contabilidad] Cuentas para pago RRHH no encontradas.');
-        return;
-      }
+      if (!cuentaSueldos || !cuentaCaja) return;
 
       const fecha = liq.fechaPago || new Date().toISOString().slice(0, 10);
+      const montoLiquido = Math.round(liq.montoLiquido);
 
       await crearAsiento.ejecutar({
         fecha,
         concepto: `Pago Sueldo Líquido - ${liq.periodo} - Empleado ID ${liq.empleadoId}`,
         periodo: liq.periodo.slice(0, 4) + '-' + liq.periodo.slice(4, 6),
         lineas: [
-          { cuentaId: cuentaSueldos.id, debe: Math.round(liq.montoLiquido), haber: 0 },
-          { cuentaId: cuentaCaja.id, debe: 0, haber: Math.round(liq.montoLiquido) },
+          { cuentaId: cuentaSueldos.id, debe: montoLiquido, haber: 0 },
+          { cuentaId: cuentaCaja.id, debe: 0, haber: montoLiquido },
         ],
         confirmar: true,
       });
-      console.log('[Contabilidad] Asiento de pago de remuneración generado.');
-    } catch (err) {
-      console.error(`[Contabilidad] Error en pago RRHH: ${err.message}`);
-    }
+    } catch (err) { console.error(`[Contabilidad] Error en pago RRHH: ${err.message}`); }
   });
 
   console.log('[Contabilidad] Suscriptores de eventos inicializados.');

@@ -18,6 +18,7 @@
  * El CSV usa ';' como separador, encabezado en fila 1, y dates en DD/MM/YYYY.
  */
 import { Gasto } from '../../domain/gastos/Gasto.js';
+import { eventBus } from '../../infrastructure/events/EventBus.js';
 
 /** Parsea el CSV del SII y retorna instancias de Gasto */
 const parsearCsvSii = (contenido, periodo) => {
@@ -146,6 +147,16 @@ export class ImportarComprasCSV {
     if (gastos.length === 0) return { insertados: 0, duplicados: 0, total: 0 };
 
     const resultado = await this.gastoRepo.importarLote(gastos);
-    return { ...resultado, total: gastos.length };
+
+    // Notificar integración contable para cada gasto nuevo
+    for (const gasto of resultado.creados) {
+      await eventBus.publish('GASTO_REGISTRADO', gasto);
+    }
+
+    return { 
+      insertados: resultado.insertados, 
+      duplicados: resultado.duplicados, 
+      total: gastos.length 
+    };
   }
 }

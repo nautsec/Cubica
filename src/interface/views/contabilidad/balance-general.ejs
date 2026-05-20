@@ -55,17 +55,14 @@
                                                     <%= f.cuenta.nombre %>
                                                 </span>
                                                 <span class="balance-fila__monto">
-                                                    <%= f.saldo.toLocaleString('es-CL', { style: 'currency' ,
-                                                        currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                                    <%= formatCurrency(f.saldo) %>
                                                 </span>
                                             </div>
                                             <% }) %>
                                                 <div class="balance-total">
                                                     <span>Total Activos</span>
                                                     <span class="balance-total__monto">
-                                                        <%= balance.totalActivos.toLocaleString('es-CL', {
-                                                            style: 'currency' , currency: 'CLP' , maximumFractionDigits:
-                                                            0 }) %>
+                                                        <%= formatCurrency(balance.totalActivos) %>
                                                     </span>
                                                 </div>
                                     </div>
@@ -82,17 +79,14 @@
                                                     <%= f.cuenta.nombre %>
                                                 </span>
                                                 <span class="balance-fila__monto">
-                                                    <%= f.saldo.toLocaleString('es-CL', { style: 'currency' ,
-                                                        currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                                    <%= formatCurrency(f.saldo) %>
                                                 </span>
                                             </div>
                                             <% }) %>
                                                 <div class="balance-subtotal">
                                                     <span>Total Pasivos</span>
                                                     <span>
-                                                        <%= balance.totalPasivos.toLocaleString('es-CL', {
-                                                            style: 'currency' , currency: 'CLP' , maximumFractionDigits:
-                                                            0 }) %>
+                                                        <%= formatCurrency(balance.totalPasivos) %>
                                                     </span>
                                                 </div>
 
@@ -106,27 +100,21 @@
                                                             <%= f.cuenta.nombre %>
                                                         </span>
                                                         <span class="balance-fila__monto">
-                                                            <%= f.saldo.toLocaleString('es-CL', { style: 'currency' ,
-                                                                currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                                            <%= formatCurrency(f.saldo) %>
                                                         </span>
                                                     </div>
                                                     <% }) %>
                                                         <div class="balance-subtotal">
                                                             <span>Total Patrimonio</span>
                                                             <span>
-                                                                <%= balance.totalPatrimonio.toLocaleString('es-CL', {
-                                                                    style: 'currency' , currency: 'CLP' ,
-                                                                    maximumFractionDigits: 0 }) %>
+                                                                <%= formatCurrency(balance.totalPatrimonio) %>
                                                             </span>
                                                         </div>
 
                                                         <div class="balance-total">
                                                             <span>Total Pasivos + Patrimonio</span>
                                                             <span class="balance-total__monto">
-                                                                <%= (balance.totalPasivos +
-                                                                    balance.totalPatrimonio).toLocaleString('es-CL', {
-                                                                    style: 'currency' , currency: 'CLP' ,
-                                                                    maximumFractionDigits: 0 }) %>
+                                                                <%= formatCurrency(balance.totalPasivos + balance.totalPatrimonio) %>
                                                             </span>
                                                         </div>
                                     </div>

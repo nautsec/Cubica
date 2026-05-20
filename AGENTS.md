@@ -100,7 +100,6 @@ El sistema utiliza un **EventBus** centralizado (`src/infrastructure/events/Even
 - `GASTO_REGISTRADO`: Genera asiento de gasto/costo e IVA crédito.
 - `LIQUIDACION_PAGADA`: Genera asiento de egreso de remuneraciones.
 
-<<<<<<< HEAD
 El caso de uso `CambiarEstadoFactura` importa directamente `CrearAsiento` del módulo de Contabilidad para registrar automáticamente el asiento contable cuando una factura se marca como pagada.
 
 **Impacto actual:**
@@ -133,8 +132,7 @@ eventBus.subscribe('FacturaPagada', async (event) => {
 `productoRepo.guardar()` y `movimientoRepo.guardar()` son llamadas secuenciales sin transacción compartida. Si la segunda falla, el stock queda actualizado sin registro de movimiento.
 
 **Mejora propuesta (v2.0):** Implementar patrón **Unit of Work** o pasar `sequelize.transaction` como contexto a los repositorios.
-=======
+
 ## 📝 Deuda Técnica
 - **Consolidación Bancaria**: Pendiente automatizar el matching de cartolas con eventos contables.
 - **Validación DTE**: Mejorar la integración con validadores XML del SII.
->>>>>>> rescate-arquitectura

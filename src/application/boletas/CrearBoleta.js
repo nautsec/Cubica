@@ -74,6 +74,12 @@ export class CrearBoleta {
     const empresa = await this.empresaRepo.obtener();
     DteValidator.validar(boleta, empresa);
 
-    return this.repo.guardar(boleta);
+    const boletaGuardada = await this.repo.guardar(boleta);
+    
+    // Notificar integración contable
+    const { eventBus } = await import('../../infrastructure/events/EventBus.js');
+    await eventBus.publish('BOLETA_EMITIDA', boletaGuardada);
+
+    return boletaGuardada;
   }
 }

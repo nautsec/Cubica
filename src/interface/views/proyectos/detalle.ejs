@@ -32,8 +32,7 @@
                             <div class="proyecto-resumen__card">
                                 <span class="proyecto-resumen__label">Presupuesto</span>
                                 <span class="proyecto-resumen__value">
-                                    $<%= Number(proyecto.presupuesto).toLocaleString('es-CL', { minimumFractionDigits: 0
-                                        }) %>
+                                    <%= formatCurrency(proyecto.presupuesto) %>
                                 </span>
                             </div>
                             <div class="proyecto-resumen__card">
@@ -57,36 +56,32 @@
                                 <div class="proyecto-resumen__card">
                                     <span class="proyecto-resumen__label">Facturado</span>
                                     <span class="proyecto-resumen__value">
-                                        $<%= financiero.montoFacturado.toLocaleString('es-CL', { minimumFractionDigits:
-                                            0 }) %>
+                                        <%= formatCurrency(financiero.montoFacturado) %>
                                     </span>
                                 </div>
                                 <div class="proyecto-resumen__card">
                                     <span class="proyecto-resumen__label">Costo mano de obra</span>
                                     <span class="proyecto-resumen__value">
-                                        $<%= financiero.costoManoObra.toLocaleString('es-CL', { minimumFractionDigits: 0
-                                            }) %>
+                                        <%= formatCurrency(financiero.costoManoObra) %>
                                     </span>
                                 </div>
                                 <div class="proyecto-resumen__card">
                                     <span class="proyecto-resumen__label">Gastos vinculados</span>
                                     <span class="proyecto-resumen__value">
-                                        $<%= financiero.costoGastos.toLocaleString('es-CL', { minimumFractionDigits: 0
-                                            }) %>
+                                        <%= formatCurrency(financiero.costoGastos) %>
                                     </span>
                                 </div>
                                 <div class="proyecto-resumen__card">
                                     <span class="proyecto-resumen__label">Costo real total</span>
                                     <span class="proyecto-resumen__value">
-                                        $<%= financiero.costoReal.toLocaleString('es-CL', { minimumFractionDigits: 0 })
-                                            %>
+                                        <%= formatCurrency(financiero.costoReal) %>
                                     </span>
                                 </div>
                                 <div class="proyecto-resumen__card">
                                     <span class="proyecto-resumen__label">Saldo disponible</span>
                                     <span class="proyecto-resumen__value"
                                         style="color: <%= financiero.saldo >= 0 ? 'var(--color-success, #16a34a)' : 'var(--color-danger, #dc2626)' %>">
-                                        $<%= financiero.saldo.toLocaleString('es-CL', { minimumFractionDigits: 0 }) %>
+                                        <%= formatCurrency(financiero.saldo) %>
                                     </span>
                                 </div>
                             </div>
@@ -131,8 +126,8 @@
                                                             <td class="data-table__td">
                                                                 <%= f.estado %>
                                                             </td>
-                                                            <td class="data-table__td data-table__td--right">
-                                                                $<%= f.totalFormateado %>
+                                                            <td class="data-table__td data-table__td--right data-table__td--mono">
+                                                                <%= formatCurrency(f.total) %>
                                                             </td>
                                                         </tr>
                                                         <% }) %>
@@ -155,8 +150,8 @@
                                                                 <option value="">Seleccionar factura…</option>
                                                                 <% facturasDisponibles.forEach(f=> { %>
                                                                     <option value="<%= f.id %>">
-                                                                        <%= f.numero %> — <%= f.clienteNombre %> ($<%=
-                                                                                    f.totalFormateado %>)
+                                                                        <%= f.numero %> — <%= f.clienteNombre %> (<%=
+                                                                                    formatCurrency(f.total) %>)
                                                                     </option>
                                                                     <% }) %>
                                                             </select>
@@ -200,13 +195,11 @@
                                             </dd>
                                             <dt class="detail-list__term">Fecha inicio</dt>
                                             <dd class="detail-list__desc">
-                                                <%= proyecto.fechaInicio ? new
-                                                    Date(proyecto.fechaInicio).toLocaleDateString('es-CL') : '—' %>
+                                                <%= formatDate(proyecto.fechaInicio) %>
                                             </dd>
                                             <dt class="detail-list__term">Fecha fin</dt>
                                             <dd class="detail-list__desc">
-                                                <%= proyecto.fechaFin ? new
-                                                    Date(proyecto.fechaFin).toLocaleDateString('es-CL') : '—' %>
+                                                <%= formatDate(proyecto.fechaFin) %>
                                             </dd>
                                             <% if (proyecto.cuentaContableId) { %>
                                                 <dt class="detail-list__term">Cuenta contable ID</dt>
@@ -291,9 +284,7 @@
                                                                     <%= t.responsable || '—' %>
                                                                 </td>
                                                                 <td class="data-table__td">
-                                                                    <%= t.fechaVencimiento ? new
-                                                                        Date(t.fechaVencimiento).toLocaleDateString('es-CL')
-                                                                        : '—' %>
+                                                                    <%= t.fechaVencimiento ? formatDate(t.fechaVencimiento) : '—' %>
                                                                 </td>
                                                                 <td class="data-table__td data-table__td--right">
                                                                     <%= t.horasEstimadas %>

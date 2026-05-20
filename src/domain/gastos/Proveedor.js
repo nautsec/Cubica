@@ -1,3 +1,5 @@
+import { validarRut } from '../shared/validarRut.js';
+
 /**
  * Entidad de dominio: Proveedor
  * Representa a una empresa o persona natural que emite documentos de compra.
@@ -53,19 +55,6 @@ export class Proveedor {
 
   /** Valida dígito verificador del RUT chileno */
   static validarRut(rut) {
-    if (!rut || typeof rut !== 'string') return false;
-    const cleaned = rut.replace(/[.\-]/g, '').toUpperCase();
-    if (!/^\d{7,8}[0-9K]$/.test(cleaned)) return false;
-    const cuerpo = cleaned.slice(0, -1);
-    const dv = cleaned.slice(-1);
-    let suma = 0;
-    let factor = 2;
-    for (let i = cuerpo.length - 1; i >= 0; i--) {
-      suma += parseInt(cuerpo[i]) * factor;
-      factor = factor === 7 ? 2 : factor + 1;
-    }
-    const resto = 11 - (suma % 11);
-    const dvCalculado = resto === 11 ? '0' : resto === 10 ? 'K' : String(resto);
-    return dvCalculado === dv;
+    return validarRut(rut);
   }
 }

@@ -155,8 +155,10 @@
             const ivaField = document.getElementById('montoIva');
             const totalField = document.getElementById('montoTotal');
             const exento = Number(document.getElementById('montoExento').value) || 0;
+            const tasaIva = window.CUBICA_CONFIG?.TASA_IVA || 0.19;
+
             if (ivaField && !ivaField.value) {
-                const iva = Math.round(neto * 0.19);
+                const iva = Math.round(neto * tasaIva);
                 totalField.value = neto + iva + exento;
             }
         });

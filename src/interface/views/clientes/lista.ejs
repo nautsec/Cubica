@@ -11,16 +11,6 @@
                                 <h1 class="page-header__title">Clientes</h1>
                                 <span class="page-header__subtitle">Gestión del catálogo de clientes</span>
                             </div>
-                            <% if (['administracion','comercial'].includes(locals.usuario?.rol)) { %>
-                                <a href="/clientes/nuevo" class="btn btn--primary">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                        width="16" height="16">
-                                        <line x1="12" y1="5" x2="12" y2="19" />
-                                        <line x1="5" y1="12" x2="19" y2="12" />
-                                    </svg>
-                                    Nuevo cliente
-                                </a>
-                                <% } %>
                         </div>
 
                         <!-- Filtros de estado y tipo -->
@@ -62,9 +52,21 @@
                             <div class="table-card__toolbar">
                                 <input type="search" id="buscador" class="input input--search"
                                     placeholder="Buscar por código, nombre, RUT…" />
-                                <span class="table-card__count">
-                                    <%= clientes.length %> registros
-                                </span>
+                                <div class="toolbar__actions">
+                                    <% if (['administracion','comercial'].includes(locals.usuario?.rol)) { %>
+                                        <a href="/clientes/nuevo" class="btn btn--primary">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                                width="16" height="16">
+                                                <line x1="12" y1="5" x2="12" y2="19" />
+                                                <line x1="5" y1="12" x2="19" y2="12" />
+                                            </svg>
+                                            Nuevo cliente
+                                        </a>
+                                    <% } %>
+                                    <span class="table-card__count">
+                                        <%= clientes.length %> registros
+                                    </span>
+                                </div>
                             </div>
 
                             <div class="table-wrapper">
