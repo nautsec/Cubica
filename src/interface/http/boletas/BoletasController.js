@@ -12,6 +12,7 @@ import { GuardarDocumento } from '../../../application/documentos/GuardarDocumen
 import { SequelizeDocumentoRepository } from '../../../infrastructure/repositories/SequelizeDocumentoRepository.js';
 import { ListarClientes } from '../../../application/clientes/ListarClientes.js';
 import { DteValidationError } from '../../../domain/facturacion/errors/DteValidationError.js';
+import { PdfGenerator } from '../../../infrastructure/services/PdfGenerator.js';
 
 const repo = new SequelizeBoletaRepository();
 const clienteRepo = new SequelizeClienteRepository();
