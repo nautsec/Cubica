@@ -15,6 +15,8 @@
  *   emitida   → firmada y entregada al empleado
  *   pagada    → transferencia ejecutada
  */
+const IMM = 500000; // Ingreso Mínimo Mensual (2024 aprox)
+
 export class Liquidacion {
   constructor({
     id,
@@ -29,12 +31,15 @@ export class Liquidacion {
     bonoProduccion,
     bonoAsistencia,
     otrosHaberes,
+    montoGratificacion,
     // Descuentos previsionales
     tasaAfp,
     montoAfp,
     tasaSalud,
     montoSalud,
     montoImpuesto,    // Impuesto Único (puede ser 0)
+    montoAfcEmpleado,
+    montoAfcEmpleador,
     otrosDescuentos,
     // Totales
     totalHaberes,
@@ -44,6 +49,7 @@ export class Liquidacion {
     estado,
     fechaPago,
     notas,
+    documentoId,
   }) {
     this.id = id ?? null;
     this.empleadoId = empleadoId;
@@ -57,12 +63,15 @@ export class Liquidacion {
     this.bonoProduccion = Math.round(Number(bonoProduccion ?? 0));
     this.bonoAsistencia = Math.round(Number(bonoAsistencia ?? 0));
     this.otrosHaberes = Math.round(Number(otrosHaberes ?? 0));
+    this.montoGratificacion = Math.round(Number(montoGratificacion ?? 0));
     // Descuentos
     this.tasaAfp = Number(tasaAfp ?? 0.10);
     this.montoAfp = Math.round(Number(montoAfp ?? 0));
     this.tasaSalud = Number(tasaSalud ?? 0.07);
     this.montoSalud = Math.round(Number(montoSalud ?? 0));
     this.montoImpuesto = Math.round(Number(montoImpuesto ?? 0));
+    this.montoAfcEmpleado = Math.round(Number(montoAfcEmpleado ?? 0));
+    this.montoAfcEmpleador = Math.round(Number(montoAfcEmpleador ?? 0));
     this.otrosDescuentos = Math.round(Number(otrosDescuentos ?? 0));
     // Totales
     this.totalHaberes = Math.round(Number(totalHaberes ?? 0));
@@ -72,6 +81,7 @@ export class Liquidacion {
     this.estado = estado ?? 'borrador';
     this.fechaPago = fechaPago ?? null;
     this.notas = notas ?? null;
+    this.documentoId = documentoId ?? null;
   }
 
   /**
@@ -92,13 +102,39 @@ export class Liquidacion {
    * Recalcula todos los totales a partir de los campos base.
    * Retorna la misma instancia (mutación in-place) para facilitar su uso.
    */
-  recalcular() {
-    const sueldoImponible = this.sueldoProporcional + this.montoHorasExtra + this.bonoProduccion;
+  recalcular({ tipoContrato = 'indefinido' } = {}) {
+    // 1. Gratificación (Art 47/50 CT): 25% con tope de 4.75 IMM / 12 meses
+    const baseGratificacion = this.sueldoProporcional + this.montoHorasExtra + this.bonoProduccion;
+    const topeMensualGratificacion = Math.round((4.75 * IMM) / 12);
+    this.montoGratificacion = Math.min(Math.round(baseGratificacion * 0.25), topeMensualGratificacion);
 
+    // 2. Base imponible total
+    const sueldoImponible = baseGratificacion + this.montoGratificacion;
+
+    // 3. Seguro Cesantía (AFC)
+    if (tipoContrato === 'indefinido') {
+      this.montoAfcEmpleado = Math.round(sueldoImponible * 0.006);
+      this.montoAfcEmpleador = Math.round(sueldoImponible * 0.024);
+    } else if (tipoContrato === 'plazo_fijo' || tipoContrato === 'obra') {
+      this.montoAfcEmpleado = 0;
+      this.montoAfcEmpleador = Math.round(sueldoImponible * 0.03);
+    } else {
+      this.montoAfcEmpleado = 0;
+      this.montoAfcEmpleador = 0;
+    }
+
+    // 4. Totales
     this.totalHaberes = sueldoImponible + this.bonoAsistencia + this.otrosHaberes;
     this.montoAfp = Math.round(sueldoImponible * this.tasaAfp);
     this.montoSalud = Math.round(sueldoImponible * this.tasaSalud);
-    this.totalDescuentos = this.montoAfp + this.montoSalud + this.montoImpuesto + this.otrosDescuentos;
+
+    this.totalDescuentos =
+      this.montoAfp +
+      this.montoSalud +
+      this.montoImpuesto +
+      this.montoAfcEmpleado +
+      this.otrosDescuentos;
+
     this.montoLiquido = this.totalHaberes - this.totalDescuentos;
     return this;
   }

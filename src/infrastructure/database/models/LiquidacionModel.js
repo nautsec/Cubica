@@ -14,12 +14,15 @@ const LiquidacionModel = sequelize.define('Liquidacion', {
   bonoProduccion: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
   bonoAsistencia: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
   otrosHaberes: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
+  montoGratificacion: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
   // Descuentos
   tasaAfp: { type: DataTypes.DECIMAL(5, 4), allowNull: false, defaultValue: 0.1000 },
   montoAfp: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
   tasaSalud: { type: DataTypes.DECIMAL(5, 4), allowNull: false, defaultValue: 0.0700 },
   montoSalud: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
   montoImpuesto: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
+  montoAfcEmpleado: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
+  montoAfcEmpleador: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
   otrosDescuentos: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
   // Totales
   totalHaberes: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
@@ -33,6 +36,11 @@ const LiquidacionModel = sequelize.define('Liquidacion', {
   },
   fechaPago: { type: DataTypes.DATEONLY, allowNull: true },
   notas: { type: DataTypes.TEXT, allowNull: true },
+  documentoId: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    field: 'documento_id',
+  },
 }, {
   tableName: 'liquidaciones',
   timestamps: true,
