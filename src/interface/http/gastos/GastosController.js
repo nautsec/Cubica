@@ -9,11 +9,14 @@ import { CrearGasto } from '../../../application/gastos/CrearGasto.js';
 import { ImportarComprasCSV } from '../../../application/gastos/ImportarComprasCSV.js';
 import { ListarProyectos } from '../../../application/proyectos/ListarProyectos.js';
 import { ListarCuentas } from '../../../application/contabilidad/ListarCuentas.js';
+import { SequelizeConfiguracionRepository } from '../../../infrastructure/repositories/SequelizeConfiguracionRepository.js';
+import PluginRegistry from '../../../infrastructure/plugins/PluginRegistry.js';
 
 const gastoRepo = new SequelizeGastoRepository();
 const proveedorRepo = new SequelizeProveedorRepository();
 const proyectoRepo = new SequelizeProyectoRepository();
 const cuentaRepo = new SequelizeCuentaRepository();
+const configRepo = new SequelizeConfiguracionRepository();
 
 const listarGastos = new ListarGastos(gastoRepo);
 const crearGasto = new CrearGasto(gastoRepo, proyectoRepo);
@@ -56,13 +59,26 @@ export const lista = async (req, res) => {
     { neto: 0, iva: 0, total: 0 },
   );
 
+  const resumen = {
+    total: gastos.length,
+    facturas: gastos.filter(g => g.tipoDte === 33).length,
+    boletas: gastos.filter(g => g.tipoDte === 39).length,
+    otros: gastos.filter(g => ![33, 39].includes(g.tipoDte)).length
+  };
+
+  const plugin = await PluginRegistry.getPlugin(configRepo);
+
   res.render('gastos/lista', {
     title: 'Gastos',
     breadcrumb: [...BREADCRUMB_BASE, { label: 'Listado', href: '/gastos' }],
     extraCss: EXTRA_CSS,
     gastos,
     totales,
+    resumen,
     filtros: { periodo, rutProveedor, categoria, tipoDte, origen },
+    filtroTipoDte: tipoDte ?? '',
+    pluginActivo: !!plugin,
+    pluginNombre: plugin?.getNombre() ?? null,
   });
 };
 

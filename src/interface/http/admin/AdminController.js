@@ -123,23 +123,65 @@ export const guardarEmpresa = async (req, res) => {
 
 export const configuracion = async (_req, res) => {
   const claves = await obtenerConfiguracion.ejecutar();
+
+  // Extraer configuración del plugin para facilitar la edición en la vista
+  const pluginActive = claves.find(c => c.clave === 'billing_plugin_active')?.valor || '';
+  const pluginConfigRaw = claves.find(c => c.clave === 'billing_plugin_config')?.valor || '{}';
+  let pluginOptions = {};
+  try {
+    pluginOptions = JSON.parse(pluginConfigRaw);
+  } catch (e) {
+    console.error('Error parsing billing_plugin_config:', e);
+  }
+
   res.render('admin/configuracion', {
     title: 'Configuración Global',
     breadcrumb: [...BREADCRUMB_BASE, { label: 'Configuración', href: '/admin/configuracion' }],
     claves,
+    pluginActive,
+    pluginOptions,
     exito: false,
   });
 };
 
 export const guardarConfiguracion = async (req, res) => {
-  const cambios = req.body ?? {};
+  const cambios = { ...req.body } ?? {};
+
+  // Si vienen campos específicos de plugin_config, agruparlos en un JSON
+  if (cambios.plugin_apiKey || cambios.plugin_baseUrl || cambios.plugin_authKey) {
+    const config = {
+      apiKey: cambios.plugin_apiKey,
+      baseUrl: cambios.plugin_baseUrl,
+      authKey: cambios.plugin_authKey,
+    };
+    cambios.billing_plugin_config = JSON.stringify(config);
+    
+    // Eliminar campos temporales para no guardarlos individualmente
+    delete cambios.plugin_apiKey;
+    delete cambios.plugin_baseUrl;
+    delete cambios.plugin_authKey;
+  }
+
   await actualizarConfiguracion.ejecutar(cambios);
 
   const claves = await obtenerConfiguracion.ejecutar();
+  
+  // Repetir extracción para la renderización post-guardado
+  const pluginActive = claves.find(c => c.clave === 'billing_plugin_active')?.valor || '';
+  const pluginConfigRaw = claves.find(c => c.clave === 'billing_plugin_config')?.valor || '{}';
+  let pluginOptions = {};
+  try {
+    pluginOptions = JSON.parse(pluginConfigRaw);
+  } catch (e) {
+    console.error('Error parsing billing_plugin_config:', e);
+  }
+
   res.render('admin/configuracion', {
     title: 'Configuración Global',
     breadcrumb: [...BREADCRUMB_BASE, { label: 'Configuración', href: '/admin/configuracion' }],
     claves,
+    pluginActive,
+    pluginOptions,
     exito: true,
   });
 };

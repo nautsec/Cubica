@@ -12,28 +12,49 @@
                                 <span class="page-header__subtitle">Compras y documentos recibidos</span>
                             </div>
                             <div class="page-header__actions">
+                                <% if (pluginActivo) { %>
+                                    <button class="btn btn--ghost" onclick="alert('Sincronizando con <%= pluginNombre %>...')">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                                            <path d="M21 2v6h-6M3 12a9 9 0 0115-6.7L21 8M3 22v-6h6M21 12a9 9 0 01-15 6.7L3 16" />
+                                        </svg>
+                                        Sincronizar con SII
+                                    </button>
+                                <% } %>
                                 <a href="/gastos/importar" class="btn btn--ghost">↑ Importar CSV SII</a>
                                 <a href="/gastos/nuevo" class="btn btn--primary">+ Registrar gasto</a>
                             </div>
                         </div>
 
+                        <!-- Resumen de estados -->
+                        <div class="status-bar">
+                            <a href="/gastos"
+                                class="status-bar__item <%= filtroTipoDte === '' ? 'status-bar__item--active' : '' %>">
+                                Todos <span class="badge">
+                                    <%= resumen.total %>
+                                </span>
+                            </a>
+                            <a href="/gastos?tipoDte=33"
+                                class="status-bar__item <%= filtroTipoDte === '33' ? 'status-bar__item--active' : '' %>">
+                                Facturas (33) <span class="badge badge--blue">
+                                    <%= resumen.facturas %>
+                                </span>
+                            </a>
+                            <a href="/gastos?tipoDte=39"
+                                class="status-bar__item <%= filtroTipoDte === '39' ? 'status-bar__item--active' : '' %>">
+                                Boletas (39) <span class="badge badge--green">
+                                    <%= resumen.boletas %>
+                                </span>
+                            </a>
+                            <a href="/gastos?tipoDte=otros"
+                                class="status-bar__item <%= filtroTipoDte === 'otros' ? 'status-bar__item--active' : '' %>">
+                                Otros <span class="badge">
+                                    <%= resumen.otros %>
+                                </span>
+                            </a>
+                        </div>
+
                         <!-- Totales del período -->
                         <div class="metrics-grid">
-                            <div class="metric-card metric-card--blue">
-                                <div class="metric-card__icon">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"></path>
-                                        <polyline points="14 2 14 8 20 8"></polyline>
-                                        <line x1="16" y1="13" x2="8" y2="13"></line>
-                                        <line x1="16" y1="17" x2="8" y2="17"></line>
-                                        <polyline points="10 9 9 9 8 9"></polyline>
-                                    </svg>
-                                </div>
-                                <div>
-                                    <p class="metric-card__label">Documentos</p>
-                                    <p class="metric-card__value"><%= gastos.length %></p>
-                                </div>
-                            </div>
                             <div class="metric-card">
                                 <div>
                                     <p class="metric-card__label">Neto total</p>
@@ -60,33 +81,18 @@
                             </div>
                         </div>
 
-                        <!-- Filtros -->
+                        <!-- Tabla de gastos -->
                         <div class="table-card">
-                            <form method="GET" action="/gastos" class="table-card__toolbar">
-                                <div class="filtros-grid">
-                                    <div class="form-group">
-                                        <input class="input input--search" type="text" name="periodo"
-                                            placeholder="Período (AAAAMM)" maxlength="6" value="<%= filtros.periodo ?? '' %>" />
-                                    </div>
-                                    <div class="form-group">
-                                        <input class="input input--search" type="text" name="rutProveedor"
-                                            placeholder="RUT proveedor" value="<%= filtros.rutProveedor ?? '' %>" />
-                                    </div>
-                                    <div class="form-group">
-                                        <select class="input input--select" name="tipoDte">
-                                            <option value="">Tipo DTE</option>
-                                            <option value="33" <%=filtros.tipoDte=='33' ? 'selected' : '' %>>33 - Factura</option>
-                                            <option value="46" <%=filtros.tipoDte=='46' ? 'selected' : '' %>>46 - Liquidación</option>
-                                            <option value="56" <%=filtros.tipoDte=='56' ? 'selected' : '' %>>56 - Nota Débito</option>
-                                            <option value="61" <%=filtros.tipoDte=='61' ? 'selected' : '' %>>61 - Nota Crédito</option>
-                                        </select>
-                                    </div>
-                                    <button type="submit" class="btn btn--ghost">Filtrar</button>
-                                </div>
-                            </form>
+                            <div class="table-card__toolbar">
+                                <input type="search" id="buscador" class="input input--search"
+                                    placeholder="Buscar por proveedor, RUT, folio…" />
+                                <span class="table-card__count">
+                                    <%= gastos.length %> registros
+                                </span>
+                            </div>
 
                             <div class="table-wrapper">
-                                <table class="data-table">
+                                <table class="data-table" id="tablaGastos">
                                     <thead>
                                         <tr>
                                             <th class="data-table__th">Proveedor / Detalle</th>
@@ -108,7 +114,7 @@
                                             </tr>
                                             <% } %>
                                                 <% gastos.forEach(g=> { %>
-                                                    <tr class="data-table__row">
+                                                    <tr class="data-table__row" data-search="<%= g.nombreProveedor.toLowerCase() %> <%= g.rutProveedor.toLowerCase() %> <%= g.folio %>">
                                                         <td class="data-table__td">
                                                             <div class="data-table__main-text"><%= g.nombreProveedor %></div>
                                                             <% if (g.categoria) { %>
@@ -163,6 +169,7 @@
                     </main>
             </div>
 
+    <script type="module" src="/js/gastos/lista.js" defer></script>
     <script type="module">
         document.querySelectorAll('.btn-eliminar').forEach(btn => {
             btn?.addEventListener('click', () => {

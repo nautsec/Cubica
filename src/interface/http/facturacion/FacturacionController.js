@@ -15,6 +15,8 @@ import { ListarClientes } from '../../../application/clientes/ListarClientes.js'
 import { PdfGenerator } from '../../../infrastructure/services/PdfGenerator.js';
 import { GuardarDocumento } from '../../../application/documentos/GuardarDocumento.js';
 import { SequelizeDocumentoRepository } from '../../../infrastructure/repositories/SequelizeDocumentoRepository.js';
+import { SequelizeConfiguracionRepository } from '../../../infrastructure/repositories/SequelizeConfiguracionRepository.js';
+import PluginRegistry from '../../../infrastructure/plugins/PluginRegistry.js';
 
 import { DteValidationError } from '../../../domain/facturacion/errors/DteValidationError.js';
 
@@ -22,6 +24,7 @@ const repo = new SequelizeFacturaRepository();
 const clienteRepo = new SequelizeClienteRepository();
 const plantillaRepo = new SequelizePlantillaRepository();
 const empresaRepo = new SequelizeEmpresaRepository();
+const configRepo = new SequelizeConfiguracionRepository();
 const obtenerEmpresa = new ObtenerEmpresa(empresaRepo);
 const guardarDocumento = new GuardarDocumento(new SequelizeDocumentoRepository());
 const listarFacturas = new ListarFacturas(repo);
@@ -49,12 +52,16 @@ export const lista = async (req, res) => {
     totalFormateado: f.calcularTotal().toLocaleString('es-CL', { minimumFractionDigits: 0, maximumFractionDigits: 0 }),
   }));
 
+  const plugin = await PluginRegistry.getPlugin(configRepo);
+
   res.render('facturacion/lista', {
     title: 'Facturas',
     breadcrumb: [...BREADCRUMB_BASE, { label: 'Listado', href: '/facturacion' }],
     facturas: facturasVm,
     resumen,
     filtroEstado: estado ?? '',
+    pluginActivo: !!plugin,
+    pluginNombre: plugin?.getNombre() ?? null,
   });
 };
 
