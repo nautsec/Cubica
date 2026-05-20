@@ -101,6 +101,13 @@ function resolveActiveNavigation(pathname) {
 app.use(async (req, res, next) => {
   res.locals.usuario = null;
   res.locals.breadcrumb = [];
+  res.locals.formatCurrency = (value) => {
+    return new Intl.NumberFormat('es-CL', {
+      style: 'currency',
+      currency: 'CLP',
+      minimumFractionDigits: 0,
+    }).format(value || 0);
+  };
   const { activeSection, activeSubsection } = resolveActiveNavigation(req.path);
   res.locals.activeSection = activeSection;
   res.locals.activeSubsection = activeSubsection;
