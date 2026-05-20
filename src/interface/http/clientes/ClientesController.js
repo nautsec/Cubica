@@ -496,8 +496,3 @@ export const imprimirCotizacion = async (req, res) => {
     );
   }
 };
-(
-      `<pre style="font-family:monospace;color:red;padding:1rem">Error al generar la impresión:\n${err.message}</pre>`
-    );
-  }
-};
