@@ -31,7 +31,6 @@ const EmpleadoModel = sequelize.define('Empleado', {
   direccion: { type: DataTypes.STRING(250), allowNull: true },
   comunaResidencia: { type: DataTypes.STRING(100), allowNull: true },
   // Previsión AFP
-  afp: { type: DataTypes.STRING(80), allowNull: true }, // DEPRECADO: usar afp_id
   afpId: {
     type: DataTypes.INTEGER,
     allowNull: true,
@@ -39,7 +38,6 @@ const EmpleadoModel = sequelize.define('Empleado', {
   },
   tasaAfp: { type: DataTypes.DECIMAL(5, 4), allowNull: false, defaultValue: 0.1000 },
   // Previsión Salud
-  previsionSalud: { type: DataTypes.STRING(80), allowNull: true, defaultValue: 'Fonasa' }, // DEPRECADO
   tipoPrevision: {
     type: DataTypes.ENUM('fonasa', 'isapre'),
     allowNull: false,

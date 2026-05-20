@@ -15,6 +15,11 @@ import EmpleadoModel from './EmpleadoModel.js';
 import AsistenciaModel from './AsistenciaModel.js';
 import LiquidacionModel from './LiquidacionModel.js';
 
+import AfpModel from './AfpModel.js';
+import IsapreModel from './IsapreModel.js';
+import HistorialLaboralModel from './HistorialLaboralModel.js';
+import DocumentoGeneradoModel from './DocumentoGeneradoModel.js';
+
 AsientoContableModel.hasMany(LineaAsientoModel, {
   foreignKey: 'asientoId',
   as: 'lineas',
@@ -52,21 +57,18 @@ TareaModel.belongsTo(ProyectoModel, {
 ProyectoModel.belongsTo(CuentaContableModel, {
   foreignKey: 'cuentaContableId',
   as: 'cuentaContable',
-  constraints: false, // FK lógica; la columna ya existe en la tabla
 });
 
 // ── Gasto → CuentaContable ──────────────────────────────────────────────────
 GastoModel.belongsTo(CuentaContableModel, {
   foreignKey: 'cuentaContableId',
   as: 'cuentaContable',
-  constraints: false,
 });
 
 // ── Gasto → Proveedor ───────────────────────────────────────────────────────
 GastoModel.belongsTo(ProveedorModel, {
   foreignKey: 'proveedorId',
   as: 'proveedor',
-  constraints: false,
 });
 
 ProveedorModel.hasMany(GastoModel, {
@@ -110,6 +112,18 @@ AsistenciaModel.belongsTo(EmpleadoModel, {
   as: 'empleado',
 });
 
+// ── Empleado → HistorialLaboral ─────────────────────────────────────────────
+EmpleadoModel.hasMany(HistorialLaboralModel, {
+  foreignKey: 'empleadoId',
+  as: 'historialLaboral',
+  onDelete: 'CASCADE',
+});
+
+HistorialLaboralModel.belongsTo(EmpleadoModel, {
+  foreignKey: 'empleadoId',
+  as: 'empleado',
+});
+
 // ── Empleado → Liquidacion ──────────────────────────────────────────────────
 EmpleadoModel.hasMany(LiquidacionModel, {
   foreignKey: 'empleadoId',
@@ -122,12 +136,16 @@ LiquidacionModel.belongsTo(EmpleadoModel, {
   as: 'empleado',
 });
 
+// ── Liquidacion → DocumentoGenerado ─────────────────────────────────────────
+LiquidacionModel.belongsTo(DocumentoGeneradoModel, {
+  foreignKey: 'documento_id',
+  as: 'documento',
+});
+
 // ── Empleado → AFP (Previsión) ─────────────────────────────────────────────
-import AfpModel from './AfpModel.js';
 EmpleadoModel.belongsTo(AfpModel, {
   foreignKey: 'afp_id',
   as: 'afpRelacion',
-  constraints: false,
 });
 
 AfpModel.hasMany(EmpleadoModel, {
@@ -136,15 +154,14 @@ AfpModel.hasMany(EmpleadoModel, {
 });
 
 // ── Empleado → Isapre (Previsión Salud) ─────────────────────────────────────
-import IsapreModel from './IsapreModel.js';
 EmpleadoModel.belongsTo(IsapreModel, {
   foreignKey: 'isapre_id',
   as: 'isapreRelacion',
-  constraints: false,
 });
 
 IsapreModel.hasMany(EmpleadoModel, {
   foreignKey: 'isapre_id',
   as: 'empleados',
 });
+
 

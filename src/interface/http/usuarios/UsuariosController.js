@@ -1,16 +1,31 @@
 import UsuarioModel from '../../../infrastructure/database/models/UsuarioModel.js';
 import bcrypt from 'bcrypt';
 
-export async function lista(_req, res) {
+export async function lista(req, res) {
+  const { activo } = req.query;
+  const where = {};
+  if (activo === 'true') where.activo = true;
+  if (activo === 'false') where.activo = false;
+
   const usuarios = await UsuarioModel.findAll({
+    where,
     attributes: ['id', 'nombre', 'email', 'rol', 'activo', 'ultimoAcceso'],
     order: [['nombre', 'ASC']],
   });
+
+  const allUsuarios = await UsuarioModel.findAll({ attributes: ['activo'] });
+  const resumen = {
+    total: allUsuarios.length,
+    activos: allUsuarios.filter(u => u.activo).length,
+    inactivos: allUsuarios.filter(u => !u.activo).length
+  };
 
   res.render('usuarios/lista', {
     title: 'Usuarios',
     breadcrumb: [{ label: 'Usuarios', href: '/usuarios' }],
     usuarios,
+    resumen,
+    filtroActivo: activo ?? '',
   });
 }
 

@@ -44,12 +44,10 @@ export class Empleado {
     direccion,
     comunaResidencia,
     // Previsión AFP
-    afp, // DEPRECADO: nombre como STRING
     afpId,
     afpRelacion, // Objeto Afp cargado desde relación Sequelize
     tasaAfp,
     // Previsión Salud
-    previsionSalud, // DEPRECADO: nombre como STRING
     tipoPrevision,
     isapreId,
     isapreRelacion, // Objeto Isapre cargado desde relación
@@ -86,12 +84,10 @@ export class Empleado {
     this.direccion = direccion ?? null;
     this.comunaResidencia = comunaResidencia ?? null;
     // Previsión AFP
-    this.afp = afp ?? null; // DEPRECADO
     this.afpId = afpId ?? null;
     this.afpRelacion = afpRelacion ?? null; // Objeto Afp
     this.tasaAfp = Number(tasaAfp ?? TASA_AFP_LEGAL);
     // Previsión Salud
-    this.previsionSalud = previsionSalud ?? 'Fonasa'; // DEPRECADO
     this.tipoPrevision = tipoPrevision ?? 'fonasa';
     this.isapreId = isapreId ?? null;
     this.isapreRelacion = isapreRelacion ?? null; // Objeto Isapre

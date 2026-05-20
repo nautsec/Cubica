@@ -29,19 +29,18 @@
                             <% } %>
 
                                 <form method="POST" action="/rrhh/<%= empleado.id %>/asistencia/registrar"
-                                    class="form-card">
+                                    class="card">
 
                                     <div class="form-grid form-grid--2">
                                         <div class="form-group">
-                                            <label class="form-label form-label--required" for="fecha">Fecha</label>
-                                            <input type="date" id="fecha" name="fecha" class="form-input" required
+                                            <label class="form-label" for="fecha">Fecha <span class="form-label__req">*</span></label>
+                                            <input type="date" id="fecha" name="fecha" class="input" required
                                                 value="<%= new Date().toISOString().slice(0,10) %>">
                                         </div>
 
                                         <div class="form-group">
-                                            <label class="form-label form-label--required" for="tipo">Tipo de
-                                                asistencia</label>
-                                            <select id="tipo" name="tipo" class="form-select" required>
+                                            <label class="form-label" for="tipo">Tipo de asistencia <span class="form-label__req">*</span></label>
+                                            <select id="tipo" name="tipo" class="input input--select" required>
                                                 <option value="presente">Presente (día hábil)</option>
                                                 <option value="ausente">Ausente</option>
                                                 <option value="licencia_medica">Licencia médica</option>
@@ -61,7 +60,7 @@
 
                                         <div class="form-group">
                                             <label class="form-label" for="horasExtra">Horas extra</label>
-                                            <input type="number" id="horasExtra" name="horasExtra" class="form-input"
+                                            <input type="number" id="horasExtra" name="horasExtra" class="input"
                                                 min="0" max="24" value="0">
                                             <span class="form-hint">Horas extra trabajadas ese día (recargo 50% CT art.
                                                 32)</span>
@@ -69,15 +68,15 @@
 
                                         <div class="form-group">
                                             <label class="form-label" for="observaciones">Observaciones</label>
-                                            <textarea id="observaciones" name="observaciones" class="form-textarea"
-                                                rows="3" maxlength="500"></textarea>
+                                            <textarea id="observaciones" name="observaciones" class="input"
+                                                rows="3" maxlength="500" style="height: auto;"></textarea>
                                         </div>
                                     </div>
 
                                     <div class="form-actions">
+                                        <button type="submit" class="btn btn--primary">Guardar registro</button>
                                         <a href="/rrhh/<%= empleado.id %>/asistencia"
                                             class="btn btn--ghost">Cancelar</a>
-                                        <button type="submit" class="btn btn--primary">Guardar registro</button>
                                     </div>
                                 </form>
 

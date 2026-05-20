@@ -13,22 +13,48 @@
                             </div>
                             <div>
                                 <a href="/usuarios/nuevo" class="btn btn--primary">
-                                    <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M12 5v14M5 12h14"/>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                                        <line x1="12" y1="5" x2="12" y2="19" />
+                                        <line x1="5" y1="12" x2="19" y2="12" />
                                     </svg>
                                     Nuevo Usuario
                                 </a>
                             </div>
                         </div>
 
+                        <!-- Resumen de estados -->
+                        <div class="status-bar">
+                            <a href="/usuarios"
+                                class="status-bar__item <%= filtroActivo === '' ? 'status-bar__item--active' : '' %>">
+                                Todos <span class="badge">
+                                    <%= resumen.total %>
+                                </span>
+                            </a>
+                            <a href="/usuarios?activo=true"
+                                class="status-bar__item <%= filtroActivo === 'true' ? 'status-bar__item--active' : '' %>">
+                                Activos <span class="badge badge--green">
+                                    <%= resumen.activos %>
+                                </span>
+                            </a>
+                            <a href="/usuarios?activo=false"
+                                class="status-bar__item <%= filtroActivo === 'false' ? 'status-bar__item--active' : '' %>">
+                                Inactivos <span class="badge badge--red">
+                                    <%= resumen.inactivos %>
+                                </span>
+                            </a>
+                        </div>
+
                         <div class="table-card">
                             <div class="table-card__toolbar">
+                                <input type="search" id="buscador" class="input input--search"
+                                    placeholder="Buscar por nombre, email, rol…" />
                                 <span class="table-card__count">
-                                    <%= usuarios.length %> usuario<%= usuarios.length !==1 ? 's' : '' %>
+                                    <%= usuarios.length %> registros
                                 </span>
                             </div>
+
                             <div class="table-wrapper">
-                                <table class="data-table">
+                                <table class="data-table" id="tablaUsuarios">
                                     <thead>
                                         <tr>
                                             <th class="data-table__th">Nombre</th>
@@ -40,8 +66,13 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <% usuarios.forEach(u=> { %>
+                                        <% if (usuarios.length===0) { %>
                                             <tr>
+                                                <td colspan="6" class="data-table__empty">No se encontraron usuarios.</td>
+                                            </tr>
+                                            <% } %>
+                                        <% usuarios.forEach(u=> { %>
+                                            <tr class="data-table__row" data-search="<%= u.nombre.toLowerCase() %> <%= u.email.toLowerCase() %> <%= u.rol.toLowerCase() %>">
                                                 <td class="data-table__td">
                                                     <%= u.nombre %>
                                                 </td>
@@ -61,9 +92,9 @@
                                                 </td>
                                                 <td class="data-table__td">
                                                     <% if (u.activo) { %>
-                                                        <span class="badge badge--green">Activo</span>
+                                                        <span class="status-badge status-badge--pagado">Activo</span>
                                                         <% } else { %>
-                                                            <span class="badge badge--red">Inactivo</span>
+                                                            <span class="status-badge status-badge--anulado">Inactivo</span>
                                                             <% } %>
                                                 </td>
                                                 <td class="data-table__td">
@@ -74,15 +105,15 @@
                                                                 <% } %>
                                                 </td>
                                                 <td class="data-table__td data-table__td--actions">
-                                                    <a href="/usuarios/<%= u.id %>/editar" class="btn-icon btn-icon--edit" title="Editar">
-                                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <a href="/usuarios/<%= u.id %>/editar" class="btn-icon" title="Editar">
+                                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
                                                             <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
                                                             <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
                                                         </svg>
                                                     </a>
                                                     <form action="/usuarios/<%= u.id %>/eliminar" method="POST" class="form-inline" data-confirm-message="¿Eliminar usuario <%= u.nombre %>?">
-                                                        <button type="submit" class="btn-icon btn-icon--delete" title="Eliminar">
-                                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <button type="submit" class="btn-icon" title="Eliminar">
+                                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
                                                                 <polyline points="3 6 5 6 21 6"/>
                                                                 <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
                                                                 <line x1="10" y1="11" x2="10" y2="17"/>
@@ -100,16 +131,17 @@
 
                     </main>
             </div>
-    <script>
-        document.querySelectorAll('form[data-confirm-message]').forEach((form) => {
-            form.addEventListener('submit', (event) => {
-                const message = form.getAttribute('data-confirm-message');
-                if (message && !window.confirm(message)) {
-                    event.preventDefault();
-                }
-            });
-        });
-    </script>
+            <script type="module" src="/js/usuarios/lista.js" defer></script>
+            <script>
+                document.querySelectorAll('form[data-confirm-message]').forEach((form) => {
+                    form.addEventListener('submit', (event) => {
+                        const message = form.getAttribute('data-confirm-message');
+                        if (message && !window.confirm(message)) {
+                            event.preventDefault();
+                        }
+                    });
+                });
+            </script>
     </body>
 
     </html>

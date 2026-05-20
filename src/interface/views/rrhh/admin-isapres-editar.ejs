@@ -52,10 +52,10 @@
                                     <% } %>
 
                                         <form action="/rrhh/admin/isapres/<%= isapre.id %>" method="POST"
-                                            class="form-card" id="formIsapre">
+                                            class="card" id="formIsapre">
 
-                                            <div class="form-card__section">
-                                                <h2 class="form-card__section-title">Información Básica</h2>
+                                            <div class="form-section">
+                                                <h2 class="form-section-title">Información Básica</h2>
                                                 <div class="form-grid form-grid--2">
                                                     <div class="form-group">
                                                         <label class="form-label" for="codigo">Código Isapre <span
@@ -77,8 +77,8 @@
                                                 </div>
                                             </div>
 
-                                            <div class="form-card__section">
-                                                <h2 class="form-card__section-title">Estado</h2>
+                                            <div class="form-section m-t-6">
+                                                <h2 class="form-section-title">Estado</h2>
                                                 <div class="form-grid form-grid--2">
                                                     <div class="form-group">
                                                         <label class="form-label" for="estado">Estado <span
@@ -96,34 +96,27 @@
                                                 </div>
                                             </div>
 
-                                            <div class="form-card__section">
-                                                <h2 class="form-card__section-title">Información del Registro</h2>
+                                            <div class="form-section m-t-6">
+                                                <h2 class="form-section-title">Información del Registro</h2>
                                                 <div class="form-grid form-grid--3">
                                                     <div class="form-group">
                                                         <label class="form-label">ID del Sistema</label>
-                                                        <div class="input input--readonly">
-                                                            <%= isapre.id %>
-                                                        </div>
+                                                        <input type="text" class="input" readonly value="<%= isapre.id %>" />
                                                     </div>
 
                                                     <div class="form-group">
                                                         <label class="form-label">Empleados Afiliados</label>
-                                                        <div class="input input--readonly">
-                                                            <%= totalEmpleados %> (<%= empleadosActivos %> activos)
-                                                        </div>
+                                                        <input type="text" class="input" readonly value="<%= totalEmpleados %> (<%= empleadosActivos %> activos)" />
                                                     </div>
 
                                                     <div class="form-group">
                                                         <label class="form-label">Fecha Creación</label>
-                                                        <div class="input input--readonly">
-                                                            <%= new Date(isapre.createdAt).toLocaleDateString('es-CL', {
-                                                                year: 'numeric' , month: 'short' , day: 'numeric' }) %>
-                                                        </div>
+                                                        <input type="text" class="input" readonly value="<%= new Date(isapre.createdAt).toLocaleDateString('es-CL', { year: 'numeric' , month: 'short' , day: 'numeric' }) %>" />
                                                     </div>
                                                 </div>
                                             </div>
 
-                                            <div class="alert alert--info">
+                                            <div class="alert alert--info m-t-6">
                                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                                     stroke-width="2" width="16" height="16">
                                                     <circle cx="12" cy="12" r="10" />
@@ -135,15 +128,14 @@
                                                     nivel de Isapre.</p>
                                             </div>
 
-                                            <div class="form-card__actions">
-                                                <a href="/rrhh/admin/isapres" class="btn btn--ghost">Cancelar</a>
+                                            <div class="form-actions">
+                                                <button type="submit" class="btn btn--primary">Guardar Cambios</button>
                                                 <% if (empleadosActivos> 0 && isapre.estado === 'activa') { %>
                                                     <button type="button" class="btn btn--danger" id="btnDesactivar">
                                                         Desactivar Isapre
                                                     </button>
                                                     <% } %>
-                                                        <button type="submit" class="btn btn--primary">Guardar
-                                                            Cambios</button>
+                                                <a href="/rrhh/admin/isapres" class="btn btn--ghost">Cancelar</a>
                                             </div>
 
                                         </form>

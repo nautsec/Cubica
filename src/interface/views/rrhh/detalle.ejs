@@ -25,7 +25,7 @@
                         <div class="rrhh-detalle">
 
                             <!-- Ficha principal -->
-                            <div class="detail-card">
+                            <div class="card">
                                 <div class="detail-card__header">
                                     <div class="rrhh-avatar">
                                         <%= empleado.nombre.charAt(0).toUpperCase() %>
@@ -47,50 +47,50 @@
                                     </div>
                                 </div>
 
-                                <div class="detail-card__grid">
-                                    <div class="detail-card__field">
-                                        <span class="detail-card__label">Código</span>
-                                        <span class="detail-card__value detail-card__value--mono">
+                                <div class="form-grid form-grid--2">
+                                    <div class="info-item">
+                                        <span class="info-item__label">Código</span>
+                                        <span class="info-item__value data-table__td--mono">
                                             <%= empleado.codigo || '—' %>
                                         </span>
                                     </div>
-                                    <div class="detail-card__field">
-                                        <span class="detail-card__label">Email</span>
-                                        <span class="detail-card__value"><a href="mailto:<%= empleado.email %>"
+                                    <div class="info-item">
+                                        <span class="info-item__label">Email</span>
+                                        <span class="info-item__value"><a href="mailto:<%= empleado.email %>"
                                                 class="link">
                                                 <%= empleado.email %>
                                             </a></span>
                                     </div>
-                                    <div class="detail-card__field">
-                                        <span class="detail-card__label">Teléfono</span>
-                                        <span class="detail-card__value">
+                                    <div class="info-item">
+                                        <span class="info-item__label">Teléfono</span>
+                                        <span class="info-item__value">
                                             <%= empleado.telefono || '—' %>
                                         </span>
                                     </div>
-                                    <div class="detail-card__field">
-                                        <span class="detail-card__label">Departamento</span>
-                                        <span class="detail-card__value">
+                                    <div class="info-item">
+                                        <span class="info-item__label">Departamento</span>
+                                        <span class="info-item__value">
                                             <%= empleado.departamento %>
                                         </span>
                                     </div>
-                                    <div class="detail-card__field">
-                                        <span class="detail-card__label">Tipo de contrato</span>
+                                    <div class="info-item">
+                                        <span class="info-item__label">Tipo de contrato</span>
                                         <span
-                                            class="detail-card__value rrhh-contrato rrhh-contrato--<%= empleado.tipoContrato.replace('_', '-') %>">
+                                            class="info-item__value rrhh-contrato rrhh-contrato--<%= empleado.tipoContrato.replace('_', '-') %>">
                                             <%= empleado.tipoContrato==='indefinido' ? 'Indefinido' :
                                                 empleado.tipoContrato==='plazo_fijo' ? 'Plazo fijo' : 'Honorarios' %>
                                         </span>
                                     </div>
-                                    <div class="detail-card__field">
-                                        <span class="detail-card__label">Fecha de ingreso</span>
-                                        <span class="detail-card__value">
+                                    <div class="info-item">
+                                        <span class="info-item__label">Fecha de ingreso</span>
+                                        <span class="info-item__value">
                                             <%= new Date(empleado.fechaIngreso).toLocaleDateString('es-CL') %>
                                         </span>
                                     </div>
                                     <% if (empleado.fechaSalida) { %>
-                                        <div class="detail-card__field">
-                                            <span class="detail-card__label">Fecha de salida</span>
-                                            <span class="detail-card__value">
+                                        <div class="info-item">
+                                            <span class="info-item__label">Fecha de salida</span>
+                                            <span class="info-item__value">
                                                 <%= new Date(empleado.fechaSalida).toLocaleDateString('es-CL') %>
                                             </span>
                                         </div>
@@ -99,8 +99,8 @@
                             </div>
 
                             <!-- Remuneraciones -->
-                            <div class="detail-card">
-                                <h2 class="detail-card__section-title">Remuneraciones</h2>
+                            <div class="card">
+                                <h2 class="card__title">Remuneraciones</h2>
                                 <div class="rrhh-remuneraciones">
                                     <div class="rrhh-rem-item">
                                         <span class="rrhh-rem-item__label">Sueldo bruto</span>
@@ -149,13 +149,13 @@
 
                             <!-- Previsión Social -->
                             <% if (empleado.tipoContrato !=='honorarios' ) { %>
-                                <div class="detail-card">
-                                    <h2 class="detail-card__section-title">Previsión Social</h2>
-                                    <div class="detail-card__grid">
+                                <div class="card card--full">
+                                    <h2 class="card__title">Previsión Social</h2>
+                                    <div class="form-grid form-grid--3">
                                         <!-- AFP -->
-                                        <div class="detail-card__field">
-                                            <span class="detail-card__label">AFP</span>
-                                            <span class="detail-card__value">
+                                        <div class="info-item">
+                                            <span class="info-item__label">AFP</span>
+                                            <span class="info-item__value">
                                                 <% if (empleado.afpRelacion) { %>
                                                     <%= empleado.afpRelacion.nombre %>
                                                         <span class="badge badge--blue">
@@ -167,9 +167,9 @@
                                                                 <% } %>
                                             </span>
                                         </div>
-                                        <div class="detail-card__field">
-                                            <span class="detail-card__label">Descuento AFP Total</span>
-                                            <span class="detail-card__value">
+                                        <div class="info-item">
+                                            <span class="info-item__label">Descuento AFP Total</span>
+                                            <span class="info-item__value">
                                                 <%= (empleado.montoAfp ?? 0).toLocaleString('es-CL', { style: 'currency'
                                                     , currency: 'CLP' , maximumFractionDigits: 0 }) %>
                                                     <% if (empleado.afpRelacion) { %>
@@ -184,9 +184,9 @@
                                         </div>
 
                                         <!-- Salud -->
-                                        <div class="detail-card__field">
-                                            <span class="detail-card__label">Tipo Previsión Salud</span>
-                                            <span class="detail-card__value">
+                                        <div class="info-item">
+                                            <span class="info-item__label">Tipo Previsión Salud</span>
+                                            <span class="info-item__value">
                                                 <% if (empleado.tipoPrevision==='fonasa' ) { %>
                                                     <span class="badge badge--green">Fonasa (7%)</span>
                                                     <% } else if (empleado.tipoPrevision==='isapre' ) { %>
@@ -198,31 +198,31 @@
                                         </div>
 
                                         <% if (empleado.tipoPrevision==='isapre' && empleado.isapreRelacion) { %>
-                                            <div class="detail-card__field">
-                                                <span class="detail-card__label">Institución Isapre</span>
-                                                <span class="detail-card__value">
+                                            <div class="info-item">
+                                                <span class="info-item__label">Institución Isapre</span>
+                                                <span class="info-item__value">
                                                     <%= empleado.isapreRelacion.nombre %>
                                                 </span>
                                             </div>
 
-                                            <div class="detail-card__field">
-                                                <span class="detail-card__label">Plan Contratado</span>
-                                                <span class="detail-card__value">
+                                            <div class="info-item">
+                                                <span class="info-item__label">Plan Contratado</span>
+                                                <span class="info-item__value">
                                                     <%= empleado.planIsapre || 'N/A' %>
                                                 </span>
                                             </div>
 
-                                            <div class="detail-card__field">
-                                                <span class="detail-card__label">Cotización Pactada</span>
-                                                <span class="detail-card__value">
+                                            <div class="info-item">
+                                                <span class="info-item__label">Cotización Pactada</span>
+                                                <span class="info-item__value">
                                                     <%= (empleado.cotizacionPactadaIsapre * 100).toFixed(2) %>%
                                                 </span>
                                             </div>
                                             <% } %>
 
-                                                <div class="detail-card__field">
-                                                    <span class="detail-card__label">Descuento Salud</span>
-                                                    <span class="detail-card__value">
+                                                <div class="info-item">
+                                                    <span class="info-item__label">Descuento Salud</span>
+                                                    <span class="info-item__value">
                                                         <%= (empleado.montoSalud ?? 0).toLocaleString('es-CL', {
                                                             style: 'currency' , currency: 'CLP' , maximumFractionDigits:
                                                             0 }) %>
@@ -230,15 +230,15 @@
                                                 </div>
 
                                                 <% if (empleado.banco) { %>
-                                                    <div class="detail-card__field">
-                                                        <span class="detail-card__label">Banco</span>
-                                                        <span class="detail-card__value">
+                                                    <div class="info-item">
+                                                        <span class="info-item__label">Banco</span>
+                                                        <span class="info-item__value">
                                                             <%= empleado.banco %>
                                                         </span>
                                                     </div>
-                                                    <div class="detail-card__field">
-                                                        <span class="detail-card__label">Tipo de cuenta</span>
-                                                        <span class="detail-card__value">
+                                                    <div class="info-item">
+                                                        <span class="info-item__label">Tipo de cuenta</span>
+                                                        <span class="info-item__value">
                                                             <%= empleado.tipoCuenta || '—' %>
                                                         </span>
                                                     </div>
@@ -250,13 +250,13 @@
                                     <!-- Datos personales adicionales -->
                                     <% if (empleado.fechaNacimiento || empleado.direccion || empleado.comunaResidencia)
                                         { %>
-                                        <div class="detail-card">
-                                            <h2 class="detail-card__section-title">Datos Personales</h2>
-                                            <div class="detail-card__grid">
+                                        <div class="card card--full">
+                                            <h2 class="card__title">Datos Personales</h2>
+                                            <div class="form-grid form-grid--3">
                                                 <% if (empleado.fechaNacimiento) { %>
-                                                    <div class="detail-card__field">
-                                                        <span class="detail-card__label">Fecha de nacimiento</span>
-                                                        <span class="detail-card__value">
+                                                    <div class="info-item">
+                                                        <span class="info-item__label">Fecha de nacimiento</span>
+                                                        <span class="info-item__value">
                                                             <%= new
                                                                 Date(empleado.fechaNacimiento).toLocaleDateString('es-CL')
                                                                 %>
@@ -264,27 +264,27 @@
                                                     </div>
                                                     <% } %>
                                                         <% if (empleado.genero) { %>
-                                                            <div class="detail-card__field">
-                                                                <span class="detail-card__label">Género</span>
-                                                                <span class="detail-card__value">
+                                                            <div class="info-item">
+                                                                <span class="info-item__label">Género</span>
+                                                                <span class="info-item__value">
                                                                     <%= empleado.genero %>
                                                                 </span>
                                                             </div>
                                                             <% } %>
                                                                 <% if (empleado.direccion) { %>
-                                                                    <div class="detail-card__field">
+                                                                    <div class="info-item">
                                                                         <span
-                                                                            class="detail-card__label">Dirección</span>
-                                                                        <span class="detail-card__value">
+                                                                            class="info-item__label">Dirección</span>
+                                                                        <span class="info-item__value">
                                                                             <%= empleado.direccion %>
                                                                         </span>
                                                                     </div>
                                                                     <% } %>
                                                                         <% if (empleado.comunaResidencia) { %>
-                                                                            <div class="detail-card__field">
+                                                                            <div class="info-item">
                                                                                 <span
-                                                                                    class="detail-card__label">Comuna</span>
-                                                                                <span class="detail-card__value">
+                                                                                    class="info-item__label">Comuna</span>
+                                                                                <span class="info-item__value">
                                                                                     <%= empleado.comunaResidencia %>
                                                                                 </span>
                                                                             </div>
@@ -295,19 +295,19 @@
 
                                             <!-- Contacto de emergencia -->
                                             <% if (empleado.nombreContactoEmergencia) { %>
-                                                <div class="detail-card">
-                                                    <h2 class="detail-card__section-title">Contacto de Emergencia</h2>
-                                                    <div class="detail-card__grid">
-                                                        <div class="detail-card__field">
-                                                            <span class="detail-card__label">Nombre</span>
-                                                            <span class="detail-card__value">
+                                                <div class="card card--full">
+                                                    <h2 class="card__title">Contacto de Emergencia</h2>
+                                                    <div class="form-grid form-grid--2">
+                                                        <div class="info-item">
+                                                            <span class="info-item__label">Nombre</span>
+                                                            <span class="info-item__value">
                                                                 <%= empleado.nombreContactoEmergencia %>
                                                             </span>
                                                         </div>
                                                         <% if (empleado.telefonoContactoEmergencia) { %>
-                                                            <div class="detail-card__field">
-                                                                <span class="detail-card__label">Teléfono</span>
-                                                                <span class="detail-card__value">
+                                                            <div class="info-item">
+                                                                <span class="info-item__label">Teléfono</span>
+                                                                <span class="info-item__value">
                                                                     <%= empleado.telefonoContactoEmergencia %>
                                                                 </span>
                                                             </div>
@@ -317,9 +317,9 @@
                                                 <% } %>
 
                                                     <!-- Acciones rápidas -->
-                                                    <div class="detail-card">
-                                                        <h2 class="detail-card__section-title">Módulos del empleado</h2>
-                                                        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+                                                    <div class="card card--full">
+                                                        <h2 class="card__title">Módulos del empleado</h2>
+                                                        <div class="action-grid">
                                                             <a href="/rrhh/<%= empleado.id %>/asistencia"
                                                                 class="btn btn--ghost">
                                                                 Control de asistencia
@@ -335,6 +335,55 @@
                                                                 </a>
                                                                 <% } %>
                                                         </div>
+                                                    </div>
+
+                                                    <!-- Historial Laboral -->
+                                                    <div class="card card--full m-t-6">
+                                                        <h2 class="card__title">Historial de Cambios</h2>
+                                                        <% if (empleado.historialLaboral && empleado.historialLaboral.length > 0) { %>
+                                                            <div class="table-wrapper">
+                                                                <table class="data-table">
+                                                                    <thead>
+                                                                        <tr>
+                                                                            <th class="data-table__th">Fecha</th>
+                                                                            <th class="data-table__th">Campo</th>
+                                                                            <th class="data-table__th">Valor Anterior</th>
+                                                                            <th class="data-table__th">Valor Nuevo</th>
+                                                                            <th class="data-table__th">Motivo</th>
+                                                                        </tr>
+                                                                    </thead>
+                                                                    <tbody>
+                                                                        <% empleado.historialLaboral.forEach(h => { %>
+                                                                            <tr class="data-table__row">
+                                                                                <td class="data-table__td data-table__td--mono">
+                                                                                    <%= new Date(h.fechaCambio).toLocaleString('es-CL') %>
+                                                                                </td>
+                                                                                <td class="data-table__td">
+                                                                                    <span class="badge">
+                                                                                        <%= h.campoModificado === 'sueldoBase' ? 'Sueldo Base' : 
+                                                                                            h.campoModificado === 'cargo' ? 'Cargo' : 
+                                                                                            h.campoModificado === 'departamento' ? 'Departamento' : h.campoModificado %>
+                                                                                    </span>
+                                                                                </td>
+                                                                                <td class="data-table__td">
+                                                                                    <%= h.campoModificado === 'sueldoBase' ? '$' + Number(h.valorAntiguo).toLocaleString('es-CL') : h.valorAntiguo %>
+                                                                                </td>
+                                                                                <td class="data-table__td">
+                                                                                    <strong>
+                                                                                        <%= h.campoModificado === 'sueldoBase' ? '$' + Number(h.valorNuevo).toLocaleString('es-CL') : h.valorNuevo %>
+                                                                                    </strong>
+                                                                                </td>
+                                                                                <td class="data-table__td text--muted">
+                                                                                    <%= h.motivo || '—' %>
+                                                                                </td>
+                                                                            </tr>
+                                                                        <% }) %>
+                                                                    </tbody>
+                                                                </table>
+                                                            </div>
+                                                        <% } else { %>
+                                                            <p class="text--muted">No hay registros de cambios históricos para este empleado.</p>
+                                                        <% } %>
                                                     </div>
 
                         </div>

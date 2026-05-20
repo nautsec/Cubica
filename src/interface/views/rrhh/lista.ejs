@@ -23,7 +23,7 @@
                                 <% } %>
                         </div>
 
-                        <!-- Resumen -->
+                        <!-- Resumen de estados -->
                         <div class="status-bar">
                             <a href="/rrhh"
                                 class="status-bar__item <%= filtroEstado === '' ? 'status-bar__item--active' : '' %>">
@@ -51,31 +51,21 @@
                             </a>
                         </div>
 
-                        <!-- Filtros -->
-                        <div class="rrhh-filtros">
-                            <form method="GET" action="/rrhh" class="rrhh-filtros__form">
-                                <select name="departamento" class="input input--select" onchange="this.form.submit()">
-                                    <option value="">Todos los departamentos</option>
-                                    <% departamentosUsados.forEach(dep=> { %>
-                                        <option value="<%= dep %>" <%=filtroDepartamento===dep ? 'selected' : '' %>><%=
-                                                dep %>
-                                        </option>
-                                        <% }) %>
-                                </select>
-                                <% if (filtroDepartamento) { %>
-                                    <a href="/rrhh<%= filtroEstado ? '?estado=' + filtroEstado : '' %>"
-                                        class="btn btn--ghost btn--sm">
-                                        Limpiar filtro
-                                    </a>
-                                    <% } %>
-                            </form>
-                        </div>
-
-                        <!-- Tabla -->
+                        <!-- Tabla de empleados -->
                         <div class="table-card">
                             <div class="table-card__toolbar">
-                                <input type="search" id="buscador" class="input input--search"
-                                    placeholder="Buscar por nombre, cargo, RUT…" />
+                                <div class="action-grid">
+                                    <input type="search" id="buscador" class="input input--search"
+                                        placeholder="Buscar por nombre, cargo, RUT…" />
+                                    <select id="filtroDepartamento" class="input input--select" style="width: auto;">
+                                        <option value="">Todos los departamentos</option>
+                                        <% departamentosUsados.forEach(dep=> { %>
+                                            <option value="<%= dep %>" <%=filtroDepartamento===dep ? 'selected' : '' %>><%=
+                                                    dep %>
+                                            </option>
+                                            <% }) %>
+                                    </select>
+                                </div>
                                 <span class="table-card__count">
                                     <%= empleados.length %> empleados
                                 </span>
@@ -105,7 +95,8 @@
                                             <% } else { %>
                                                 <% empleados.forEach(e=> { %>
                                                     <tr class="data-table__row"
-                                                        data-search="<%= e.nombre.toLowerCase() %> <%= e.apellidoPaterno.toLowerCase() %> <%= e.cargo.toLowerCase() %> <%= (e.rut || '').toLowerCase() %>">
+                                                        data-search="<%= e.nombre.toLowerCase() %> <%= e.apellidoPaterno.toLowerCase() %> <%= e.cargo.toLowerCase() %> <%= (e.rut || '').toLowerCase() %>"
+                                                        data-departamento="<%= e.departamento %>">
                                                         <td class="data-table__td data-table__td--mono">
                                                             <%= e.codigo || '—' %>
                                                         </td>

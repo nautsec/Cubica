@@ -5,6 +5,7 @@ import { Isapre } from '../../domain/rrhh/Isapre.js';
 import EmpleadoModel from '../database/models/EmpleadoModel.js';
 import AfpModel from '../database/models/AfpModel.js';
 import IsapreModel from '../database/models/IsapreModel.js';
+import HistorialLaboralModel from '../database/models/HistorialLaboralModel.js';
 
 export class SequelizeEmpleadoRepository extends IEmpleadoRepository {
   #toEntity(model) {
@@ -38,8 +39,8 @@ export class SequelizeEmpleadoRepository extends IEmpleadoRepository {
 
     return new Empleado({
       ...json,
-      afp, // Entidad Afp del dominio
-      isapre, // Entidad Isapre del dominio
+      afpRelacion: afp,
+      isapreRelacion: isapre,
     });
   }
 
@@ -68,12 +69,10 @@ export class SequelizeEmpleadoRepository extends IEmpleadoRepository {
       genero: empleado.genero ?? null,
       direccion: empleado.direccion ?? null,
       comunaResidencia: empleado.comunaResidencia ?? null,
-      // Previsión AFP (campos nuevos + deprecados para compatibilidad)
-      afp: empleado.afp ?? null, // DEPRECADO: mantener para migración
+      // Previsión AFP
       afpId: empleado.afpId ?? null,
       tasaAfp: empleado.tasaAfp ?? 0.1,
-      // Previsión Salud (campos nuevos + deprecados)
-      previsionSalud: empleado.previsionSalud ?? 'Fonasa', // DEPRECADO
+      // Previsión Salud
       tipoPrevision: empleado.tipoPrevision ?? 'fonasa',
       isapreId: empleado.isapreId ?? null,
       planIsapre: empleado.planIsapre ?? null,
@@ -94,8 +93,10 @@ export class SequelizeEmpleadoRepository extends IEmpleadoRepository {
         campos,
         { where: { id: empleado.id }, returning: true },
       );
+
       return this.#toEntity(updated);
     }
+
     const created = await EmpleadoModel.create(campos);
     // Generar código correlativo con el ID asignado por la BD (sin race condition)
     const codigo = `EMP-${String(created.id).padStart(6, '0')}`;
@@ -109,7 +110,15 @@ export class SequelizeEmpleadoRepository extends IEmpleadoRepository {
         include: [
           { model: AfpModel, as: 'afpRelacion', required: false },
           { model: IsapreModel, as: 'isapreRelacion', required: false },
+          { 
+            model: HistorialLaboralModel, 
+            as: 'historialLaboral', 
+            required: false,
+          },
         ],
+        order: [
+          [{ model: HistorialLaboralModel, as: 'historialLaboral' }, 'fechaCambio', 'DESC']
+        ]
       });
       return model ? this.#toEntity(model) : null;
     } catch (error) {

@@ -14,33 +14,35 @@
                         </div>
 
                         <!-- KPIs -->
-                        <div class="kpi-row">
-                            <div class="kpi-card">
-                                <span class="kpi-card__label">Deuda Total</span>
-                                <span class="kpi-card__valor">
-                                    <%= cxc.totalDeuda.toLocaleString('es-CL', { style: 'currency' , currency: 'CLP' ,
-                                        maximumFractionDigits: 0 }) %>
-                                </span>
+                        <div class="metrics-grid">
+                            <div class="metric-card">
+                                <div>
+                                    <p class="metric-card__label">Deuda Total</p>
+                                    <p class="metric-card__value">
+                                        <%= cxc.totalDeuda.toLocaleString('es-CL', { style: 'currency' , currency: 'CLP' ,
+                                            maximumFractionDigits: 0 }) %>
+                                    </p>
+                                </div>
                             </div>
-                            <div class="kpi-card kpi-card--alerta">
-                                <span class="kpi-card__label">Vencidas</span>
-                                <span class="kpi-card__valor">
-                                    <%= cxc.totalVencido.toLocaleString('es-CL', { style: 'currency' , currency: 'CLP' ,
-                                        maximumFractionDigits: 0 }) %>
-                                </span>
-                                <span class="kpi-card__hint">
-                                    <%= cxc.cantidadVencida %> factura(s)
-                                </span>
+                            <div class="metric-card metric-card--red">
+                                <div>
+                                    <p class="metric-card__label">Vencidas</p>
+                                    <p class="metric-card__value">
+                                        <%= cxc.totalVencido.toLocaleString('es-CL', { style: 'currency' , currency: 'CLP' ,
+                                            maximumFractionDigits: 0 }) %>
+                                    </p>
+                                    <p class="metric-card__label" style="margin-top: 4px; text-transform: none;"><%= cxc.cantidadVencida %> factura(s)</p>
+                                </div>
                             </div>
-                            <div class="kpi-card">
-                                <span class="kpi-card__label">Por Cobrar</span>
-                                <span class="kpi-card__valor">
-                                    <%= cxc.totalPendiente.toLocaleString('es-CL', { style: 'currency' , currency: 'CLP'
-                                        , maximumFractionDigits: 0 }) %>
-                                </span>
-                                <span class="kpi-card__hint">
-                                    <%= cxc.cantidadPendiente %> factura(s)
-                                </span>
+                            <div class="metric-card metric-card--yellow">
+                                <div>
+                                    <p class="metric-card__label">Por Cobrar</p>
+                                    <p class="metric-card__value">
+                                        <%= cxc.totalPendiente.toLocaleString('es-CL', { style: 'currency' , currency: 'CLP'
+                                            , maximumFractionDigits: 0 }) %>
+                                    </p>
+                                    <p class="metric-card__label" style="margin-top: 4px; text-transform: none;"><%= cxc.cantidadPendiente %> factura(s)</p>
+                                </div>
                             </div>
                         </div>
 
@@ -50,8 +52,15 @@
                             </div>
                             <% } else { %>
                                 <div class="table-card">
+                                    <div class="table-card__toolbar">
+                                        <input type="search" id="buscador" class="input input--search"
+                                            placeholder="Buscar por número, cliente…" />
+                                        <span class="table-card__count">
+                                            <%= cxc.facturas.length %> registros
+                                        </span>
+                                    </div>
                                     <div class="table-wrapper">
-                                        <table class="data-table">
+                                        <table class="data-table" id="tablaCxC">
                                             <thead>
                                                 <tr>
                                                     <th class="data-table__th">N° Factura</th>
@@ -66,7 +75,7 @@
                                             </thead>
                                             <tbody>
                                                 <% cxc.facturas.forEach(f=> { %>
-                                                    <tr class="data-table__row">
+                                                    <tr class="data-table__row" data-search="<%= f.numero.toLowerCase() %> <%= f.clienteNombre.toLowerCase() %>">
                                                         <td class="data-table__td data-table__td--mono">
                                                             <%= f.numero %>
                                                         </td>
@@ -121,6 +130,7 @@
 
                     </main>
             </div>
+            <script type="module" src="/js/contabilidad/cxc.js" defer></script>
     </body>
 
     </html>

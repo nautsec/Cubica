@@ -34,38 +34,46 @@
                                     const totalDepreciacion = activos.reduce((s, a) => s + a.depreciacionAcumulada, 0);
                                     const totalValorLibro = activos.reduce((s, a) => s + a.valorLibro, 0);
                                     %>
-                                    <div class="kpi-row">
-                                        <div class="kpi-card">
-                                            <span class="kpi-card__label">Valor de Compra Total</span>
-                                            <span class="kpi-card__valor">
-                                                <%= totalValorCompra.toLocaleString('es-CL', { style: 'currency' ,
-                                                    currency: 'CLP' , maximumFractionDigits: 0 }) %>
-                                            </span>
+                                    <div class="metrics-grid">
+                                        <div class="metric-card">
+                                            <div>
+                                                <p class="metric-card__label">Valor Compra Total</p>
+                                                <p class="metric-card__value">
+                                                    <%= totalValorCompra.toLocaleString('es-CL', { style: 'currency' ,
+                                                        currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                                </p>
+                                            </div>
                                         </div>
-                                        <div class="kpi-card">
-                                            <span class="kpi-card__label">Depreciación Acumulada</span>
-                                            <span class="kpi-card__valor">
-                                                <%= totalDepreciacion.toLocaleString('es-CL', { style: 'currency' ,
-                                                    currency: 'CLP' , maximumFractionDigits: 0 }) %>
-                                            </span>
+                                        <div class="metric-card metric-card--yellow">
+                                            <div>
+                                                <p class="metric-card__label">Dep. Acumulada</p>
+                                                <p class="metric-card__value">
+                                                    <%= totalDepreciacion.toLocaleString('es-CL', { style: 'currency' ,
+                                                        currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                                </p>
+                                            </div>
                                         </div>
-                                        <div class="kpi-card">
-                                            <span class="kpi-card__label">Valor en Libros</span>
-                                            <span class="kpi-card__valor">
-                                                <%= totalValorLibro.toLocaleString('es-CL', { style: 'currency' ,
-                                                    currency: 'CLP' , maximumFractionDigits: 0 }) %>
-                                            </span>
+                                        <div class="metric-card metric-card--blue">
+                                            <div>
+                                                <p class="metric-card__label">Valor en Libros</p>
+                                                <p class="metric-card__value">
+                                                    <%= totalValorLibro.toLocaleString('es-CL', { style: 'currency' ,
+                                                        currency: 'CLP' , maximumFractionDigits: 0 }) %>
+                                                </p>
+                                            </div>
                                         </div>
                                     </div>
 
                                     <div class="table-card">
                                         <div class="table-card__toolbar">
+                                            <input type="search" id="buscador" class="input input--search"
+                                                placeholder="Buscar por nombre, categoría…" />
                                             <span class="table-card__count">
-                                                <%= activos.length %> activo(s) registrado(s)
+                                                <%= activos.length %> registros
                                             </span>
                                         </div>
                                         <div class="table-wrapper">
-                                            <table class="data-table">
+                                            <table class="data-table" id="tablaActivos">
                                                 <thead>
                                                     <tr>
                                                         <th class="data-table__th">Nombre</th>
@@ -85,7 +93,7 @@
                                                 </thead>
                                                 <tbody>
                                                     <% activos.forEach(a=> { %>
-                                                        <tr class="data-table__row">
+                                                        <tr class="data-table__row" data-search="<%= a.nombre.toLowerCase() %> <%= (a.categoria || '').toLowerCase() %>">
                                                             <td class="data-table__td"><strong>
                                                                     <%= a.nombre %>
                                                                 </strong></td>
@@ -149,6 +157,7 @@
 
                     </main>
             </div>
+            <script type="module" src="/js/contabilidad/activos-fijos.js" defer></script>
     </body>
 
     </html>

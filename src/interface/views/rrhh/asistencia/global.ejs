@@ -13,43 +13,52 @@
                             </div>
                         </div>
 
-                        <!-- Filtros -->
-                        <form method="GET" action="/rrhh/asistencia" class="filtros-form">
-                            <div class="filtros-form__grid">
-                                <div class="form-group">
-                                    <label class="form-label" for="periodo">Período (AAAAMM)</label>
-                                    <input type="text" id="periodo" name="periodo" class="form-input"
-                                        placeholder="Ej: 202506" maxlength="6" value="<%= filtroPeriodo %>">
-                                </div>
-                                <div class="form-group">
-                                    <label class="form-label" for="tipo">Tipo</label>
-                                    <select id="tipo" name="tipo" class="form-input">
-                                        <option value="">Todos</option>
-                                        <%
-                                            ['presente','ausente','licencia_medica','vacaciones','feriado','permiso'].forEach(op=>
-                                            { %>
-                                            <option value="<%= op %>" <%=filtroTipo===op ? 'selected' : '' %>>
-                                                <%= op.replace('_', ' ' ) %>
-                                            </option>
-                                            <% }) %>
-                                    </select>
-                                </div>
-                                <div class="form-group rrhh-asistencia__filter-actions">
-                                    <button type="submit" class="btn btn--primary">Filtrar</button>
-                                    <a href="/rrhh/asistencia" class="btn btn--ghost">Limpiar</a>
-                                </div>
-                            </div>
-                        </form>
+                        <!-- Resumen rápido -->
+                        <div class="status-bar">
+                            <a href="/rrhh/asistencia"
+                                class="status-bar__item <%= filtroTipo === '' ? 'status-bar__item--active' : '' %>">
+                                Todos <span class="badge">
+                                    <%= resumen.total %>
+                                </span>
+                            </a>
+                            <a href="/rrhh/asistencia?tipo=presente"
+                                class="status-bar__item <%= filtroTipo === 'presente' ? 'status-bar__item--active' : '' %>">
+                                Presentes <span class="badge badge--green">
+                                    <%= resumen.presente %>
+                                </span>
+                            </a>
+                            <a href="/rrhh/asistencia?tipo=ausente"
+                                class="status-bar__item <%= filtroTipo === 'ausente' ? 'status-bar__item--active' : '' %>">
+                                Ausentes <span class="badge badge--red">
+                                    <%= resumen.ausente %>
+                                </span>
+                            </a>
+                            <a href="/rrhh/asistencia?tipo=licencia_medica"
+                                class="status-bar__item <%= filtroTipo === 'licencia_medica' ? 'status-bar__item--active' : '' %>">
+                                Licencias <span class="badge badge--yellow">
+                                    <%= resumen.licencia %>
+                                </span>
+                            </a>
+                        </div>
 
                         <div class="table-card">
                             <div class="table-card__toolbar">
+                                <div class="action-grid">
+                                    <input type="search" id="buscador" class="input input--search"
+                                        placeholder="Buscar por empleado…" />
+                                    <form method="GET" action="/rrhh/asistencia" style="display: flex; gap: var(--space-2);">
+                                        <input type="text" name="periodo" class="input" style="width: 120px;"
+                                            placeholder="AAAAMM" maxlength="6" value="<%= filtroPeriodo %>">
+                                        <button type="submit" class="btn btn--ghost">Ir</button>
+                                    </form>
+                                </div>
                                 <span class="table-card__count">
-                                    <%= registros.length %> registro<%= registros.length===1 ? '' : 's' %>
+                                    <%= registros.length %> registros
                                 </span>
                             </div>
 
                             <div class="table-wrapper">
-                                <table class="data-table">
+                                <table class="data-table" id="tablaAsistencia">
                                     <thead>
                                         <tr>
                                             <th class="data-table__th">Fecha</th>
@@ -64,16 +73,16 @@
                                         <% if (registros.length===0) { %>
                                             <tr>
                                                 <td colspan="6" class="data-table__empty">
-                                                    No hay registros de asistencia para los filtros seleccionados.
+                                                    No hay registros de asistencia.
                                                 </td>
                                             </tr>
                                             <% } else { %>
-                                                <% const badgeMap={ presente: 'badge--green' , ausente: 'badge--red' ,
-                                                    licencia_medica: 'badge--yellow' , vacaciones: 'badge--blue' ,
-                                                    feriado: 'badge' , permiso: 'badge--yellow' ,
-                                                    trabajo_fin_de_semana: 'badge--orange' }; %>
+                                                <% const badgeMap={ presente: 'green' , ausente: 'red' ,
+                                                    licencia_medica: 'yellow' , vacaciones: 'blue' ,
+                                                    feriado: 'ghost' , permiso: 'yellow' ,
+                                                    trabajo_fin_de_semana: 'orange' }; %>
                                                     <% registros.forEach((r)=> { %>
-                                                        <tr class="data-table__row">
+                                                        <tr class="data-table__row" data-search="<%= r.empleado?.nombreCompleto?.toLowerCase() || '' %> <%= r.empleado?.nombre?.toLowerCase() || '' %> <%= r.empleado?.apellidoPaterno?.toLowerCase() || '' %>">
                                                             <td class="data-table__td data-table__td--mono">
                                                                 <%= r.fecha %>
                                                             </td>
@@ -88,7 +97,7 @@
                                                                             <% } %>
                                                             </td>
                                                             <td class="data-table__td">
-                                                                <span class="badge <%= badgeMap[r.tipo] ?? 'badge' %>">
+                                                                <span class="status-badge status-badge--<%= badgeMap[r.tipo] ?? 'pendiente' %>">
                                                                     <%= r.tipo.replace('_', ' ' ) %>
                                                                 </span>
                                                             </td>
@@ -109,6 +118,8 @@
                                 </table>
                             </div>
                         </div>
+
+                        <script type="module" src="/js/rrhh/asistencia-lista.js" defer></script>
 
                     </main>
             </div>

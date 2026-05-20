@@ -44,6 +44,7 @@ export const lista = async (req, res) => {
     metricas: { totalProductos, totalBajoStock, valorTotalStock },
     categorias,
     filtros: { categoria, stockBajo, buscar },
+    filtroStockBajo: stockBajo === '1',
   });
 };
 

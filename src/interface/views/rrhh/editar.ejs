@@ -26,10 +26,10 @@
                             </div>
                             <% } %>
 
-                                <form action="/rrhh/<%= empleado.id %>/editar" method="POST" class="form-card">
+                                <form action="/rrhh/<%= empleado.id %>/editar" method="POST" class="card">
 
-                                    <div class="form-card__section">
-                                        <h2 class="form-card__section-title">Identificación</h2>
+                                    <div class="form-section">
+                                        <h2 class="form-section-title">Identificación</h2>
                                         <div class="form-grid form-grid--2">
                                             <div class="form-group">
                                                 <label class="form-label" for="nombre">Nombre <span
@@ -56,8 +56,8 @@
                                         </div>
                                     </div>
 
-                                    <div class="form-card__section">
-                                        <h2 class="form-card__section-title">Contacto</h2>
+                                    <div class="form-section m-t-6">
+                                        <h2 class="form-section-title">Contacto</h2>
                                         <div class="form-grid form-grid--2">
                                             <div class="form-group">
                                                 <label class="form-label" for="email">Email <span
@@ -73,8 +73,8 @@
                                         </div>
                                     </div>
 
-                                    <div class="form-card__section">
-                                        <h2 class="form-card__section-title">Cargo y contrato</h2>
+                                    <div class="form-section m-t-6">
+                                        <h2 class="form-section-title">Cargo y contrato</h2>
                                         <div class="form-grid form-grid--2">
                                             <div class="form-group">
                                                 <label class="form-label" for="cargo">Cargo <span
@@ -139,14 +139,14 @@
                                             </div>
                                             <div class="form-group">
                                                 <label class="form-label">Líquido estimado</label>
-                                                <div class="input input--readonly" id="liquidoEstimado">—</div>
+                                                <input type="text" class="input" id="liquidoEstimado" readonly value="—" />
                                             </div>
                                         </div>
                                     </div>
 
                                     <!-- SECCIÓN NUEVA: Previsión Social -->
-                                    <div class="form-card__section">
-                                        <h2 class="form-card__section-title">Previsión Social</h2>
+                                    <div class="form-section m-t-6">
+                                        <h2 class="form-section-title">Previsión Social</h2>
 
                                         <div class="form-grid form-grid--2">
                                             <!-- AFP -->
@@ -223,9 +223,9 @@
                                         </div>
                                     </div>
 
-                                    <div class="form-card__actions">
-                                        <a href="/rrhh/<%= empleado.id %>" class="btn btn--ghost">Cancelar</a>
+                                    <div class="form-actions">
                                         <button type="submit" class="btn btn--primary">Guardar cambios</button>
+                                        <a href="/rrhh/<%= empleado.id %>" class="btn btn--ghost">Cancelar</a>
                                     </div>
 
                                 </form>

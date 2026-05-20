@@ -22,52 +22,44 @@
                         </div>
 
                         <!-- Resumen de estados -->
-                        <div class="metrics-grid">
-                            <div class="metric-card">
-                                <div>
-                                    <p class="metric-card__label">Total Proyectos</p>
-                                    <p class="metric-card__value"><%= resumen.total %></p>
-                                </div>
-                            </div>
-                            <div class="metric-card metric-card--blue">
-                                <div>
-                                    <p class="metric-card__label">Activos</p>
-                                    <p class="metric-card__value"><%= resumen.activo %></p>
-                                </div>
-                            </div>
-                            <div class="metric-card metric-card--yellow">
-                                <div>
-                                    <p class="metric-card__label">En pausa</p>
-                                    <p class="metric-card__value"><%= resumen.en_pausa %></p>
-                                </div>
-                            </div>
-                            <div class="metric-card metric-card--green">
-                                <div>
-                                    <p class="metric-card__label">Completados</p>
-                                    <p class="metric-card__value"><%= resumen.completado %></p>
-                                </div>
-                            </div>
+                        <div class="status-bar">
+                            <a href="/proyectos"
+                                class="status-bar__item <%= filtroEstado === '' ? 'status-bar__item--active' : '' %>">
+                                Todos <span class="badge">
+                                    <%= resumen.total %>
+                                </span>
+                            </a>
+                            <a href="/proyectos?estado=planificado"
+                                class="status-bar__item <%= filtroEstado === 'planificado' ? 'status-bar__item--active' : '' %>">
+                                Planificados <span class="badge">
+                                    <%= resumen.planificado %>
+                                </span>
+                            </a>
+                            <a href="/proyectos?estado=activo"
+                                class="status-bar__item <%= filtroEstado === 'activo' ? 'status-bar__item--active' : '' %>">
+                                Activos <span class="badge badge--blue">
+                                    <%= resumen.activo %>
+                                </span>
+                            </a>
+                            <a href="/proyectos?estado=en_pausa"
+                                class="status-bar__item <%= filtroEstado === 'en_pausa' ? 'status-bar__item--active' : '' %>">
+                                En pausa <span class="badge badge--yellow">
+                                    <%= resumen.en_pausa %>
+                                </span>
+                            </a>
+                            <a href="/proyectos?estado=completado"
+                                class="status-bar__item <%= filtroEstado === 'completado' ? 'status-bar__item--active' : '' %>">
+                                Completados <span class="badge badge--green">
+                                    <%= resumen.completado %>
+                                </span>
+                            </a>
                         </div>
 
                         <!-- Tabla de proyectos -->
                         <div class="table-card">
                             <div class="table-card__toolbar">
-                                <div class="filtros-grid">
-                                    <div class="form-group">
-                                        <input type="search" id="buscador" class="input input--search"
-                                            placeholder="Buscar por código, nombre, cliente…" />
-                                    </div>
-                                    <div class="form-group">
-                                        <select class="input input--select" id="filtroEstado">
-                                            <option value="">Todos los estados</option>
-                                            <option value="planificado" <%= filtroEstado === 'planificado' ? 'selected' : '' %>>Planificado</option>
-                                            <option value="activo" <%= filtroEstado === 'activo' ? 'selected' : '' %>>Activo</option>
-                                            <option value="en_pausa" <%= filtroEstado === 'en_pausa' ? 'selected' : '' %>>En pausa</option>
-                                            <option value="completado" <%= filtroEstado === 'completado' ? 'selected' : '' %>>Completado</option>
-                                            <option value="cancelado" <%= filtroEstado === 'cancelado' ? 'selected' : '' %>>Cancelado</option>
-                                        </select>
-                                    </div>
-                                </div>
+                                <input type="search" id="buscador" class="input input--search"
+                                    placeholder="Buscar por código, nombre, cliente…" />
                                 <span class="table-card__count">
                                     <%= proyectos.length %> registros
                                 </span>

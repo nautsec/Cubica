@@ -15,27 +15,33 @@
                         </div>
 
                         <!-- KPIs -->
-                        <div class="kpi-row">
-                            <div class="kpi-card">
-                                <span class="kpi-card__label">Deuda Total</span>
-                                <span class="kpi-card__valor">
-                                    <%= cxp.totalDeuda.toLocaleString('es-CL', { style: 'currency' , currency: 'CLP' ,
-                                        maximumFractionDigits: 0 }) %>
-                                </span>
+                        <div class="metrics-grid">
+                            <div class="metric-card">
+                                <div>
+                                    <p class="metric-card__label">Deuda Total</p>
+                                    <p class="metric-card__value">
+                                        <%= cxp.totalDeuda.toLocaleString('es-CL', { style: 'currency' , currency: 'CLP' ,
+                                            maximumFractionDigits: 0 }) %>
+                                    </p>
+                                </div>
                             </div>
-                            <div class="kpi-card kpi-card--alerta">
-                                <span class="kpi-card__label">Vencidas</span>
-                                <span class="kpi-card__valor">
-                                    <%= cxp.totalVencido.toLocaleString('es-CL', { style: 'currency' , currency: 'CLP' ,
-                                        maximumFractionDigits: 0 }) %>
-                                </span>
+                            <div class="metric-card metric-card--red">
+                                <div>
+                                    <p class="metric-card__label">Vencidas</p>
+                                    <p class="metric-card__value">
+                                        <%= cxp.totalVencido.toLocaleString('es-CL', { style: 'currency' , currency: 'CLP' ,
+                                            maximumFractionDigits: 0 }) %>
+                                    </p>
+                                </div>
                             </div>
-                            <div class="kpi-card">
-                                <span class="kpi-card__label">Por Vencer</span>
-                                <span class="kpi-card__valor">
-                                    <%= cxp.totalPorVencer.toLocaleString('es-CL', { style: 'currency' , currency: 'CLP'
-                                        , maximumFractionDigits: 0 }) %>
-                                </span>
+                            <div class="metric-card metric-card--yellow">
+                                <div>
+                                    <p class="metric-card__label">Por Vencer</p>
+                                    <p class="metric-card__value">
+                                        <%= cxp.totalPorVencer.toLocaleString('es-CL', { style: 'currency' , currency: 'CLP'
+                                            , maximumFractionDigits: 0 }) %>
+                                    </p>
+                                </div>
                             </div>
                         </div>
 
@@ -45,8 +51,15 @@
                             </div>
                             <% } else { %>
                                 <div class="table-card">
+                                    <div class="table-card__toolbar">
+                                        <input type="search" id="buscador" class="input input--search"
+                                            placeholder="Buscar por proveedor, RUT, folio…" />
+                                        <span class="table-card__count">
+                                            <%= cxp.gastos.length %> registros
+                                        </span>
+                                    </div>
                                     <div class="table-wrapper">
-                                        <table class="data-table">
+                                        <table class="data-table" id="tablaCxP">
                                             <thead>
                                                 <tr>
                                                     <th class="data-table__th">Proveedor</th>
@@ -61,7 +74,7 @@
                                             </thead>
                                             <tbody>
                                                 <% cxp.gastos.forEach(g=> { %>
-                                                    <tr class="data-table__row">
+                                                    <tr class="data-table__row" data-search="<%= g.nombreProveedor.toLowerCase() %> <%= g.rutProveedor.toLowerCase() %> <%= g.folio %>">
                                                         <td class="data-table__td">
                                                             <%= g.nombreProveedor %>
                                                         </td>
@@ -115,6 +128,7 @@
 
                     </main>
             </div>
+            <script type="module" src="/js/contabilidad/cxp.js" defer></script>
     </body>
 
     </html>

@@ -24,6 +24,7 @@ import { SequelizeEmpresaRepository } from '../../../infrastructure/repositories
 import { ObtenerEmpresa } from '../../../application/admin/ObtenerEmpresa.js';
 import { GuardarDocumento } from '../../../application/documentos/GuardarDocumento.js';
 import { SequelizeDocumentoRepository } from '../../../infrastructure/repositories/SequelizeDocumentoRepository.js';
+import { PdfGenerator } from '../../../infrastructure/services/PdfGenerator.js';
 
 const repo = new SequelizeClienteRepository();
 const facturaRepo = new SequelizeFacturaRepository();
@@ -491,6 +492,11 @@ export const imprimirCotizacion = async (req, res) => {
   } catch (err) {
     console.error('[imprimir cotizacion]', err.message);
     res.status(500).send(
+      `<pre style="font-family:monospace;color:red;padding:1rem">Error al generar la impresión:\n${err.message}</pre>`
+    );
+  }
+};
+(
       `<pre style="font-family:monospace;color:red;padding:1rem">Error al generar la impresión:\n${err.message}</pre>`
     );
   }

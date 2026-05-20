@@ -81,6 +81,7 @@ export class SequelizeAsientoRepository extends IAsientoRepository {
     const where = {};
     if (filtros.periodo) where.periodo = filtros.periodo;
     if (filtros.estado) where.estado = filtros.estado;
+    if (filtros.tipo) where.tipo = filtros.tipo;
 
     const rows = await AsientoContableModel.findAll({
       where,
@@ -125,9 +126,13 @@ export class SequelizeAsientoRepository extends IAsientoRepository {
     }));
   }
 
-  async obtenerSaldosPorCuenta({ periodo } = {}) {
+  async obtenerSaldosPorCuenta({ periodo, anio } = {}) {
     const asientoWhere = { estado: 'confirmado' };
-    if (periodo) asientoWhere.periodo = periodo;
+    if (periodo) {
+      asientoWhere.periodo = periodo;
+    } else if (anio) {
+      asientoWhere.periodo = { [Op.like]: `${anio}-%` };
+    }
 
     const rows = await LineaAsientoModel.findAll({
       attributes: [

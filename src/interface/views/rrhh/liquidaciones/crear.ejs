@@ -29,9 +29,9 @@
                             <% } %>
 
                                 <form method="POST" action="/rrhh/<%= empleado.id %>/liquidaciones/generar"
-                                    class="form-card">
+                                    class="card">
 
-                                    <h2 class="form-card__section-title">Período</h2>
+                                    <h2 class="card__title">Período</h2>
                                     <div class="form-grid form-grid--2">
                                         <div class="form-group">
                                             <label class="form-label" for="periodo">Período (AAAAMM) <span class="form-label__req">*</span></label>
@@ -48,7 +48,7 @@
                                         </div>
                                     </div>
 
-                                    <h2 class="form-card__section-title">Haberes adicionales</h2>
+                                    <h2 class="card__title m-t-6">Haberes adicionales</h2>
                                     <div class="form-grid form-grid--2">
                                         <div class="form-group">
                                             <label class="form-label" for="bonoProduccion">Bono de producción ($)</label>
@@ -69,7 +69,7 @@
                                         </div>
                                     </div>
 
-                                    <h2 class="form-card__section-title">Descuentos adicionales</h2>
+                                    <h2 class="card__title m-t-6">Descuentos adicionales</h2>
                                     <div class="form-grid form-grid--2">
                                         <div class="form-group">
                                             <label class="form-label" for="montoImpuesto">Impuesto único al trabajo ($)</label>
@@ -83,39 +83,45 @@
                                         </div>
                                     </div>
 
-                                    <div class="form-group">
+                                    <div class="form-group m-t-6">
                                         <label class="form-label" for="notas">Notas internas</label>
-                                        <textarea id="notas" name="notas" class="input" rows="3"></textarea>
+                                        <textarea id="notas" name="notas" class="input" rows="3" style="height: auto;"></textarea>
                                     </div>
 
                                     <!-- Previsión del empleado (referencia) -->
-                                    <div class="proyecto-resumen" style="margin-top:1.5rem;">
-                                        <div class="proyecto-resumen__card">
-                                            <span class="proyecto-resumen__label">AFP</span>
-                                            <span class="proyecto-resumen__value">
-                                                <%= empleado.afp || '—' %> (<%= ((empleado.tasaAfp || 0.10) *
-                                                        100).toFixed(1) %>%)
-                                            </span>
+                                    <div class="metrics-grid m-t-6">
+                                        <div class="metric-card">
+                                            <div>
+                                                <p class="metric-card__label">AFP</p>
+                                                <p class="metric-card__value">
+                                                    <%= empleado.afp || '—' %> (<%= ((empleado.tasaAfp || 0.10) *
+                                                            100).toFixed(1) %>%)
+                                                </p>
+                                            </div>
                                         </div>
-                                        <div class="proyecto-resumen__card">
-                                            <span class="proyecto-resumen__label">Salud</span>
-                                            <span class="proyecto-resumen__value">
-                                                <%= empleado.previsionSalud || 'Fonasa' %> (<%= ((empleado.tasaSalud ||
-                                                        0.07) * 100).toFixed(1) %>%)
-                                            </span>
+                                        <div class="metric-card">
+                                            <div>
+                                                <p class="metric-card__label">Salud</p>
+                                                <p class="metric-card__value">
+                                                    <%= empleado.previsionSalud || 'Fonasa' %> (<%= ((empleado.tasaSalud ||
+                                                            0.07) * 100).toFixed(1) %>%)
+                                                </p>
+                                            </div>
                                         </div>
-                                        <div class="proyecto-resumen__card">
-                                            <span class="proyecto-resumen__label">Tipo contrato</span>
-                                            <span class="proyecto-resumen__value">
-                                                <%= empleado.tipoContrato %>
-                                            </span>
+                                        <div class="metric-card">
+                                            <div>
+                                                <p class="metric-card__label">Tipo contrato</p>
+                                                <p class="metric-card__value">
+                                                    <%= empleado.tipoContrato %>
+                                                </p>
+                                            </div>
                                         </div>
                                     </div>
 
                                     <div class="form-actions">
+                                        <button type="submit" class="btn btn--primary">Generar borrador</button>
                                         <a href="/rrhh/<%= empleado.id %>/liquidaciones"
                                             class="btn btn--ghost">Cancelar</a>
-                                        <button type="submit" class="btn btn--primary">Generar borrador</button>
                                     </div>
                                 </form>
 
