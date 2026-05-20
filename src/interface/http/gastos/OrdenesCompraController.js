@@ -14,11 +14,13 @@ import { SequelizeEmpresaRepository } from '../../../infrastructure/repositories
 import { ObtenerEmpresa } from '../../../application/admin/ObtenerEmpresa.js';
 import { GuardarDocumento } from '../../../application/documentos/GuardarDocumento.js';
 import { SequelizeDocumentoRepository } from '../../../infrastructure/repositories/SequelizeDocumentoRepository.js';
+import { SequelizeProductoRepository } from '../../../infrastructure/repositories/SequelizeProductoRepository.js';
 import { PdfGenerator } from '../../../infrastructure/services/PdfGenerator.js';
 
 const ordenRepo = new SequelizeOrdenCompraRepository();
 const proveedorRepo = new SequelizeProveedorRepository();
 const proyectoRepo = new SequelizeProyectoRepository();
+const productoRepo = new SequelizeProductoRepository();
 
 const listarOrdenes = new ListarOrdenesCompra(ordenRepo);
 const crearOrden = new CrearOrdenCompra(ordenRepo, proveedorRepo);
