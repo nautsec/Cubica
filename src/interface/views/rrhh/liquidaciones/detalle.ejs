@@ -6,8 +6,8 @@
                 <%- include('../../partials/topbar') %>
                     <main class="app__content">
 
-                        <% const badgeEstado={ borrador: 'badge--yellow' , emitida: 'badge--blue' ,
-                            pagada: 'badge--green' }; const periodoLabel=liq.periodo.slice(0,4) + '-' +
+                        <% const badgeEstado={ borrador: 'yellow' , emitida: 'blue' ,
+                            pagada: 'green' }; const periodoLabel=liq.periodo.slice(0,4) + '-' +
                             liq.periodo.slice(4,6); const empleadoNombre=liq.empleado?.nombreCompleto ?? `Empleado
                             #${liq.empleadoId}`; const fmt=v=> Number(v).toLocaleString('es-CL', {
                             maximumFractionDigits: 0 });
@@ -21,247 +21,274 @@
                                         <%= empleadoNombre %>
                                     </span>
                                 </div>
-                                <span class="badge <%= badgeEstado[liq.estado] %>">
-                                    <%= liq.estado %>
-                                </span>
-                                <a href="/rrhh/liquidaciones/<%= liq.id %>/imprimir" target="_blank"
-                                    class="btn btn--secondary">🖨 Imprimir / PDF</a>
+                                <div class="page-header__actions">
+                                    <span class="status-badge status-badge--<%= badgeEstado[liq.estado] %>">
+                                        <%= liq.estado %>
+                                    </span>
+                                    <a href="/rrhh/liquidaciones/<%= liq.id %>/imprimir" target="_blank"
+                                        class="btn btn--secondary">🖨 Imprimir / PDF</a>
+                                </div>
                             </div>
 
                             <!-- Resumen financiero -->
-                            <div class="proyecto-resumen">
-                                <div class="proyecto-resumen__card">
-                                    <span class="proyecto-resumen__label">Total Haberes</span>
-                                    <span class="proyecto-resumen__value">$<%= fmt(liq.totalHaberes) %></span>
+                            <div class="metrics-grid">
+                                <div class="metric-card">
+                                    <div>
+                                        <p class="metric-card__label">Total Haberes</p>
+                                        <p class="metric-card__value">$<%= fmt(liq.totalHaberes) %></p>
+                                    </div>
                                 </div>
-                                <div class="proyecto-resumen__card">
-                                    <span class="proyecto-resumen__label">Total Descuentos</span>
-                                    <span class="proyecto-resumen__value">$<%= fmt(liq.totalDescuentos) %></span>
+                                <div class="metric-card">
+                                    <div>
+                                        <p class="metric-card__label">Total Descuentos</p>
+                                        <p class="metric-card__value">$<%= fmt(liq.totalDescuentos) %></p>
+                                    </div>
                                 </div>
-                                <div class="proyecto-resumen__card">
-                                    <span class="proyecto-resumen__label">Líquido a Pagar</span>
-                                    <span class="proyecto-resumen__value rrhh-liquidacion__highlight">
-                                        $<%= fmt(liq.montoLiquido) %>
-                                    </span>
+                                <div class="metric-card metric-card--green">
+                                    <div>
+                                        <p class="metric-card__label">Líquido a Pagar</p>
+                                        <p class="metric-card__value">$<%= fmt(liq.montoLiquido) %></p>
+                                    </div>
                                 </div>
                                 <% if (liq.fechaPago) { %>
-                                    <div class="proyecto-resumen__card">
-                                        <span class="proyecto-resumen__label">Fecha de pago</span>
-                                        <span class="proyecto-resumen__value">
-                                            <%= liq.fechaPago %>
-                                        </span>
+                                    <div class="metric-card">
+                                        <div>
+                                            <p class="metric-card__label">Fecha de pago</p>
+                                            <p class="metric-card__value">
+                                                <%= new Date(liq.fechaPago + 'T12:00:00').toLocaleDateString('es-CL') %>
+                                            </p>
+                                        </div>
                                     </div>
                                     <% } %>
                             </div>
 
-                            <!-- Detalle de haberes -->
-                            <h2 class="rrhh-liquidacion__section-title">Haberes</h2>
-                            <div class="table-card">
-                                <div class="table-wrapper">
-                                    <table class="data-table">
-                                        <thead>
-                                            <tr>
-                                                <th class="data-table__th">Concepto</th>
-                                                <th class="data-table__th">Imponible</th>
-                                                <th class="data-table__th data-table__th--right">Monto</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr class="data-table__row">
-                                                <td class="data-table__td">Sueldo base</td>
-                                                <td class="data-table__td"><span class="badge badge--green">Sí</span>
-                                                </td>
-                                                <td class="data-table__td data-table__td--right data-table__td--mono">$
-                                                    <%= fmt(liq.sueldoBase) %>
-                                                </td>
-                                            </tr>
-                                            <% if (liq.diasTrabajados < liq.diasHabiles) { %>
+                            <div class="form-grid form-grid--2 m-t-6">
+                                <!-- Detalle de haberes -->
+                                <div class="card">
+                                    <div class="card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                                        <h2 class="card__title">Haberes</h2>
+                                        <span class="badge badge--mono" title="Cuenta Contable: Remuneraciones">5-02-01-001</span>
+                                    </div>
+                                    <div class="table-wrapper">
+                                        <table class="data-table">
+                                            <thead>
+                                                <tr>
+                                                    <th class="data-table__th">Concepto</th>
+                                                    <th class="data-table__th">Imponible</th>
+                                                    <th class="data-table__th data-table__th--right">Monto</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
                                                 <tr class="data-table__row">
-                                                    <td class="data-table__td">Sueldo proporcional (<%=
-                                                            liq.diasTrabajados %>/<%= liq.diasHabiles %> días)</td>
-                                                    <td class="data-table__td"><span
-                                                            class="badge badge--green">Sí</span></td>
-                                                    <td
-                                                        class="data-table__td data-table__td--right data-table__td--mono">
-                                                        $<%= fmt(Math.round((liq.sueldoBase / liq.diasHabiles) *
-                                                            liq.diasTrabajados)) %>
+                                                    <td class="data-table__td">Sueldo base</td>
+                                                    <td class="data-table__td"><span class="badge badge--green">Sí</span>
+                                                    </td>
+                                                    <td class="data-table__td data-table__td--right data-table__td--mono">$
+                                                        <%= fmt(liq.sueldoBase) %>
                                                     </td>
                                                 </tr>
-                                                <% } %>
-                                                    <% if (liq.horasExtra> 0) { %>
-                                                        <tr class="data-table__row">
-                                                            <td class="data-table__td">Horas extra (<%= liq.horasExtra
-                                                                    %> hrs × $<%= fmt(liq.valorHoraExtra) %>)</td>
-                                                            <td class="data-table__td"><span
-                                                                    class="badge badge--green">Sí</span></td>
-                                                            <td
-                                                                class="data-table__td data-table__td--right data-table__td--mono">
-                                                                $<%= fmt(liq.horasExtra * liq.valorHoraExtra) %>
-                                                            </td>
-                                                        </tr>
-                                                        <% } %>
-                                                            <% if (liq.bonoProduccion> 0) { %>
-                                                                <tr class="data-table__row">
-                                                                    <td class="data-table__td">Bono producción</td>
-                                                                    <td class="data-table__td"><span
-                                                                            class="badge badge--green">Sí</span></td>
-                                                                    <td
-                                                                        class="data-table__td data-table__td--right data-table__td--mono">
-                                                                        $<%= fmt(liq.bonoProduccion) %>
-                                                                    </td>
-                                                                </tr>
-                                                                <% } %>
-                                                                    <% if (liq.bonoAsistencia> 0) { %>
-                                                                        <tr class="data-table__row">
-                                                                            <td class="data-table__td">Bono asistencia
-                                                                            </td>
-                                                                            <td class="data-table__td"><span
-                                                                                    class="badge">No</span>
-                                                                            </td>
-                                                                            <td
-                                                                                class="data-table__td data-table__td--right data-table__td--mono">
-                                                                                $<%= fmt(liq.bonoAsistencia) %>
-                                                                            </td>
-                                                                        </tr>
-                                                                        <% } %>
-                                                                            <% if (liq.otrosHaberes> 0) { %>
-                                                                                <tr class="data-table__row">
-                                                                                    <td class="data-table__td">Otros
-                                                                                        haberes</td>
-                                                                                    <td class="data-table__td"><span
-                                                                                            class="badge">No</span>
-                                                                                    </td>
-                                                                                    <td
-                                                                                        class="data-table__td data-table__td--right data-table__td--mono">
-                                                                                        $<%= fmt(liq.otrosHaberes) %>
-                                                                                    </td>
-                                                                                </tr>
-                                                                                <% } %>
-                                                                                    <tr
-                                                                                        class="data-table__row data-table__row--total">
-                                                                                        <td colspan="2"
-                                                                                            class="data-table__td">
-                                                                                            <strong>Total
-                                                                                                haberes</strong></td>
+                                                <% if (liq.diasTrabajados < liq.diasHabiles) { %>
+                                                    <tr class="data-table__row">
+                                                        <td class="data-table__td">Sueldo proporcional (<%=
+                                                                liq.diasTrabajados %>/<%= liq.diasHabiles %> días)</td>
+                                                        <td class="data-table__td"><span
+                                                                class="badge badge--green">Sí</span></td>
+                                                        <td
+                                                            class="data-table__td data-table__td--right data-table__td--mono">
+                                                            $<%= fmt(Math.round((liq.sueldoBase / liq.diasHabiles) *
+                                                                liq.diasTrabajados)) %>
+                                                        </td>
+                                                    </tr>
+                                                    <% } %>
+                                                        <% if (liq.horasExtra> 0) { %>
+                                                            <tr class="data-table__row">
+                                                                <td class="data-table__td">Horas extra (<%= liq.horasExtra
+                                                                        %> hrs × $<%= fmt(liq.valorHoraExtra) %>)</td>
+                                                                <td class="data-table__td"><span
+                                                                        class="badge badge--green">Sí</span></td>
+                                                                <td
+                                                                    class="data-table__td data-table__td--right data-table__td--mono">
+                                                                    $<%= fmt(liq.horasExtra * liq.valorHoraExtra) %>
+                                                                </td>
+                                                            </tr>
+                                                            <% } %>
+                                                                <% if (liq.bonoProduccion> 0) { %>
+                                                                    <tr class="data-table__row">
+                                                                        <td class="data-table__td">Bono producción</td>
+                                                                        <td class="data-table__td"><span
+                                                                                class="badge badge--green">Sí</span></td>
+                                                                        <td
+                                                                            class="data-table__td data-table__td--right data-table__td--mono">
+                                                                            $<%= fmt(liq.bonoProduccion) %>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <% } %>
+                                                                        <% if (liq.bonoAsistencia> 0) { %>
+                                                                            <tr class="data-table__row">
+                                                                                <td class="data-table__td">Bono asistencia
+                                                                                </td>
+                                                                                <td class="data-table__td"><span
+                                                                                        class="badge">No</span>
+                                                                                </td>
+                                                                                <td
+                                                                                    class="data-table__td data-table__td--right data-table__td--mono">
+                                                                                    $<%= fmt(liq.bonoAsistencia) %>
+                                                                                </td>
+                                                                            </tr>
+                                                                            <% } %>
+                                                                                <% if (liq.otrosHaberes> 0) { %>
+                                                                                    <tr class="data-table__row">
+                                                                                        <td class="data-table__td">Otros
+                                                                                            haberes</td>
+                                                                                        <td class="data-table__td"><span
+                                                                                                class="badge">No</span>
+                                                                                        </td>
                                                                                         <td
                                                                                             class="data-table__td data-table__td--right data-table__td--mono">
-                                                                                            $<%= fmt(liq.totalHaberes)
-                                                                                                %>
+                                                                                            $<%= fmt(liq.otrosHaberes) %>
                                                                                         </td>
                                                                                     </tr>
-                                        </tbody>
-                                    </table>
+                                                                                    <% } %>
+                                            </tbody>
+                                            <tfoot>
+                                                <tr>
+                                                    <td colspan="2" class="data-table__td"><strong>Total haberes</strong></td>
+                                                    <td class="data-table__td data-table__td--right data-table__td--mono">
+                                                        <strong>$<%= fmt(liq.totalHaberes) %></strong>
+                                                    </td>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <!-- Detalle de descuentos -->
+                                <div class="card">
+                                    <div class="card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                                        <h2 class="card__title">Descuentos</h2>
+                                        <span class="badge badge--mono" title="Cuenta Contable: Previsión por Pagar">2-01-03-003</span>
+                                    </div>
+                                    <div class="table-wrapper">
+                                        <table class="data-table">
+                                            <thead>
+                                                <tr>
+                                                    <th class="data-table__th">Concepto</th>
+                                                    <th class="data-table__th">Tasa</th>
+                                                    <th class="data-table__th data-table__th--right">Monto</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr class="data-table__row">
+                                                    <td class="data-table__td">AFP (<%= liq.empleado?.afp || 'AFP' %>)</td>
+                                                    <td class="data-table__td">
+                                                        <%= (Number(liq.tasaAfp) * 100).toFixed(1) %>%
+                                                    </td>
+                                                    <td class="data-table__td data-table__td--right data-table__td--mono">$
+                                                        <%= fmt(liq.montoAfp) %>
+                                                    </td>
+                                                </tr>
+                                                <tr class="data-table__row">
+                                                    <td class="data-table__td">Salud (<%= liq.empleado?.previsionSalud
+                                                            || 'Fonasa' %>)</td>
+                                                    <td class="data-table__td">
+                                                        <%= (Number(liq.tasaSalud) * 100).toFixed(1) %>%
+                                                    </td>
+                                                    <td class="data-table__td data-table__td--right data-table__td--mono">$
+                                                        <%= fmt(liq.montoSalud) %>
+                                                    </td>
+                                                </tr>
+                                                <% if (liq.montoImpuesto> 0) { %>
+                                                    <tr class="data-table__row">
+                                                        <td class="data-table__td" title="Cuenta Contable: 2-01-02-004">Impuesto único</td>
+                                                        <td class="data-table__td">—</td>
+                                                        <td
+                                                            class="data-table__td data-table__td--right data-table__td--mono">
+                                                            $<%= fmt(liq.montoImpuesto) %>
+                                                        </td>
+                                                    </tr>
+                                                    <% } %>
+                                                        <% if (liq.otrosDescuentos> 0) { %>
+                                                            <tr class="data-table__row">
+                                                                <td class="data-table__td">Otros descuentos</td>
+                                                                <td class="data-table__td">—</td>
+                                                                <td
+                                                                    class="data-table__td data-table__td--right data-table__td--mono">
+                                                                    $<%= fmt(liq.otrosDescuentos) %>
+                                                                </td>
+                                                            </tr>
+                                                            <% } %>
+                                            </tbody>
+                                            <tfoot>
+                                                <tr>
+                                                    <td colspan="2" class="data-table__td"><strong>Total descuentos</strong></td>
+                                                    <td class="data-table__td data-table__td--right data-table__td--mono">
+                                                        <strong>$<%= fmt(liq.totalDescuentos) %></strong>
+                                                    </td>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    </div>
                                 </div>
                             </div>
 
-                            <!-- Detalle de descuentos -->
-                            <h2 class="rrhh-liquidacion__section-title">Descuentos previsionales</h2>
-                            <div class="table-card">
-                                <div class="table-wrapper">
-                                    <table class="data-table">
-                                        <thead>
-                                            <tr>
-                                                <th class="data-table__th">Concepto</th>
-                                                <th class="data-table__th">Tasa</th>
-                                                <th class="data-table__th data-table__th--right">Monto</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr class="data-table__row">
-                                                <td class="data-table__td">AFP (<%= liq.empleado?.afp || 'AFP' %>)</td>
-                                                <td class="data-table__td">
-                                                    <%= (Number(liq.tasaAfp) * 100).toFixed(1) %>%
-                                                </td>
-                                                <td class="data-table__td data-table__td--right data-table__td--mono">$
-                                                    <%= fmt(liq.montoAfp) %>
-                                                </td>
-                                            </tr>
-                                            <tr class="data-table__row">
-                                                <td class="data-table__td">Salud (<%= liq.empleado?.previsionSalud
-                                                        || 'Fonasa' %>)</td>
-                                                <td class="data-table__td">
-                                                    <%= (Number(liq.tasaSalud) * 100).toFixed(1) %>%
-                                                </td>
-                                                <td class="data-table__td data-table__td--right data-table__td--mono">$
-                                                    <%= fmt(liq.montoSalud) %>
-                                                </td>
-                                            </tr>
-                                            <% if (liq.montoImpuesto> 0) { %>
-                                                <tr class="data-table__row">
-                                                    <td class="data-table__td">Impuesto único al trabajo</td>
-                                                    <td class="data-table__td">—</td>
-                                                    <td
-                                                        class="data-table__td data-table__td--right data-table__td--mono">
-                                                        $<%= fmt(liq.montoImpuesto) %>
-                                                    </td>
-                                                </tr>
-                                                <% } %>
-                                                    <% if (liq.otrosDescuentos> 0) { %>
-                                                        <tr class="data-table__row">
-                                                            <td class="data-table__td">Otros descuentos</td>
-                                                            <td class="data-table__td">—</td>
-                                                            <td
-                                                                class="data-table__td data-table__td--right data-table__td--mono">
-                                                                $<%= fmt(liq.otrosDescuentos) %>
-                                                            </td>
-                                                        </tr>
-                                                        <% } %>
-                                                            <tr class="data-table__row data-table__row--total">
-                                                                <td colspan="2" class="data-table__td"><strong>Total
-                                                                        descuentos</strong></td>
-                                                                <td
-                                                                    class="data-table__td data-table__td--right data-table__td--mono">
-                                                                    $<%= fmt(liq.totalDescuentos) %>
-                                                                </td>
-                                                            </tr>
-                                        </tbody>
-                                    </table>
+                            <!-- Neto a Pagar Resaltado -->
+                            <div class="card card--success m-t-6" style="background-color: #e8f5e9; border: 2px solid #2e7d32;">
+                                <div class="card__body" style="display: flex; justify-content: space-between; align-items: center; padding: var(--space-5);">
+                                    <div>
+                                        <h3 style="margin: 0; color: #1b5e20; text-transform: uppercase; letter-spacing: 1px; font-size: 0.9rem;">Líquido a Pagar</h3>
+                                        <p class="text--muted" style="margin: 0; font-size: 0.8rem;">Sueldos por Pagar (Cuenta 2-01-03-001)</p>
+                                    </div>
+                                    <div style="text-align: right;">
+                                        <span style="font-size: 2.5rem; font-weight: 800; color: #1b5e20; font-family: var(--font-mono);">$<%= fmt(liq.montoLiquido) %></span>
+                                    </div>
                                 </div>
                             </div>
+
 
                             <!-- Notas -->
                             <% if (liq.notas) { %>
-                                <div class="rrhh-liquidacion__notes">
-                                    <strong>Notas:</strong>
-                                    <%= liq.notas %>
+                                <div class="card m-t-6">
+                                    <h2 class="card__title">Notas internas</h2>
+                                    <p class="text--muted"><%= liq.notas %></p>
                                 </div>
                                 <% } %>
 
                                     <!-- Acciones de estado -->
                                     <% if (liq.estado !=='pagada' ) { %>
-                                        <h2 class="rrhh-liquidacion__section-title">Cambiar estado</h2>
-                                        <form method="POST" action="/rrhh/liquidaciones/<%= liq.id %>/estado"
-                                            class="rrhh-liquidacion__form-actions">
+                                        <div class="card m-t-6">
+                                            <h2 class="card__title">Cambiar estado</h2>
+                                            <form method="POST" action="/rrhh/liquidaciones/<%= liq.id %>/estado"
+                                                class="form-inline">
 
-                                            <% if (liq.estado==='borrador' ) { %>
-                                                <input type="hidden" name="estado" value="emitida">
-                                                <button type="submit" class="btn btn--primary">Emitir
-                                                    liquidación</button>
-                                                <% } else if (liq.estado==='emitida' ) { %>
-                                                    <div class="form-group">
-                                                        <label class="form-label" for="fechaPago">Fecha de pago</label>
-                                                        <input type="date" id="fechaPago" name="fechaPago"
-                                                            class="form-input"
-                                                            value="<%= new Date().toISOString().slice(0,10) %>">
-                                                    </div>
-                                                    <input type="hidden" name="estado" value="pagada">
-                                                    <button type="submit" class="btn btn--primary">Marcar como
-                                                        pagada</button>
-                                                    <% } %>
-                                        </form>
+                                                <% if (liq.estado==='borrador' ) { %>
+                                                    <input type="hidden" name="estado" value="emitida">
+                                                    <button type="submit" class="btn btn--primary">Emitir
+                                                        liquidación</button>
+                                                    <% } else if (liq.estado==='emitida' ) { %>
+                                                        <div class="form-group" style="margin-bottom: 0;">
+                                                            <label class="form-label" for="fechaPago">Fecha de pago</label>
+                                                            <input type="date" id="fechaPago" name="fechaPago"
+                                                                class="input" style="width: auto;"
+                                                                value="<%= new Date().toISOString().slice(0,10) %>">
+                                                        </div>
+                                                        <input type="hidden" name="estado" value="pagada">
+                                                        <button type="submit" class="btn btn--primary">Marcar como
+                                                            pagada</button>
+                                                        <% } %>
+                                            </form>
+                                        </div>
                                         <% } %>
 
-                                            <div class="rrhh-liquidacion__footer-actions">
+                                            <div class="form-actions m-t-6">
                                                 <a href="/rrhh/liquidaciones" class="btn btn--ghost">← Todas las
                                                     liquidaciones</a>
                                                 <% if (liq.empleadoId) { %>
                                                     <a href="/rrhh/<%= liq.empleadoId %>/liquidaciones"
                                                         class="btn btn--ghost">
-                                                        Ver liquidaciones del empleado
+                                                        Liquidaciones del empleado
                                                     </a>
                                                     <% } %>
                                             </div>
-
                     </main>
             </div>
     </body>
