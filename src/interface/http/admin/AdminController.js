@@ -148,15 +148,15 @@ export const guardarConfiguracion = async (req, res) => {
   const cambios = { ...req.body } ?? {};
 
   // Si vienen campos específicos de plugin_config, agruparlos en un JSON
-  if (cambios.plugin_apiKey || cambios.plugin_baseUrl || cambios.plugin_authKey) {
+  if (cambios.billing_plugin_active !== undefined) {
     const config = {
-      apiKey: cambios.plugin_apiKey,
-      baseUrl: cambios.plugin_baseUrl,
-      authKey: cambios.plugin_authKey,
+      apiKey: cambios.plugin_apiKey || '',
+      baseUrl: cambios.plugin_baseUrl || '',
+      authKey: cambios.plugin_authKey || '',
     };
     cambios.billing_plugin_config = JSON.stringify(config);
     
-    // Eliminar campos temporales para no guardarlos individualmente
+    // Eliminar campos temporales del body para que no se guarden como claves individuales
     delete cambios.plugin_apiKey;
     delete cambios.plugin_baseUrl;
     delete cambios.plugin_authKey;
