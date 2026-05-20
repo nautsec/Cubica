@@ -13,7 +13,10 @@ const CODIGO_IVA_CREDITO = '1-01-005';
 const CODIGO_GASTOS_GENERALES = '5-01';
 
 // Códigos para RRHH
-const CODIGO_REMUNERACIONES = '5-02-001';
+const CODIGO_GASTO_REMUNERACIONES = '5-02-01-001';
+const CODIGO_SUELDOS_POR_PAGAR = '2-01-03-001';
+const CODIGO_PREVISION_POR_PAGAR = '2-01-03-003';
+const CODIGO_IMPUESTO_TRABAJADORES = '2-01-02-004';
 
 /**
  * Suscriptores del módulo de Contabilidad.
@@ -78,18 +81,54 @@ export const initializeAccountingSubscribers = () => {
     } catch (err) { console.error(err.message); }
   });
 
-  // 3. Escuchar cuando se paga una liquidación de sueldo
+  // 3. Centralización de Remuneraciones (Etapa 1: Devengo)
+  eventBus.subscribe('LIQUIDACION_GENERADA', async (liq) => {
+    console.log(`[Contabilidad] Centralizando liquidación empleado ID ${liq.empleadoId} período ${liq.periodo}`);
+    try {
+      const [cuentaGasto, cuentaSueldos, cuentaPrevision, cuentaImpuesto] = await Promise.all([
+        cuentaRepo.buscarPorCodigo(CODIGO_GASTO_REMUNERACIONES),
+        cuentaRepo.buscarPorCodigo(CODIGO_SUELDOS_POR_PAGAR),
+        cuentaRepo.buscarPorCodigo(CODIGO_PREVISION_POR_PAGAR),
+        cuentaRepo.buscarPorCodigo(CODIGO_IMPUESTO_TRABAJADORES),
+      ]);
+
+      if (!cuentaGasto || !cuentaSueldos || !cuentaPrevision || !cuentaImpuesto) {
+        console.warn('[Contabilidad] Cuentas para centralización RRHH no encontradas.');
+        return;
+      }
+
+      const montoPrevision = Math.round(liq.montoAfp + liq.montoSalud + liq.otrosDescuentos);
+      const hoy = new Date().toISOString().slice(0, 10);
+
+      await crearAsiento.ejecutar({
+        fecha: hoy,
+        concepto: `Centralización Remuneraciones - ${liq.periodo} - Empleado ID ${liq.empleadoId}`,
+        periodo: liq.periodo.slice(0, 4) + '-' + liq.periodo.slice(4, 6),
+        lineas: [
+          { cuentaId: cuentaGasto.id, debe: Math.round(liq.totalHaberes), haber: 0 },
+          { cuentaId: cuentaSueldos.id, debe: 0, haber: Math.round(liq.montoLiquido) },
+          { cuentaId: cuentaPrevision.id, debe: 0, haber: montoPrevision },
+          { cuentaId: cuentaImpuesto.id, debe: 0, haber: Math.round(liq.montoImpuesto) },
+        ],
+        confirmar: true,
+      });
+      console.log('[Contabilidad] Asiento de centralización generado.');
+    } catch (err) {
+      console.error(`[Contabilidad] Error en centralización RRHH: ${err.message}`);
+    }
+  });
+
+  // 4. Pago de Remuneraciones (Etapa 2: Egreso)
   eventBus.subscribe('LIQUIDACION_PAGADA', async (liq) => {
     console.log(`[Contabilidad] Generando asiento por pago liquidación empleado ID ${liq.empleadoId} período ${liq.periodo}`);
-
     try {
-      const [cuentaRemu, cuentaCaja] = await Promise.all([
-        cuentaRepo.buscarPorCodigo(CODIGO_REMUNERACIONES),
+      const [cuentaSueldos, cuentaCaja] = await Promise.all([
+        cuentaRepo.buscarPorCodigo(CODIGO_SUELDOS_POR_PAGAR),
         cuentaRepo.buscarPorCodigo(CODIGO_CAJA_BANCOS),
       ]);
 
-      if (!cuentaRemu || !cuentaCaja) {
-        console.warn('[Contabilidad] Cuentas para RRHH no encontradas.');
+      if (!cuentaSueldos || !cuentaCaja) {
+        console.warn('[Contabilidad] Cuentas para pago RRHH no encontradas.');
         return;
       }
 
@@ -97,17 +136,17 @@ export const initializeAccountingSubscribers = () => {
 
       await crearAsiento.ejecutar({
         fecha,
-        concepto: `Pago remuneración período ${liq.periodo} (Automático)`,
+        concepto: `Pago Sueldo Líquido - ${liq.periodo} - Empleado ID ${liq.empleadoId}`,
         periodo: liq.periodo.slice(0, 4) + '-' + liq.periodo.slice(4, 6),
         lineas: [
-          { cuentaId: cuentaRemu.id, debe: Math.round(liq.liquidoPagar), haber: 0 },
-          { cuentaId: cuentaCaja.id, debe: 0, haber: Math.round(liq.liquidoPagar) },
+          { cuentaId: cuentaSueldos.id, debe: Math.round(liq.montoLiquido), haber: 0 },
+          { cuentaId: cuentaCaja.id, debe: 0, haber: Math.round(liq.montoLiquido) },
         ],
         confirmar: true,
       });
-      console.log('[Contabilidad] Asiento de remuneración generado.');
+      console.log('[Contabilidad] Asiento de pago de remuneración generado.');
     } catch (err) {
-      console.error(`[Contabilidad] Error en RRHH: ${err.message}`);
+      console.error(`[Contabilidad] Error en pago RRHH: ${err.message}`);
     }
   });
 
