@@ -3,17 +3,17 @@ import {
   lista, formularioCrear, crear, detalle, anular, imprimir,
   sincronizar, emitirDte 
 } from './BoletasController.js';
-import { requireRol } from '../middleware/authMiddleware.js';
+import { requirePermission } from '../middleware/authMiddleware.js';
 
 const router = Router();
 
-router.get('/', lista);
-router.post('/sincronizar', requireRol('administracion', 'contador'), sincronizar);
-router.get('/nueva', requireRol('administracion', 'contador', 'comercial'), formularioCrear);
-router.post('/nueva', requireRol('administracion', 'contador', 'comercial'), crear);
-router.post('/:id/anular', requireRol('administracion', 'contador'), anular);
-router.post('/:id/emitir-dte', requireRol('administracion', 'contador'), emitirDte);
-router.get('/:id/imprimir', imprimir);
-router.get('/:id', detalle);
+router.get('/', requirePermission('ventas:ver'), lista);
+router.post('/sincronizar', requirePermission('ventas:sincronizar'), sincronizar);
+router.get('/nueva', requirePermission('ventas:gestionar'), formularioCrear);
+router.post('/nueva', requirePermission('ventas:gestionar'), crear);
+router.post('/:id/anular', requirePermission('ventas:gestionar'), anular);
+router.post('/:id/emitir-dte', requirePermission('ventas:emitir-dte'), emitirDte);
+router.get('/:id/imprimir', requirePermission('ventas:imprimir'), imprimir);
+router.get('/:id', requirePermission('ventas:ver'), detalle);
 
 export default router;

@@ -20,35 +20,35 @@ import {
   convertirCotizacion,
   imprimirCotizacion,
 } from './ClientesController.js';
-import { requireRol } from '../middleware/authMiddleware.js';
+import { requirePermission } from '../middleware/authMiddleware.js';
 
 const router = Router();
 
 // ---- Clientes ----
-router.get('/', lista);
-router.get('/nuevo', requireRol('administracion', 'comercial'), formularioCrear);
-router.post('/nuevo', requireRol('administracion', 'comercial'), crear);
+router.get('/', requirePermission('ventas:ver'), lista);
+router.get('/nuevo', requirePermission('ventas:gestionar'), formularioCrear);
+router.post('/nuevo', requirePermission('ventas:gestionar'), crear);
 
 // ---- Oportunidades (antes que /:id para no capturar "oportunidades" como id) ----
-router.get('/oportunidades', listaOportunidades);
-router.get('/oportunidades/nueva', requireRol('administracion', 'comercial'), formularioCrearOportunidad);
-router.post('/oportunidades', requireRol('administracion', 'comercial'), crearOportunidadHandler);
-router.post('/oportunidades/:id', requireRol('administracion', 'comercial'), actualizarOportunidadHandler);
-router.post('/oportunidades/:id/etapa', requireRol('administracion', 'comercial'), cambiarEtapaHandler);
+router.get('/oportunidades', requirePermission('ventas:ver'), listaOportunidades);
+router.get('/oportunidades/nueva', requirePermission('ventas:gestionar'), formularioCrearOportunidad);
+router.post('/oportunidades', requirePermission('ventas:gestionar'), crearOportunidadHandler);
+router.post('/oportunidades/:id', requirePermission('ventas:gestionar'), actualizarOportunidadHandler);
+router.post('/oportunidades/:id/etapa', requirePermission('ventas:gestionar'), cambiarEtapaHandler);
 
 // ---- Cotizaciones ----
-router.get('/cotizaciones', listaCotizaciones);
-router.get('/cotizaciones/crear', requireRol('administracion', 'comercial'), formularioCrearCotizacion);
-router.post('/cotizaciones', requireRol('administracion', 'comercial'), crearCotizacionHandler);
-router.get('/cotizaciones/:id', detalleCotizacion);
-router.get('/cotizaciones/:id/imprimir', imprimirCotizacion);
-router.post('/cotizaciones/:id/estado', requireRol('administracion', 'comercial'), cambiarEstadoCotizacionHandler);
-router.post('/cotizaciones/:id/convertir', requireRol('administracion', 'comercial'), convertirCotizacion);
+router.get('/cotizaciones', requirePermission('ventas:ver'), listaCotizaciones);
+router.get('/cotizaciones/crear', requirePermission('ventas:gestionar'), formularioCrearCotizacion);
+router.post('/cotizaciones', requirePermission('ventas:gestionar'), crearCotizacionHandler);
+router.get('/cotizaciones/:id', requirePermission('ventas:ver'), detalleCotizacion);
+router.get('/cotizaciones/:id/imprimir', requirePermission('ventas:imprimir'), imprimirCotizacion);
+router.post('/cotizaciones/:id/estado', requirePermission('ventas:gestionar'), cambiarEstadoCotizacionHandler);
+router.post('/cotizaciones/:id/convertir', requirePermission('ventas:gestionar'), convertirCotizacion);
 
 // ---- Detalle cliente (al final para no capturar rutas anteriores) ----
-router.get('/:id', detalle);
-router.get('/:id/editar', requireRol('administracion', 'comercial'), formularioEditar);
-router.post('/:id/editar', requireRol('administracion', 'comercial'), actualizar);
-router.post('/:id/eliminar', requireRol('administracion'), eliminar);
+router.get('/:id', requirePermission('ventas:ver'), detalle);
+router.get('/:id/editar', requirePermission('ventas:gestionar'), formularioEditar);
+router.post('/:id/editar', requirePermission('ventas:gestionar'), actualizar);
+router.post('/:id/eliminar', requirePermission('ventas:gestionar'), eliminar);
 
 export default router;

@@ -105,13 +105,29 @@ export const crearCuentaHandler = async (req, res) => {
 // ── Libro Diario (Asientos) ──────────────────────────────────────────────────
 
 export const libroDiario = async (req, res) => {
-  const { periodo, estado } = req.query;
-  const asientos = await listarAsientos.ejecutar({ periodo, estado });
+  const { mes, anio, estado } = req.query;
+
+  const mesActual = mes ? parseInt(mes) : new Date().getMonth() + 1;
+  const anioActual = anio ? parseInt(anio) : new Date().getFullYear();
+
+  const asientos = await listarAsientos.ejecutar({ 
+    mes: mesActual, 
+    anio: anioActual, 
+    estado 
+  });
+
+  const totales = asientos.reduce((acc, a) => {
+    acc.debe += a.totalDebe;
+    acc.haber += a.totalHaber;
+    return acc;
+  }, { debe: 0, haber: 0 });
 
   const resumen = {
     total: asientos.length,
     confirmados: asientos.filter(a => a.estado === 'confirmado').length,
     borradores: asientos.filter(a => a.estado === 'borrador').length,
+    totalDebe: totales.debe,
+    totalHaber: totales.haber
   };
 
   res.render('contabilidad/libro-diario', {
@@ -120,8 +136,11 @@ export const libroDiario = async (req, res) => {
     extraCss: EXTRA_CSS,
     asientos,
     resumen,
-    filtroPeriodo: periodo ?? '',
-    filtroEstado: estado ?? '',
+    filtros: {
+      mes: mesActual,
+      anio: anioActual,
+      estado: estado ?? ''
+    },
   });
 };
 

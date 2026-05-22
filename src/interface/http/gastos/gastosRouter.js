@@ -8,19 +8,16 @@ import {
   eliminar,
   sincronizar,
 } from './GastosController.js';
-import { requireRol } from '../middleware/authMiddleware.js';
+import { requirePermission } from '../middleware/authMiddleware.js';
 
 const router = Router();
 
-// Todo el módulo de gastos requiere al menos rol contador
-router.use(requireRol('administracion', 'contador'));
-
-router.get('/', lista);
-router.post('/sincronizar', sincronizar);
-router.get('/nuevo', formularioCrear);
-router.post('/nuevo', crear);
-router.get('/importar', formularioImportar);
-router.post('/importar', importarCsvAction);
-router.post('/:id/eliminar', eliminar);
+router.get('/', requirePermission('compras:ver'), lista);
+router.post('/sincronizar', requirePermission('compras:sincronizar'), sincronizar);
+router.get('/nuevo', requirePermission('compras:gestionar'), formularioCrear);
+router.post('/nuevo', requirePermission('compras:gestionar'), crear);
+router.get('/importar', requirePermission('compras:importar'), formularioImportar);
+router.post('/importar', requirePermission('compras:importar'), importarCsvAction);
+router.post('/:id/eliminar', requirePermission('compras:gestionar'), eliminar);
 
 export default router;

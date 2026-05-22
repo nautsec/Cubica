@@ -22,57 +22,46 @@ import {
   formularioCierre,
   ejecutarCierre,
 } from './ContabilidadController.js';
-import { requireRol } from '../middleware/authMiddleware.js';
+import { requirePermission } from '../middleware/authMiddleware.js';
 
 const router = Router();
 
-// Todo el módulo de contabilidad requiere al menos rol contador
-router.use(requireRol('administracion', 'contador'));
-
 // Plan de Cuentas
 router.get('/', (_req, res) => res.redirect('/contabilidad/cuentas'));
-router.get('/cuentas', planCuentas);
-router.get('/cuentas/nueva', formularioCrearCuenta);
-router.post('/cuentas', crearCuentaHandler);
+router.get('/cuentas', requirePermission('contabilidad:ver'), planCuentas);
+router.get('/cuentas/nueva', requirePermission('contabilidad:asientos'), formularioCrearCuenta);
+router.post('/cuentas', requirePermission('contabilidad:asientos'), crearCuentaHandler);
 
 // Libro Diario
-router.get('/libro-diario', libroDiario);
-router.get('/asientos/nuevo', formularioCrearAsiento);
-router.post('/asientos', crearAsientoHandler);
+router.get('/libro-diario', requirePermission('contabilidad:ver'), libroDiario);
+router.get('/asientos/nuevo', requirePermission('contabilidad:asientos'), formularioCrearAsiento);
+router.post('/asientos', requirePermission('contabilidad:asientos'), crearAsientoHandler);
 
 // Libro Mayor
-router.get('/libro-mayor', libroMayor);
+router.get('/libro-mayor', requirePermission('contabilidad:ver'), libroMayor);
 
-// Balance de Comprobación
-router.get('/balance', balanceComprobacion);
-
-// Estado de Resultados
-router.get('/estado-resultados', estadoResultados);
-
-// Balance General
-router.get('/balance-general', balanceGeneral);
-
-// Cuentas por Cobrar
-router.get('/cuentas-por-cobrar', cuentasPorCobrar);
-
-// Cuentas por Pagar
-router.get('/cuentas-por-pagar', cuentasPorPagar);
+// Balances y Reportes
+router.get('/balance', requirePermission('contabilidad:ver'), balanceComprobacion);
+router.get('/estado-resultados', requirePermission('contabilidad:ver'), estadoResultados);
+router.get('/balance-general', requirePermission('contabilidad:ver'), balanceGeneral);
+router.get('/cuentas-por-cobrar', requirePermission('contabilidad:ver'), cuentasPorCobrar);
+router.get('/cuentas-por-pagar', requirePermission('contabilidad:ver'), cuentasPorPagar);
 
 // Declaración IVA F29
-router.get('/declaracion-iva', declaracionIVA);
+router.get('/declaracion-iva', requirePermission('contabilidad:ver'), declaracionIVA);
 
 // Activos Fijos
-router.get('/activos-fijos', activosFijos);
-router.get('/activos-fijos/nuevo', formularioCrearActivoFijo);
-router.post('/activos-fijos', crearActivoFijoHandler);
-router.get('/activos-fijos/:id', detalleActivoFijo);
-router.post('/activos-fijos/:id/depreciacion', registrarDepreciacionHandler);
+router.get('/activos-fijos', requirePermission('contabilidad:ver'), activosFijos);
+router.get('/activos-fijos/nuevo', requirePermission('contabilidad:asientos'), formularioCrearActivoFijo);
+router.post('/activos-fijos', requirePermission('contabilidad:asientos'), crearActivoFijoHandler);
+router.get('/activos-fijos/:id', requirePermission('contabilidad:ver'), detalleActivoFijo);
+router.post('/activos-fijos/:id/depreciacion', requirePermission('contabilidad:asientos'), registrarDepreciacionHandler);
 
 // Cierre de Ejercicio
-router.get('/cierre', requireRol('administracion', 'contabilidad'), formularioCierre);
-router.post('/cierre', requireRol('administracion', 'contabilidad'), ejecutarCierre);
+router.get('/cierre', requirePermission('admin:configuracion'), formularioCierre);
+router.post('/cierre', requirePermission('admin:configuracion'), ejecutarCierre);
 
-// Seed Plan de Cuentas SII — solo admin
-router.post('/seed', requireRol('administracion'), seedHandler);
+// Seed Plan de Cuentas SII — solo admin técnico
+router.post('/seed', requirePermission('admin:configuracion'), seedHandler);
 
 export default router;

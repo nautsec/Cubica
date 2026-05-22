@@ -227,6 +227,13 @@ AsientoContableModel.belongsTo(GastoModel, {
   constraints: false,
 });
 
+// ── Documentos ───────────────────────────────────────────────────────────────
+DocumentoGeneradoModel.belongsTo(UsuarioModel, {
+  foreignKey: 'generado_por',
+  as: 'usuario',
+  constraints: false,
+});
+
 // ── Role-Based Access Control (RBAC) ────────────────────────────────────────
 import PermisoModel from './PermisoModel.js';
 import RolModel from './RolModel.js';

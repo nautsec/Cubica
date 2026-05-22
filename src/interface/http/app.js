@@ -24,7 +24,7 @@ import documentosRouter from './documentos/documentosRouter.js';
 import dashboardRouter from './dashboardRouter.js';
 
 // Middleware / Utils
-import { requireAuth, requireRol } from './middleware/authMiddleware.js';
+import { requireAuth } from './middleware/authMiddleware.js';
 import { perfil, formularioCambiarPassword, cambiarPassword } from './usuarios/UsuariosController.js';
 import { SequelizeNotificacionRepository } from '../../infrastructure/repositories/SequelizeNotificacionRepository.js';
 import { initializeAccountingSubscribers } from '../../infrastructure/events/AccountingSubscribers.js';
@@ -157,10 +157,10 @@ app.use('/gastos', requireAuth, gastosRouter);
 app.use('/inventario', requireAuth, inventarioRouter);
 app.use('/proveedores', requireAuth, proveedoresRouter);
 app.use('/ordenes-compra', requireAuth, ordenesCompraRouter);
-app.use('/usuarios', requireAuth, requireRol('administracion'), usuariosRouter);
-app.use('/admin', requireAuth, requireRol('administracion'), adminRouter);
+app.use('/usuarios', requireAuth, usuariosRouter);
+app.use('/admin', requireAuth, adminRouter);
 app.use('/banco', requireAuth, bancoRouter);
-app.use('/integraciones', requireAuth, requireRol('administracion'), integracionesRouter);
+app.use('/integraciones', requireAuth, integracionesRouter);
 app.use('/documentos', requireAuth, documentosRouter);
 
 // Gestión de perfil

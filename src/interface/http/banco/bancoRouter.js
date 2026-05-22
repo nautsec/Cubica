@@ -7,17 +7,15 @@ import {
   conciliarAction,
   desconciliarAction,
 } from './BancoController.js';
-import { requireRol } from '../middleware/authMiddleware.js';
+import { requirePermission } from '../middleware/authMiddleware.js';
 
 const router = Router();
 
-router.use(requireRol('administracion', 'contador'));
-
-router.get('/', lista);
-router.get('/importar', formularioImportar);
-router.post('/importar', importarAction);
-router.get('/:id/conciliar', formularioConciliar);
-router.post('/:id/conciliar', conciliarAction);
-router.post('/:id/desconciliar', desconciliarAction);
+router.get('/', requirePermission('contabilidad:ver'), lista);
+router.get('/importar', requirePermission('contabilidad:asientos'), formularioImportar);
+router.post('/importar', requirePermission('contabilidad:asientos'), importarAction);
+router.get('/:id/conciliar', requirePermission('contabilidad:asientos'), formularioConciliar);
+router.post('/:id/conciliar', requirePermission('contabilidad:asientos'), conciliarAction);
+router.post('/:id/desconciliar', requirePermission('contabilidad:asientos'), desconciliarAction);
 
 export default router;

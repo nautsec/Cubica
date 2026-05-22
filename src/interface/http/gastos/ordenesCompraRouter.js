@@ -1,16 +1,14 @@
 import { Router } from 'express';
 import { lista, formularioCrear, crear, detalle, cambiarEstadoAction, imprimirOrden } from './OrdenesCompraController.js';
-import { requireRol } from '../middleware/authMiddleware.js';
+import { requirePermission } from '../middleware/authMiddleware.js';
 
 const router = Router();
 
-router.use(requireRol('administracion', 'contador'));
-
-router.get('/', lista);
-router.get('/nuevo', formularioCrear);
-router.post('/nuevo', crear);
-router.get('/:id', detalle);
-router.get('/:id/imprimir', imprimirOrden);
-router.post('/:id/estado', cambiarEstadoAction);
+router.get('/', requirePermission('compras:ver'), lista);
+router.get('/nuevo', requirePermission('compras:gestionar'), formularioCrear);
+router.post('/nuevo', requirePermission('compras:gestionar'), crear);
+router.get('/:id', requirePermission('compras:ver'), detalle);
+router.get('/:id/imprimir', requirePermission('compras:ver'), imprimirOrden);
+router.post('/:id/estado', requirePermission('compras:gestionar'), cambiarEstadoAction);
 
 export default router;

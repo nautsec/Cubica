@@ -63,9 +63,17 @@ export class SequelizeMovimientoBancarioRepository {
     return { insertados, duplicados };
   }
 
-  async listar({ periodo, tipo, conciliado } = {}) {
+  async listar({ periodo, tipo, conciliado, mes, anio } = {}) {
     const where = {};
-    if (periodo) where.periodo = periodo;
+    
+    // Filtro por Mes y Año (convertir a AAAAMM)
+    if (mes && anio) {
+      const periodoStr = String(anio) + String(mes).padStart(2, '0');
+      where.periodo = periodoStr;
+    } else if (periodo) {
+      where.periodo = periodo;
+    }
+
     if (tipo) where.tipo = tipo;
     if (conciliado !== undefined) where.conciliado = conciliado;
 

@@ -30,20 +30,34 @@ export class SequelizeDocumentoRepository extends IDocumentoRepository {
     return this.#toEntity(created);
   }
 
-  async listar({ tipo, referenciaId, page = 1, limit = 50 } = {}) {
+  async listar({ tipo, referenciaId, mes, anio, page = 1, limit = 50 } = {}) {
     const where = {};
     if (tipo) where.tipo = tipo;
     if (referenciaId) where.referenciaId = Number(referenciaId);
 
+    // Filtro por Mes y Año (basado en generadoEn)
+    if (mes && anio) {
+      const startDate = new Date(anio, mes - 1, 1);
+      const endDate = new Date(anio, mes, 0, 23, 59, 59);
+      where.generadoEn = { [Op.between]: [startDate, endDate] };
+    }
+
     const rows = await DocumentoGeneradoModel.findAll({
       where,
+      include: [{ model: (await import('../database/models/UsuarioModel.js')).default, as: 'usuario', attributes: ['nombre', 'email'] }],
       order: [['generadoEn', 'DESC']],
       limit,
       offset: (page - 1) * limit,
-      // No incluimos contenidoHtml en el listado (puede ser muy grande)
       attributes: { exclude: ['contenidoHtml'] },
     });
-    return rows.map((r) => this.#toEntity(r));
+    
+    return rows.map((r) => {
+      const entity = this.#toEntity(r);
+      if (r.usuario) {
+        entity.usuarioNombre = r.usuario.nombre;
+      }
+      return entity;
+    });
   }
 
   async buscarPorId(id) {

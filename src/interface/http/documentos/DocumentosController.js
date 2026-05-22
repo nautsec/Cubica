@@ -31,15 +31,27 @@ const TIPO_HREF = {
 
 export const lista = async (req, res) => {
   try {
-    const { tipo, page } = req.query;
+    const { tipo, mes, anio, page } = req.query;
+    
+    const mesActual = mes ? parseInt(mes) : new Date().getMonth() + 1;
+    const anioActual = anio ? parseInt(anio) : new Date().getFullYear();
     const currentPage = Math.max(1, Number(page) || 1);
     const limit = 50;
 
     const documentos = await listarDocumentos.ejecutar({
       tipo: tipo || undefined,
+      mes: mesActual,
+      anio: anioActual,
       page: currentPage,
       limit,
     });
+
+    const resumen = {
+      total: documentos.length,
+      facturas: documentos.filter(d => d.tipo === 'factura').length,
+      boletas: documentos.filter(d => d.tipo === 'boleta').length,
+      otros: documentos.filter(d => !['factura', 'boleta'].includes(d.tipo)).length
+    };
 
     const documentosVm = documentos.map((d) => ({
       ...d,
@@ -55,7 +67,12 @@ export const lista = async (req, res) => {
       title: 'Documentos Generados',
       breadcrumb: [...BREADCRUMB_BASE, { label: 'Listado', href: '/documentos' }],
       documentos: documentosVm,
-      filtroTipo: tipo ?? '',
+      resumen,
+      filtros: { 
+        tipo: tipo ?? '',
+        mes: mesActual,
+        anio: anioActual
+      },
       tiposDisponibles: Object.entries(TIPO_LABEL).map(([value, label]) => ({ value, label })),
       currentPage,
       hasMas: documentos.length === limit,

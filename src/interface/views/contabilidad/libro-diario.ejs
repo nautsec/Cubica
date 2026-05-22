@@ -11,45 +11,80 @@
                                 <h1 class="page-header__title">Libro Diario</h1>
                                 <span class="page-header__subtitle">Registro cronológico de asientos contables</span>
                             </div>
-                            <a href="/contabilidad/asientos/nuevo" class="btn btn--primary">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16"
-                                    height="16">
-                                    <line x1="12" y1="5" x2="12" y2="19" />
-                                    <line x1="5" y1="12" x2="19" y2="12" />
-                                </svg>
-                                Nuevo asiento
-                            </a>
+                            <div class="page-header__actions">
+                                <% if (locals.usuario?.permisos?.includes('contabilidad:asientos')) { %>
+                                <a href="/contabilidad/asientos/nuevo" class="btn btn--primary">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16"
+                                        height="16">
+                                        <line x1="12" y1="5" x2="12" y2="19" />
+                                        <line x1="5" y1="12" x2="19" y2="12" />
+                                    </svg>
+                                    Nuevo asiento
+                                </a>
+                                <% } %>
+                            </div>
                         </div>
 
-                        <!-- Resumen de estados -->
-                        <div class="status-bar">
-                            <a href="/contabilidad/libro-diario"
-                                class="status-bar__item <%= filtroEstado === '' ? 'status-bar__item--active' : '' %>">
-                                Todos <span class="badge">
-                                    <%= resumen.total %>
-                                </span>
-                            </a>
-                            <a href="/contabilidad/libro-diario?estado=confirmado"
-                                class="status-bar__item <%= filtroEstado === 'confirmado' ? 'status-bar__item--active' : '' %>">
-                                Confirmados <span class="badge badge--green">
-                                    <%= resumen.confirmados %>
-                                </span>
-                            </a>
-                            <a href="/contabilidad/libro-diario?estado=borrador"
-                                class="status-bar__item <%= filtroEstado === 'borrador' ? 'status-bar__item--active' : '' %>">
-                                Borradores <span class="badge badge--yellow">
-                                    <%= resumen.borradores %>
-                                </span>
-                            </a>
-                        </div>
-
-                        <div class="table-card">
-                            <div class="table-card__toolbar">
-                                <div class="action-grid">
-                                    <input type="search" id="buscador" class="input input--search"
-                                        placeholder="Buscar por número, concepto…" />
-                                    <input class="input" type="month" id="filtroPeriodo" value="<%= filtroPeriodo %>" style="width: auto;" />
+                        <!-- Métricas del Periodo -->
+                        <div class="metrics-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); margin-bottom: var(--space-5);">
+                            <div class="metric-card metric-card--blue">
+                                <div class="metric-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
                                 </div>
+                                <div class="metric-card__info">
+                                    <p class="metric-card__label">Total Movimientos (D/H)</p>
+                                    <p class="metric-card__value"><%= formatCurrency(resumen.totalDebe) %></p>
+                                </div>
+                            </div>
+                            <div class="metric-card metric-card--green">
+                                <div class="metric-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
+                                </div>
+                                <div class="metric-card__info">
+                                    <p class="metric-card__label">Asientos Confirmados</p>
+                                    <p class="metric-card__value"><%= resumen.confirmados %></p>
+                                </div>
+                            </div>
+                            <div class="metric-card metric-card--yellow">
+                                <div class="metric-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                </div>
+                                <div class="metric-card__info">
+                                    <p class="metric-card__label">Asientos en Borrador</p>
+                                    <p class="metric-card__value"><%= resumen.borradores %></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="table-card" style="margin-top: 0;">
+                            <div class="table-card__toolbar" style="background: #f8f9fb;">
+                                <form action="/contabilidad/libro-diario" method="GET" id="formFiltros" style="display: flex; gap: var(--space-3); flex: 1; align-items: center;">
+                                    <div class="form-group" style="margin: 0; min-width: 120px;">
+                                        <select name="mes" class="input input--sm" onchange="this.form.submit()">
+                                            <% ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'].forEach((m, i) => { %>
+                                                <option value="<%= i+1 %>" <%= filtros.mes == (i+1) ? 'selected' : '' %>><%= m %></option>
+                                            <% }) %>
+                                        </select>
+                                    </div>
+                                    <div class="form-group" style="margin: 0; min-width: 100px;">
+                                        <select name="anio" class="input input--sm" onchange="this.form.submit()">
+                                            <% const currentYear = new Date().getFullYear(); for(let y = currentYear; y >= currentYear - 5; y--) { %>
+                                                <option value="<%= y %>" <%= filtros.anio == y ? 'selected' : '' %>><%= y %></option>
+                                            <% } %>
+                                        </select>
+                                    </div>
+                                    <div class="form-group" style="margin: 0; min-width: 140px;">
+                                        <select name="estado" class="input input--sm" onchange="this.form.submit()">
+                                            <option value="" <%= filtros.estado === '' ? 'selected' : '' %>>Todos los estados</option>
+                                            <option value="confirmado" <%= filtros.estado === 'confirmado' ? 'selected' : '' %>>Confirmados</option>
+                                            <option value="borrador" <%= filtros.estado === 'borrador' ? 'selected' : '' %>>Borradores</option>
+                                        </select>
+                                    </div>
+                                    <div style="flex: 1;">
+                                        <input type="search" id="buscador" class="input input--sm input--search"
+                                            placeholder="Buscar por número o concepto…" />
+                                    </div>
+                                </form>
                                 <span class="table-card__count">
                                     <%= asientos.length %> registros
                                 </span>
@@ -63,8 +98,8 @@
                                             <th class="data-table__th">Fecha</th>
                                             <th class="data-table__th">Período</th>
                                             <th class="data-table__th">Concepto</th>
-                                            <th class="data-table__th data-table__th--right">Total Debe</th>
-                                            <th class="data-table__th data-table__th--right">Total Haber</th>
+                                            <th class="data-table__th data-table__th--right">Debe</th>
+                                            <th class="data-table__th data-table__th--right">Haber</th>
                                             <th class="data-table__th">Estado</th>
                                             <th class="data-table__th">Líneas</th>
                                         </tr>
@@ -72,12 +107,11 @@
                                     <tbody>
                                         <% if (asientos.length===0) { %>
                                             <tr>
-                                                <td colspan="8" class="data-table__empty">No se encontraron asientos.
-                                                </td>
+                                                <td colspan="8" class="data-table__empty">No se encontraron asientos en este periodo.</td>
                                             </tr>
-                                            <% } %>
+                                            <% } else { %>
                                                 <% asientos.forEach(a=> { %>
-                                                    <tr class="data-table__row" data-search="<%= (a.numero || '').toLowerCase() %> <%= a.concepto.toLowerCase() %>" data-periodo="<%= a.periodo %>">
+                                                    <tr class="data-table__row" data-search="<%= (a.numero || '').toLowerCase() %> <%= a.concepto.toLowerCase() %>">
                                                         <td class="data-table__td data-table__td--mono">
                                                             <%= a.numero || `ASI-${String(a.id).padStart(6,'0')}` %>
                                                         </td>
@@ -90,25 +124,24 @@
                                                         <td class="data-table__td">
                                                             <%= a.concepto %>
                                                         </td>
-                                                        <td
-                                                            class="data-table__td data-table__td--right data-table__td--mono">
+                                                        <td class="data-table__td data-table__td--right data-table__td--mono">
                                                             <%= formatCurrency(a.totalDebe) %>
                                                         </td>
-                                                        <td
-                                                            class="data-table__td data-table__td--right data-table__td--mono">
+                                                        <td class="data-table__td data-table__td--right data-table__td--mono">
                                                             <%= formatCurrency(a.totalHaber) %>
                                                         </td>
                                                         <td class="data-table__td">
-                                                            <span
-                                                                class="status-badge status-badge--<%= a.estado === 'confirmado' ? 'pagado' : 'pendiente' %>">
+                                                            <% const badgeMap = { confirmado: 'pagado', borrador: 'pendiente' }; %>
+                                                            <span class="status-badge status-badge--<%= badgeMap[a.estado] || 'neutral' %>">
                                                                 <%= a.estado %>
                                                             </span>
                                                         </td>
                                                         <td class="data-table__td">
-                                                            <%= a.lineas.length %>
+                                                            <span class="badge"><%= a.lineas.length %></span>
                                                         </td>
                                                     </tr>
-                                                    <% }) %>
+                                                <% }) %>
+                                            <% } %>
                                     </tbody>
                                 </table>
                             </div>

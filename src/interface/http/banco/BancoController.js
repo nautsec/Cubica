@@ -43,8 +43,17 @@ const EXTRA_CSS = ['/css/gastos.css'];
 // ── Lista de movimientos ───────────────────────────────────────────────────────
 
 export const lista = async (req, res) => {
-  const { periodo, tipo, conciliado } = req.query;
-  const movimientosEntities = await listarMovimientos.ejecutar({ periodo, tipo, conciliado });
+  const { mes, anio, tipo, conciliado } = req.query;
+
+  const mesActual = mes ? parseInt(mes) : new Date().getMonth() + 1;
+  const anioActual = anio ? parseInt(anio) : new Date().getFullYear();
+
+  const movimientosEntities = await listarMovimientos.ejecutar({ 
+    mes: mesActual, 
+    anio: anioActual, 
+    tipo, 
+    conciliado: conciliado === '' ? undefined : (conciliado === 'true') 
+  });
 
   // Enriquecer movimientos con sugerencias inteligentes (Matching Pro)
   const movimientos = await Promise.all(movimientosEntities.map(async (m) => {
@@ -58,7 +67,6 @@ export const lista = async (req, res) => {
   }));
 
   const resumen = movimientos.reduce(
-// ... (mantenido)
     (acc, m) => {
       acc.totalAbonos += m.abono;
       acc.totalCargos += m.cargo;
@@ -71,13 +79,17 @@ export const lista = async (req, res) => {
   );
 
   res.render('banco/lista', {
-// ... (mantenido)
     title: 'Banco — Movimientos',
     breadcrumb: [...BREADCRUMB_BASE, { label: 'Movimientos', href: '/banco' }],
     extraCss: EXTRA_CSS,
     movimientos,
     resumen,
-    filtros: { periodo: periodo ?? '', tipo: tipo ?? '', conciliado: conciliado ?? '' },
+    filtros: { 
+      mes: mesActual,
+      anio: anioActual,
+      tipo: tipo ?? '', 
+      conciliado: conciliado ?? '' 
+    },
   });
 };
 

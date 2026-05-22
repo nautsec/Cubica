@@ -85,7 +85,15 @@ export class SequelizeAsientoRepository extends IAsientoRepository {
 
   async listar(filtros = {}) {
     const where = {};
-    if (filtros.periodo) where.periodo = filtros.periodo;
+    
+    // Filtro por Mes y Año (convertir a YYYY-MM)
+    if (filtros.mes && filtros.anio) {
+      const periodoStr = String(filtros.anio) + '-' + String(filtros.mes).padStart(2, '0');
+      where.periodo = periodoStr;
+    } else if (filtros.periodo) {
+      where.periodo = filtros.periodo;
+    }
+
     if (filtros.estado) where.estado = filtros.estado;
     if (filtros.tipo) where.tipo = filtros.tipo;
 

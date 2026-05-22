@@ -8,91 +8,141 @@
 
                         <div class="page-header">
                             <div>
-                                <h1 class="page-header__title">Documentos Generados</h1>
-                                <span class="page-header__subtitle">Repositorio de documentos emitidos por el
-                                    sistema</span>
+                                <h1 class="page-header__title">Archivo Documental</h1>
+                                <span class="page-header__subtitle">Historial de documentos electrónicos generados</span>
+                            </div>
+                        </div>
+
+                        <!-- Métricas del Periodo -->
+                        <div class="metrics-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); margin-bottom: var(--space-5);">
+                            <div class="metric-card metric-card--blue">
+                                <div class="metric-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                                </div>
+                                <div class="metric-card__info">
+                                    <p class="metric-card__label">Documentos del Periodo</p>
+                                    <p class="metric-card__value"><%= resumen.total %></p>
+                                </div>
+                            </div>
+                            <div class="metric-card metric-card--green">
+                                <div class="metric-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                                </div>
+                                <div class="metric-card__info">
+                                    <p class="metric-card__label">Facturas y Boletas</p>
+                                    <p class="metric-card__value"><%= resumen.facturas + resumen.boletas %></p>
+                                </div>
+                            </div>
+                            <div class="metric-card metric-card--yellow">
+                                <div class="metric-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                </div>
+                                <div class="metric-card__info">
+                                    <p class="metric-card__label">Otros Documentos</p>
+                                    <p class="metric-card__value"><%= resumen.otros %></p>
+                                </div>
                             </div>
                         </div>
 
                         <!-- Tabla de documentos -->
-                        <div class="table-card">
-                            <form method="get" action="/documentos" class="table-card__toolbar">
-                                <div class="filtros-grid">
-                                    <div class="form-group">
-                                        <select name="tipo" id="tipo" class="input input--select" onchange="this.form.submit()">
-                                            <option value="">Todos los tipos</option>
-                                            <% tiposDisponibles.forEach(function(t) { %>
-                                                <option value="<%= t.value %>" <%=filtroTipo===t.value ? 'selected' : '' %>>
-                                                    <%= t.label %>
-                                                </option>
-                                                <% }); %>
+                        <div class="table-card" style="margin-top: 0;">
+                            <div class="table-card__toolbar" style="background: #f8f9fb;">
+                                <form action="/documentos" method="GET" id="formFiltros" style="display: flex; gap: var(--space-3); flex: 1; align-items: center;">
+                                    <div class="form-group" style="margin: 0; min-width: 120px;">
+                                        <select name="mes" class="input input--sm" onchange="this.form.submit()">
+                                            <% ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'].forEach((m, i) => { %>
+                                                <option value="<%= i+1 %>" <%= filtros.mes == (i+1) ? 'selected' : '' %>><%= m %></option>
+                                            <% }) %>
                                         </select>
                                     </div>
-                                </div>
+                                    <div class="form-group" style="margin: 0; min-width: 100px;">
+                                        <select name="anio" class="input input--sm" onchange="this.form.submit()">
+                                            <% const currentYear = new Date().getFullYear(); for(let y = currentYear; y >= currentYear - 5; y--) { %>
+                                                <option value="<%= y %>" <%= filtros.anio == y ? 'selected' : '' %>><%= y %></option>
+                                            <% } %>
+                                        </select>
+                                    </div>
+                                    <div class="form-group" style="margin: 0; min-width: 180px;">
+                                        <select name="tipo" class="input input--sm" onchange="this.form.submit()">
+                                            <option value="">Todos los tipos</option>
+                                            <% tiposDisponibles.forEach(function(t) { %>
+                                                <option value="<%= t.value %>" <%= filtros.tipo === t.value ? 'selected' : '' %>>
+                                                    <%= t.label %>
+                                                </option>
+                                            <% }); %>
+                                        </select>
+                                    </div>
+                                    <div style="flex: 1;">
+                                        <input type="search" id="buscador" class="input input--sm input--search"
+                                            placeholder="Búsqueda rápida (referencia o nombre)…" />
+                                    </div>
+                                </form>
+                                <span class="table-card__count">
+                                    <%= documentos.length %> registros
+                                </span>
+                            </div>
 
-                                <div class="toolbar__actions">
-                                    <span class="table-card__count">
-                                        <%= documentos.length %> documento<%= documentos.length !==1 ? 's' : '' %>
-                                    </span>
-                                </div>
-                            </form>
                             <div class="table-wrapper">
                                 <table class="data-table" id="tablaDocumentos">
                                     <thead>
                                         <tr>
                                             <th class="data-table__th">Tipo</th>
                                             <th class="data-table__th">Nombre / Referencia</th>
-                                            <th class="data-table__th">Generado el</th>
+                                            <th class="data-table__th">Generado por</th>
+                                            <th class="data-table__th">Fecha y Hora</th>
                                             <th class="data-table__th data-table__th--actions">Acciones</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <% if (documentos.length===0) { %>
                                             <tr>
-                                                <td colspan="4" class="data-table__empty">
-                                                    No hay documentos generados aún.
+                                                <td colspan="5" class="data-table__empty">
+                                                    No se encontraron documentos en este periodo.
                                                 </td>
                                             </tr>
                                             <% } else { %>
                                                 <% documentos.forEach(function(doc) { 
-                                                    let badgeClass = 'badge';
-                                                    if (doc.tipo === 'factura') badgeClass += ' badge--blue';
-                                                    if (doc.tipo === 'boleta') badgeClass += ' badge--teal';
-                                                    if (doc.tipo === 'gasto') badgeClass += ' badge--orange';
-                                                    if (doc.tipo === 'liquidacion') badgeClass += ' badge--purple';
-                                                    if (doc.tipo === 'orden_compra') badgeClass += ' badge--green';
+                                                    let badgeClass = 'status-badge';
+                                                    if (doc.tipo === 'factura') badgeClass += ' status-badge--pagado';
+                                                    if (doc.tipo === 'boleta') badgeClass += ' status-badge--pagado';
+                                                    if (doc.tipo === 'cotizacion') badgeClass += ' status-badge--pendiente';
+                                                    if (doc.tipo === 'orden_compra') badgeClass += ' status-badge--info';
+                                                    if (doc.tipo === 'liquidacion_sueldo') badgeClass += ' status-badge--pagado';
                                                 %>
-                                                    <tr class="data-table__row">
+                                                    <tr class="data-table__row" data-search="<%= doc.referenciaNombre.toLowerCase() %> <%= doc.tipoLabel.toLowerCase() %>">
                                                         <td class="data-table__td">
                                                             <span class="<%= badgeClass %>">
                                                                 <%= doc.tipoLabel %>
                                                             </span>
                                                         </td>
                                                         <td class="data-table__td">
-                                                            <% if (doc.hrefOrigen) { %>
-                                                                <a href="<%= doc.hrefOrigen %>" class="link">
-                                                                    <%= doc.referenciaNombre %>
-                                                                </a>
+                                                            <div class="data-table__main-text">
+                                                                <% if (doc.hrefOrigen) { %>
+                                                                    <a href="<%= doc.hrefOrigen %>" class="link">
+                                                                        <%= doc.referenciaNombre %>
+                                                                    </a>
                                                                 <% } else { %>
-                                                                    <strong><%= doc.referenciaNombre %></strong>
+                                                                    <%= doc.referenciaNombre %>
                                                                 <% } %>
+                                                            </div>
+                                                        </td>
+                                                        <td class="data-table__td">
+                                                            <%= doc.usuarioNombre || 'Sistema' %>
                                                         </td>
                                                         <td class="data-table__td data-table__td--mono">
                                                             <%= doc.fechaFormateada %>
                                                         </td>
                                                         <td class="data-table__td data-table__td--actions">
                                                             <a href="/documentos/<%= doc.id %>" target="_blank"
-                                                                class="btn btn--ghost btn--sm" title="Ver PDF">
-                                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
-                                                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                                                                    <circle cx="12" cy="12" r="3"/>
+                                                                class="btn-icon" title="Ver Snapshot">
+                                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                                                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
                                                                 </svg>
-                                                                Ver PDF
                                                             </a>
                                                         </td>
                                                     </tr>
-                                                    <% }); %>
-                                                        <% } %>
+                                                <% }); %>
+                                            <% } %>
                                     </tbody>
                                 </table>
                             </div>

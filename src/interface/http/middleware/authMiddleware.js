@@ -22,26 +22,6 @@ export function requireAuth(req, res, next) {
 }
 
 /**
- * Middleware de autorización por rol.
- * Uso: requireRol('admin') o requireRol('admin', 'contador')
- */
-export function requireRol(...roles) {
-  return (req, res, next) => {
-    const usuario = res.locals.usuario;
-    // Si no hay sesión activa, redirigir a login (no 403)
-    if (!usuario) return res.redirect('/login');
-    if (!roles.includes(usuario.rol)) {
-      return res.status(403).render('403', {
-        title: 'Acceso denegado',
-        breadcrumb: [{ label: 'Error', href: '#' }],
-        usuario: res.locals.usuario,
-      });
-    }
-    next();
-  };
-}
-
-/**
  * Middleware de autorización por permiso dinámico (RBAC).
  * Si el usuario es superAdmin, tiene acceso total.
  */

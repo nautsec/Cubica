@@ -1,10 +1,11 @@
 import { Router } from 'express';
 import { lista, ver } from './DocumentosController.js';
+import { requirePermission } from '../middleware/authMiddleware.js';
 
 const router = Router();
 
-// Todos los roles autenticados pueden ver el repositorio documental
-router.get('/', lista);
-router.get('/:id', ver);
+// El repositorio documental actúa como una bitácora de auditoría
+router.get('/', requirePermission('admin:configuracion'), lista);
+router.get('/:id', requirePermission('admin:configuracion'), ver);
 
 export default router;

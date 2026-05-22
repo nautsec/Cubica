@@ -8,65 +8,83 @@
 
                         <div class="page-header">
                             <div>
-                                <h1 class="page-header__title">Banco</h1>
+                                <h1 class="page-header__title">Tesorería</h1>
                                 <span class="page-header__subtitle">Cartola bancaria y conciliación de movimientos</span>
                             </div>
                             <div class="page-header__actions">
-                                <a href="/banco/importar" class="btn btn--ghost">↑ Importar Cartola</a>
+                                <% if (locals.usuario?.permisos?.includes('banco:importar')) { %>
+                                <a href="/banco/importar" class="btn btn--primary">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                                    </svg>
+                                    Importar Cartola
+                                </a>
+                                <% } %>
                             </div>
                         </div>
 
-                        <!-- Resumen de conciliación -->
-                        <div class="status-bar">
-                            <a href="/banco"
-                                class="status-bar__item <%= filtros.conciliado === '' ? 'status-bar__item--active' : '' %>">
-                                Todos <span class="badge">
-                                    <%= resumen.total %>
-                                </span>
-                            </a>
-                            <a href="/banco?conciliado=false"
-                                class="status-bar__item <%= filtros.conciliado === 'false' ? 'status-bar__item--active' : '' %>">
-                                Pendientes <span class="badge badge--yellow">
-                                    <%= resumen.pendientes %>
-                                </span>
-                            </a>
-                            <a href="/banco?conciliado=true"
-                                class="status-bar__item <%= filtros.conciliado === 'true' ? 'status-bar__item--active' : '' %>">
-                                Conciliados <span class="badge badge--green">
-                                    <%= resumen.conciliados %>
-                                </span>
-                            </a>
-                        </div>
-
-                        <!-- Resumen financiero -->
-                        <div class="metrics-grid">
-                            <div class="metric-card">
-                                <div>
-                                    <p class="metric-card__label">Total Abonos</p>
-                                    <p class="metric-card__value text--success">$<%= resumen.totalAbonos.toLocaleString('es-CL') %></p>
+                        <!-- Métricas del Periodo -->
+                        <div class="metrics-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); margin-bottom: var(--space-5);">
+                            <div class="metric-card metric-card--green">
+                                <div class="metric-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+                                </div>
+                                <div class="metric-card__info">
+                                    <p class="metric-card__label">Total Abonos (Depósitos)</p>
+                                    <p class="metric-card__value"><%= formatCurrency(resumen.totalAbonos) %></p>
                                 </div>
                             </div>
-                            <div class="metric-card">
-                                <div>
-                                    <p class="metric-card__label">Total Cargos</p>
-                                    <p class="metric-card__value text--danger">$<%= resumen.totalCargos.toLocaleString('es-CL') %></p>
+                            <div class="metric-card metric-card--red">
+                                <div class="metric-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+                                </div>
+                                <div class="metric-card__info">
+                                    <p class="metric-card__label">Total Cargos (Gastos/Pagos)</p>
+                                    <p class="metric-card__value"><%= formatCurrency(resumen.totalCargos) %></p>
                                 </div>
                             </div>
-                            <div class="metric-card <%= resumen.totalAbonos - resumen.totalCargos >= 0 ? 'metric-card--green' : 'metric-card--red' %>">
-                                <div>
-                                    <p class="metric-card__label">Flujo Neto</p>
-                                    <p class="metric-card__value">
-                                        $<%= (resumen.totalAbonos - resumen.totalCargos).toLocaleString('es-CL') %>
-                                    </p>
+                            <div class="metric-card <%= (resumen.totalAbonos - resumen.totalCargos) >= 0 ? 'metric-card--blue' : 'metric-card--orange' %>">
+                                <div class="metric-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>
+                                </div>
+                                <div class="metric-card__info">
+                                    <p class="metric-card__label">Flujo Neto Periodo</p>
+                                    <p class="metric-card__value"><%= formatCurrency(resumen.totalAbonos - resumen.totalCargos) %></p>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Tabla de movimientos -->
-                        <div class="table-card">
-                            <div class="table-card__toolbar">
-                                <input type="search" id="buscador" class="input input--search"
-                                    placeholder="Buscar por descripción, origen…" />
+                        <div class="table-card" style="margin-top: 0;">
+                            <div class="table-card__toolbar" style="background: #f8f9fb;">
+                                <form action="/banco" method="GET" id="formFiltros" style="display: flex; gap: var(--space-3); flex: 1; align-items: center;">
+                                    <div class="form-group" style="margin: 0; min-width: 120px;">
+                                        <select name="mes" class="input input--sm" onchange="this.form.submit()">
+                                            <% ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'].forEach((m, i) => { %>
+                                                <option value="<%= i+1 %>" <%= filtros.mes == (i+1) ? 'selected' : '' %>><%= m %></option>
+                                            <% }) %>
+                                        </select>
+                                    </div>
+                                    <div class="form-group" style="margin: 0; min-width: 100px;">
+                                        <select name="anio" class="input input--sm" onchange="this.form.submit()">
+                                            <% const currentYear = new Date().getFullYear(); for(let y = currentYear; y >= currentYear - 5; y--) { %>
+                                                <option value="<%= y %>" <%= filtros.anio == y ? 'selected' : '' %>><%= y %></option>
+                                            <% } %>
+                                        </select>
+                                    </div>
+                                    <div class="form-group" style="margin: 0; min-width: 140px;">
+                                        <select name="conciliado" class="input input--sm" onchange="this.form.submit()">
+                                            <option value="" <%= filtros.conciliado === '' ? 'selected' : '' %>>Todos los estados</option>
+                                            <option value="false" <%= filtros.conciliado === 'false' ? 'selected' : '' %>>Pendientes</option>
+                                            <option value="true" <%= filtros.conciliado === 'true' ? 'selected' : '' %>>Cuadrados</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div style="flex: 1;">
+                                        <input type="search" id="buscador" class="input input--sm input--search"
+                                            placeholder="Buscar por descripción, origen…" />
+                                    </div>
+                                </form>
                                 <span class="table-card__count">
                                     <%= movimientos.length %> registros
                                 </span>

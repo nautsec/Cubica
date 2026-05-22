@@ -7,15 +7,16 @@ import {
   actualizar, 
   eliminar
 } from './UsuariosController.js';
+import { requirePermission } from '../middleware/authMiddleware.js';
 
 const router = Router();
 
-// CRUD de usuarios (solo administradores)
-router.get('/', lista);
-router.get('/nuevo', formularioCrear);
-router.post('/nuevo', crear);
-router.get('/:id/editar', formularioEditar);
-router.post('/:id/editar', actualizar);
-router.post('/:id/eliminar', eliminar);
+// CRUD de usuarios (solo personal autorizado)
+router.get('/', requirePermission('admin:usuarios'), lista);
+router.get('/nuevo', requirePermission('admin:usuarios'), formularioCrear);
+router.post('/nuevo', requirePermission('admin:usuarios'), crear);
+router.get('/:id/editar', requirePermission('admin:usuarios'), formularioEditar);
+router.post('/:id/editar', requirePermission('admin:usuarios'), actualizar);
+router.post('/:id/eliminar', requirePermission('admin:usuarios'), eliminar);
 
 export default router;
