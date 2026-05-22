@@ -63,7 +63,15 @@ export class SequelizeLiquidacionRepository extends ILiquidacionRepository {
   async listar(filtros = {}) {
     const where = {};
     if (filtros.empleadoId) where.empleadoId = filtros.empleadoId;
-    if (filtros.periodo) where.periodo = filtros.periodo;
+    
+    // Filtro por Mes y Año (convertir a AAAAMM)
+    if (filtros.mes && filtros.anio) {
+      const periodoStr = String(filtros.anio) + String(filtros.mes).padStart(2, '0');
+      where.periodo = periodoStr;
+    } else if (filtros.periodo) {
+      where.periodo = filtros.periodo;
+    }
+    
     if (filtros.estado) where.estado = filtros.estado;
 
     const rows = await LiquidacionModel.findAll({

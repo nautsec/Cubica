@@ -8,50 +8,73 @@
 
                         <div class="page-header">
                             <div>
-                                <h1 class="page-header__title">Asistencia</h1>
-                                <span class="page-header__subtitle">Registros de asistencia del personal</span>
+                                <h1 class="page-header__title">Asistencia Personal</h1>
+                                <span class="page-header__subtitle">Seguimiento de puntualidad y ausentismo</span>
                             </div>
                         </div>
 
-                        <!-- Resumen rápido -->
-                        <div class="status-bar">
-                            <a href="/rrhh/asistencia"
-                                class="status-bar__item <%= filtroTipo === '' ? 'status-bar__item--active' : '' %>">
-                                Todos <span class="badge">
-                                    <%= resumen.total %>
-                                </span>
-                            </a>
-                            <a href="/rrhh/asistencia?tipo=presente"
-                                class="status-bar__item <%= filtroTipo === 'presente' ? 'status-bar__item--active' : '' %>">
-                                Presentes <span class="badge badge--green">
-                                    <%= resumen.presente %>
-                                </span>
-                            </a>
-                            <a href="/rrhh/asistencia?tipo=ausente"
-                                class="status-bar__item <%= filtroTipo === 'ausente' ? 'status-bar__item--active' : '' %>">
-                                Ausentes <span class="badge badge--red">
-                                    <%= resumen.ausente %>
-                                </span>
-                            </a>
-                            <a href="/rrhh/asistencia?tipo=licencia_medica"
-                                class="status-bar__item <%= filtroTipo === 'licencia_medica' ? 'status-bar__item--active' : '' %>">
-                                Licencias <span class="badge badge--yellow">
-                                    <%= resumen.licencia %>
-                                </span>
-                            </a>
+                        <!-- Métricas del Periodo -->
+                        <div class="metrics-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); margin-bottom: var(--space-5);">
+                            <div class="metric-card metric-card--blue">
+                                <div class="metric-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+                                </div>
+                                <div class="metric-card__info">
+                                    <p class="metric-card__label">Registros Totales</p>
+                                    <p class="metric-card__value"><%= resumen.total %></p>
+                                </div>
+                            </div>
+                            <div class="metric-card metric-card--green">
+                                <div class="metric-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                                </div>
+                                <div class="metric-card__info">
+                                    <p class="metric-card__label">Presentes</p>
+                                    <p class="metric-card__value"><%= resumen.presente %></p>
+                                </div>
+                            </div>
+                            <div class="metric-card metric-card--red">
+                                <div class="metric-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                                </div>
+                                <div class="metric-card__info">
+                                    <p class="metric-card__label">Ausentes</p>
+                                    <p class="metric-card__value"><%= resumen.ausente %></p>
+                                </div>
+                            </div>
                         </div>
 
-                        <div class="table-card">
-                            <div class="table-card__toolbar">
-                                <div class="action-grid">
-                                    <input type="search" id="buscador" class="input input--search"
-                                        placeholder="Buscar por empleado…" />
-                                    <form method="GET" action="/rrhh/asistencia" style="display: flex; gap: var(--space-2);">
-                                        <input type="text" name="periodo" class="input" style="width: 120px;"
-                                            placeholder="AAAAMM" maxlength="6" value="<%= filtroPeriodo %>">
-                                        <button type="submit" class="btn btn--ghost">Ir</button>
-                                    </form>
-                                </div>
+                        <div class="table-card" style="margin-top: 0;">
+                            <div class="table-card__toolbar" style="background: #f8f9fb;">
+                                <form action="/rrhh/asistencia" method="GET" id="formFiltros" style="display: flex; gap: var(--space-3); flex: 1; align-items: center;">
+                                    <div class="form-group" style="margin: 0; min-width: 140px;">
+                                        <select name="periodo" class="input input--sm" onchange="this.form.submit()">
+                                            <option value="">Seleccionar Mes...</option>
+                                            <% 
+                                            const currentYear = new Date().getFullYear();
+                                            for(let y = currentYear; y >= currentYear - 1; y--) {
+                                              for(let m = 12; m >= 1; m--) {
+                                                const p = `${y}${String(m).padStart(2, '0')}`;
+                                            %>
+                                                <option value="<%= p %>" <%= filtroPeriodo === p ? 'selected' : '' %>>
+                                                    <%= ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'][m-1] %> <%= y %>
+                                                </option>
+                                            <% }} %>
+                                        </select>
+                                    </div>
+                                    <div class="form-group" style="margin: 0; min-width: 140px;">
+                                        <select name="tipo" class="input input--sm" onchange="this.form.submit()">
+                                            <option value="" <%= filtroTipo === '' ? 'selected' : '' %>>Todos los tipos</option>
+                                            <option value="presente" <%= filtroTipo === 'presente' ? 'selected' : '' %>>Presente</option>
+                                            <option value="ausente" <%= filtroTipo === 'ausente' ? 'selected' : '' %>>Ausente</option>
+                                            <option value="licencia_medica" <%= filtroTipo === 'licencia_medica' ? 'selected' : '' %>>Licencia</option>
+                                        </select>
+                                    </div>
+                                    <div style="flex: 1;">
+                                        <input type="search" id="buscador" class="input input--sm input--search"
+                                            placeholder="Buscar por empleado o RUT…" />
+                                    </div>
+                                </form>
                                 <span class="table-card__count">
                                     <%= registros.length %> registros
                                 </span>

@@ -65,6 +65,7 @@ export const lista = async (req, res) => {
     activos: empleados.filter((e) => e.estado === 'activo').length,
     licencia: empleados.filter((e) => e.estado === 'licencia').length,
     inactivos: empleados.filter((e) => e.estado === 'inactivo').length,
+    totalSueldoBase: empleados.filter(e => e.estado === 'activo').reduce((sum, e) => sum + e.sueldoBase, 0)
   };
 
   const departamentosUsados = [...new Set(empleados.map((e) => e.departamento))].sort();
@@ -75,8 +76,10 @@ export const lista = async (req, res) => {
     breadcrumb: [...BREADCRUMB_BASE, { label: 'Listado', href: '/rrhh' }],
     empleados,
     resumen,
-    filtroEstado: estado ?? '',
-    filtroDepartamento: departamento ?? '',
+    filtros: {
+      estado: estado ?? '',
+      departamento: departamento ?? '',
+    },
     departamentosUsados,
   });
 };
@@ -257,20 +260,51 @@ export const registrarAsistenciaPost = async (req, res) => {
 // ── Liquidaciones ────────────────────────────────────────────────────────────
 
 export const listaLiquidacionesGlobal = async (req, res) => {
-  const { periodo, estado } = req.query;
-  const liquidaciones = await listarLiquidaciones.ejecutar({ periodo: periodo || null, estado: estado || null });
-  const allLiquidaciones = await listarLiquidaciones.ejecutar({ periodo: periodo || null });
-  const resumen = {
-    total: allLiquidaciones.length,
-    borrador: allLiquidaciones.filter(l => l.estado === 'borrador').length,
-    emitida: allLiquidaciones.filter(l => l.estado === 'emitida').length,
-    pagada: allLiquidaciones.filter(l => l.estado === 'pagada').length,
-  };
-  res.render('rrhh/liquidaciones/lista', {
-    title: 'Liquidaciones de Sueldo', extraCss: EXTRA_CSS,
-    breadcrumb: [...BREADCRUMB_BASE, { label: 'Liquidaciones', href: '/rrhh/liquidaciones' }],
-    liquidaciones, resumen, filtroPeriodo: periodo ?? '', filtroEstado: estado ?? '',
-  });
+  try {
+    const { mes, anio, estado } = req.query;
+
+    const mesActual = mes ? parseInt(mes) : new Date().getMonth() + 1;
+    const anioActual = anio ? parseInt(anio) : new Date().getFullYear();
+
+    const liquidaciones = await listarLiquidaciones.ejecutar({ 
+      mes: mesActual,
+      anio: anioActual,
+      estado: estado || null 
+    });
+
+    const metrics = liquidaciones.reduce((acc, l) => {
+      acc.totalLiquid += l.montoLiquido;
+      acc.totalHaberes += l.totalHaberes;
+      acc.totalDescuentos += l.totalDescuentos;
+      return acc;
+    }, { totalLiquid: 0, totalHaberes: 0, totalDescuentos: 0 });
+
+    const resumen = {
+      total: liquidaciones.length,
+      borrador: liquidaciones.filter(l => l.estado === 'borrador').length,
+      emitida: liquidaciones.filter(l => l.estado === 'emitida').length,
+      pagada: liquidaciones.filter(l => l.estado === 'pagada').length,
+      totalLiquid: metrics.totalLiquid,
+      totalHaberes: metrics.totalHaberes,
+      totalDescuentos: metrics.totalDescuentos
+    };
+
+    res.render('rrhh/liquidaciones/lista', {
+      title: 'Liquidaciones de Sueldo', 
+      extraCss: EXTRA_CSS,
+      breadcrumb: [...BREADCRUMB_BASE, { label: 'Liquidaciones', href: '/rrhh/liquidaciones' }],
+      liquidaciones, 
+      resumen, 
+      filtros: { 
+        mes: mesActual,
+        anio: anioActual,
+        estado: estado ?? '' 
+      },
+    });
+  } catch (err) {
+    console.error('[rrhh/liquidaciones/lista]', err.message);
+    res.status(500).render('error', { title: 'Error', mensaje: err.message });
+  }
 };
 
 export const listaLiquidacionesEmpleado = async (req, res) => {
