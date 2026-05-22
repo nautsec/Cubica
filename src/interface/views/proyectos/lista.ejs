@@ -8,58 +8,71 @@
 
                         <div class="page-header">
                             <div>
-                                <h1 class="page-header__title">Proyectos</h1>
-                                <span class="page-header__subtitle">Gestión de proyectos y tareas</span>
+                                <h1 class="page-header__title">Gestión de Proyectos</h1>
+                                <span class="page-header__subtitle">Planificación y control de ejecución</span>
                             </div>
-                            <a href="/proyectos/nuevo" class="btn btn--primary">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16"
-                                    height="16">
-                                    <line x1="12" y1="5" x2="12" y2="19" />
-                                    <line x1="5" y1="12" x2="19" y2="12" />
-                                </svg>
-                                Nuevo proyecto
-                            </a>
+                            <div class="page-header__actions">
+                                <% if (locals.usuario?.permisos?.includes('proyectos:gestionar')) { %>
+                                <a href="/proyectos/nuevo" class="btn btn--primary">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                                        <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+                                    </svg>
+                                    Nuevo proyecto
+                                </a>
+                                <% } %>
+                            </div>
                         </div>
 
-                        <!-- Resumen de estados -->
-                        <div class="status-bar">
-                            <a href="/proyectos"
-                                class="status-bar__item <%= filtroEstado === '' ? 'status-bar__item--active' : '' %>">
-                                Todos <span class="badge">
-                                    <%= resumen.total %>
-                                </span>
-                            </a>
-                            <a href="/proyectos?estado=planificado"
-                                class="status-bar__item <%= filtroEstado === 'planificado' ? 'status-bar__item--active' : '' %>">
-                                Planificados <span class="badge">
-                                    <%= resumen.planificado %>
-                                </span>
-                            </a>
-                            <a href="/proyectos?estado=activo"
-                                class="status-bar__item <%= filtroEstado === 'activo' ? 'status-bar__item--active' : '' %>">
-                                Activos <span class="badge badge--blue">
-                                    <%= resumen.activo %>
-                                </span>
-                            </a>
-                            <a href="/proyectos?estado=en_pausa"
-                                class="status-bar__item <%= filtroEstado === 'en_pausa' ? 'status-bar__item--active' : '' %>">
-                                En pausa <span class="badge badge--yellow">
-                                    <%= resumen.en_pausa %>
-                                </span>
-                            </a>
-                            <a href="/proyectos?estado=completado"
-                                class="status-bar__item <%= filtroEstado === 'completado' ? 'status-bar__item--active' : '' %>">
-                                Completados <span class="badge badge--green">
-                                    <%= resumen.completado %>
-                                </span>
-                            </a>
+                        <!-- Métricas del Módulo -->
+                        <div class="metrics-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); margin-bottom: var(--space-5);">
+                            <div class="metric-card metric-card--blue">
+                                <div class="metric-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+                                </div>
+                                <div class="metric-card__info">
+                                    <p class="metric-card__label">Presupuesto en Ejecución</p>
+                                    <p class="metric-card__value"><%= formatCurrency(resumen.totalPresupuesto) %></p>
+                                </div>
+                            </div>
+                            <div class="metric-card metric-card--green">
+                                <div class="metric-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                                </div>
+                                <div class="metric-card__info">
+                                    <p class="metric-card__label">Proyectos Activos</p>
+                                    <p class="metric-card__value"><%= resumen.activo %></p>
+                                </div>
+                            </div>
+                            <div class="metric-card metric-card--yellow">
+                                <div class="metric-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                </div>
+                                <div class="metric-card__info">
+                                    <p class="metric-card__label">En Pausa / Planif.</p>
+                                    <p class="metric-card__value"><%= resumen.en_pausa + resumen.planificado %></p>
+                                </div>
+                            </div>
                         </div>
 
                         <!-- Tabla de proyectos -->
-                        <div class="table-card">
-                            <div class="table-card__toolbar">
-                                <input type="search" id="buscador" class="input input--search"
-                                    placeholder="Buscar por código, nombre, cliente…" />
+                        <div class="table-card" style="margin-top: 0;">
+                            <div class="table-card__toolbar" style="background: #f8f9fb;">
+                                <form action="/proyectos" method="GET" id="formFiltros" style="display: flex; gap: var(--space-3); flex: 1; align-items: center;">
+                                    <div class="form-group" style="margin: 0; min-width: 160px;">
+                                        <select name="estado" class="input input--sm" onchange="this.form.submit()">
+                                            <option value="" <%= filtros.estado === '' ? 'selected' : '' %>>Todos los estados</option>
+                                            <option value="planificado" <%= filtros.estado === 'planificado' ? 'selected' : '' %>>Planificados</option>
+                                            <option value="activo" <%= filtros.estado === 'activo' ? 'selected' : '' %>>Activos</option>
+                                            <option value="en_pausa" <%= filtros.estado === 'en_pausa' ? 'selected' : '' %>>En pausa</option>
+                                            <option value="completado" <%= filtros.estado === 'completado' ? 'selected' : '' %>>Completados</option>
+                                            <option value="cancelado" <%= filtros.estado === 'cancelado' ? 'selected' : '' %>>Cancelados</option>
+                                        </select>
+                                    </div>
+                                    <div style="flex: 1;">
+                                        <input type="search" id="buscador" class="input input--sm input--search"
+                                            placeholder="Búsqueda rápida (proyecto, cliente o código)…" />
+                                    </div>
+                                </form>
                                 <span class="table-card__count">
                                     <%= proyectos.length %> registros
                                 </span>
@@ -73,21 +86,19 @@
                                             <th class="data-table__th">Proyecto / Cliente</th>
                                             <th class="data-table__th data-table__th--right">Presupuesto</th>
                                             <th class="data-table__th">Estado</th>
-                                            <th class="data-table__th">Fecha inicio</th>
+                                            <th class="data-table__th">Fecha Inicio</th>
                                             <th class="data-table__th data-table__th--actions">Acciones</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <% if (proyectos.length===0) { %>
                                             <tr>
-                                                <td colspan="6" class="data-table__empty">No se encontraron proyectos.
-                                                </td>
+                                                <td colspan="6" class="data-table__empty">No se encontraron proyectos en este periodo.</td>
                                             </tr>
-                                            <% } %>
+                                            <% } else { %>
                                                 <% proyectos.forEach(p=> { %>
                                                     <tr class="data-table__row"
-                                                        data-search="<%= p.codigo.toLowerCase() %> <%= p.nombre.toLowerCase() %> <%= (p.clienteNombre || '').toLowerCase() %>"
-                                                        data-estado="<%= p.estado %>">
+                                                        data-search="<%= p.codigo.toLowerCase() %> <%= p.nombre.toLowerCase() %> <%= (p.clienteNombre || '').toLowerCase() %>">
                                                         <td class="data-table__td data-table__td--mono">
                                                             <%= p.codigo %>
                                                         </td>
@@ -95,30 +106,36 @@
                                                             <div class="data-table__main-text"><%= p.nombre %></div>
                                                             <div class="data-table__sub-text"><%= p.clienteNombre || 'Sin cliente' %></div>
                                                         </td>
-                                                        <td
-                                                            class="data-table__td data-table__td--right data-table__td--mono">
-                                                            $<%= Number(p.presupuesto).toLocaleString('es-CL', {
-                                                                minimumFractionDigits: 0 }) %>
+                                                        <td class="data-table__td data-table__td--right data-table__td--mono">
+                                                            <%= formatCurrency(p.presupuesto) %>
                                                         </td>
                                                         <td class="data-table__td">
-                                                            <span class="status-badge status-badge--<%= 
-                                                                p.estado === 'activo' ? 'pagado' : 
-                                                                p.estado === 'completado' ? 'pagado' : 
-                                                                p.estado === 'en_pausa' ? 'pendiente' : 
-                                                                p.estado === 'cancelado' ? 'anulado' : 'pendiente' 
-                                                            %>">
+                                                            <% 
+                                                                const badgeMap = { 
+                                                                    activo: 'pagado', 
+                                                                    completado: 'pagado', 
+                                                                    en_pausa: 'pendiente', 
+                                                                    cancelado: 'anulado', 
+                                                                    planificado: 'neutral' 
+                                                                }; 
+                                                            %>
+                                                            <span class="status-badge status-badge--<%= badgeMap[p.estado] || 'neutral' %>">
                                                                 <%= p.estado.replace('_', ' ' ) %>
                                                             </span>
                                                         </td>
                                                         <td class="data-table__td">
-                                                            <%= p.fechaInicio ? new
-                                                                Date(p.fechaInicio).toLocaleDateString('es-CL') : '—' %>
+                                                            <%= p.fechaInicio ? formatDate(p.fechaInicio) : '—' %>
                                                         </td>
                                                         <td class="data-table__td data-table__td--actions">
-                                                            <a href="/proyectos/<%= p.id %>" class="btn btn--ghost btn--sm">Ver</a>
+                                                            <a href="/proyectos/<%= p.id %>" class="btn-icon" title="Ver detalle">
+                                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                                                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                                                                </svg>
+                                                            </a>
                                                         </td>
                                                     </tr>
                                                     <% }) %>
+                                            <% } %>
                                     </tbody>
                                 </table>
                             </div>

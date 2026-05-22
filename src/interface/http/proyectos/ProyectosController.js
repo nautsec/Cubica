@@ -49,6 +49,10 @@ export const lista = async (req, res) => {
   const { estado } = req.query;
   const proyectos = await listarProyectos.ejecutar({ estado });
 
+  const totalPresupuesto = proyectos
+    .filter(p => p.estado !== 'cancelado')
+    .reduce((sum, p) => sum + (p.presupuesto || 0), 0);
+
   const resumen = {
     total: proyectos.length,
     planificado: proyectos.filter((p) => p.estado === 'planificado').length,
@@ -56,15 +60,18 @@ export const lista = async (req, res) => {
     en_pausa: proyectos.filter((p) => p.estado === 'en_pausa').length,
     completado: proyectos.filter((p) => p.estado === 'completado').length,
     cancelado: proyectos.filter((p) => p.estado === 'cancelado').length,
+    totalPresupuesto
   };
 
   res.render('proyectos/lista', {
-    title: 'Proyectos',
+    title: 'Gestión de Proyectos',
     breadcrumb: [...BREADCRUMB_BASE, { label: 'Listado', href: '/proyectos' }],
     extraCss: EXTRA_CSS,
     proyectos,
     resumen,
-    filtroEstado: estado ?? '',
+    filtros: { 
+      estado: estado ?? '' 
+    },
   });
 };
 

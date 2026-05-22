@@ -29,16 +29,20 @@ const PERMISOS = [
   { modulo: 'admin', codigo: 'admin:plantillas', descripcion: 'Plantillas' },
   { modulo: 'admin', codigo: 'admin:usuarios', descripcion: 'Usuarios y roles' },
   { modulo: 'contabilidad', codigo: 'contabilidad:ver', descripcion: 'Ver conta' },
-  { modulo: 'contabilidad', codigo: 'contabilidad:asientos', descripcion: 'Asientos conta' }
+  { modulo: 'contabilidad', codigo: 'contabilidad:asientos', descripcion: 'Asientos conta' },
+  { modulo: 'proyectos', codigo: 'proyectos:ver', descripcion: 'Ver proyectos' },
+  { modulo: 'proyectos', codigo: 'proyectos:gestionar', descripcion: 'Gestionar proyectos' },
+  { modulo: 'proyectos', codigo: 'proyectos:tareas', descripcion: 'Gestionar tareas' },
+  { modulo: 'proyectos', codigo: 'proyectos:vincular', descripcion: 'Vincular docs' }
 ];
 
 const ROLES_LEGACY = {
-  administracion: ['ventas:ver', 'ventas:gestionar', 'ventas:emitir-dte', 'ventas:pagar', 'ventas:sincronizar', 'ventas:imprimir', 'compras:ver', 'compras:gestionar', 'compras:importar', 'compras:sincronizar', 'inventario:ver', 'inventario:gestionar', 'inventario:movimientos', 'inventario:emitir-guia', 'rrhh:empleados', 'rrhh:asistencia', 'rrhh:liquidaciones', 'rrhh:pagar', 'rrhh:configuracion', 'admin:empresa', 'admin:configuracion', 'admin:plantillas', 'admin:usuarios', 'contabilidad:ver', 'contabilidad:asientos'],
-  contador: ['ventas:ver', 'ventas:pagar', 'ventas:sincronizar', 'ventas:emitir-dte', 'compras:ver', 'compras:sincronizar', 'rrhh:asistencia', 'rrhh:liquidaciones', 'rrhh:pagar', 'contabilidad:ver', 'contabilidad:asientos'],
-  comercial: ['ventas:ver', 'ventas:gestionar', 'ventas:imprimir'],
+  administracion: ['ventas:ver', 'ventas:gestionar', 'ventas:emitir-dte', 'ventas:pagar', 'ventas:sincronizar', 'ventas:imprimir', 'compras:ver', 'compras:gestionar', 'compras:importar', 'compras:sincronizar', 'inventario:ver', 'inventario:gestionar', 'inventario:movimientos', 'inventario:emitir-guia', 'rrhh:empleados', 'rrhh:asistencia', 'rrhh:liquidaciones', 'rrhh:pagar', 'rrhh:configuracion', 'admin:empresa', 'admin:configuracion', 'admin:plantillas', 'admin:usuarios', 'contabilidad:ver', 'contabilidad:asientos', 'proyectos:ver', 'proyectos:gestionar', 'proyectos:tareas', 'proyectos:vincular'],
+  contador: ['ventas:ver', 'ventas:pagar', 'ventas:sincronizar', 'ventas:emitir-dte', 'compras:ver', 'compras:sincronizar', 'rrhh:asistencia', 'rrhh:liquidaciones', 'rrhh:pagar', 'contabilidad:ver', 'contabilidad:asientos', 'proyectos:ver', 'proyectos:vincular'],
+  comercial: ['ventas:ver', 'ventas:gestionar', 'ventas:imprimir', 'proyectos:ver', 'proyectos:gestionar'],
   rrhh: ['rrhh:empleados', 'rrhh:asistencia', 'rrhh:liquidaciones'],
   bodega: ['inventario:ver', 'inventario:gestionar', 'inventario:movimientos', 'inventario:emitir-guia'],
-  operaciones: []
+  operaciones: ['proyectos:ver', 'proyectos:tareas']
 };
 
 async function migrate() {

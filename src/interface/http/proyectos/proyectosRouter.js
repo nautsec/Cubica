@@ -13,21 +13,21 @@ import {
   actualizarTareaAction,
   eliminarTareaAction,
 } from './ProyectosController.js';
-import { requireRol } from '../middleware/authMiddleware.js';
+import { requirePermission } from '../middleware/authMiddleware.js';
 
 const router = Router();
 
-router.get('/', lista);
-router.get('/nuevo', requireRol('administracion', 'comercial', 'contador'), formularioCrear);
-router.post('/nuevo', requireRol('administracion', 'comercial', 'contador'), crear);
-router.get('/:id', detalle);
-router.get('/:id/editar', requireRol('administracion', 'comercial', 'contador'), formularioEditar);
-router.post('/:id/editar', requireRol('administracion', 'comercial', 'contador'), actualizar);
-router.post('/:id/eliminar', requireRol('administracion'), eliminar);
-router.post('/:id/estado', requireRol('administracion', 'comercial', 'contador'), cambiarEstado);
-router.post('/:id/facturas', requireRol('administracion', 'contador', 'comercial'), vincularFactura);
-router.post('/:id/tareas', requireRol('administracion', 'comercial', 'contador', 'operaciones'), crearTareaAction);
-router.post('/:id/tareas/:tareaId/editar', requireRol('administracion', 'comercial', 'contador', 'operaciones'), actualizarTareaAction);
-router.post('/:id/tareas/:tareaId/eliminar', requireRol('administracion', 'comercial', 'contador'), eliminarTareaAction);
+router.get('/', requirePermission('proyectos:ver'), lista);
+router.get('/nuevo', requirePermission('proyectos:gestionar'), formularioCrear);
+router.post('/nuevo', requirePermission('proyectos:gestionar'), crear);
+router.get('/:id', requirePermission('proyectos:ver'), detalle);
+router.get('/:id/editar', requirePermission('proyectos:gestionar'), formularioEditar);
+router.post('/:id/editar', requirePermission('proyectos:gestionar'), actualizar);
+router.post('/:id/eliminar', requirePermission('proyectos:gestionar'), eliminar);
+router.post('/:id/estado', requirePermission('proyectos:gestionar'), cambiarEstado);
+router.post('/:id/facturas', requirePermission('proyectos:vincular'), vincularFactura);
+router.post('/:id/tareas', requirePermission('proyectos:tareas'), crearTareaAction);
+router.post('/:id/tareas/:tareaId/editar', requirePermission('proyectos:tareas'), actualizarTareaAction);
+router.post('/:id/tareas/:tareaId/eliminar', requirePermission('proyectos:tareas'), eliminarTareaAction);
 
 export default router;
