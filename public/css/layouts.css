@@ -17,12 +17,19 @@
     margin-left: 64px;
 }
 
-.app--sidebar-collapsed .sidebar__name,
-.app--sidebar-collapsed .sidebar__section-label,
-.app--sidebar-collapsed .sidebar__user-info,
+.app--sidebar-collapsed .sidebar__brand {
+    justify-content: center;
+    padding: 0;
+}
+
 .app--sidebar-collapsed .sidebar__dropdown-icon,
+.app--sidebar-collapsed .sidebar__submenu,
 .app--sidebar-collapsed .sidebar__link span {
-    display: none;
+    display: none !important;
+}
+
+.app--sidebar-collapsed .sidebar__link--parent::after {
+    display: none !important;
 }
 
 .app--sidebar-collapsed .sidebar__link {
@@ -51,6 +58,7 @@
     bottom: 0;
     z-index: 1000;
     overflow-y: auto;
+    overflow-x: hidden;
     transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -62,6 +70,7 @@
     border-bottom: 1px solid rgba(255, 255, 255, .07);
     min-height: var(--topbar-height);
     overflow: hidden;
+    transition: padding 0.3s ease;
 }
 
 .sidebar__logo {
