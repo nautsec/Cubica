@@ -8,61 +8,77 @@
 
                         <div class="page-header">
                             <div>
-                                <h1 class="page-header__title">Inventario</h1>
-                                <span class="page-header__subtitle">Catálogo de productos y stock</span>
+                                <h1 class="page-header__title">Control de Existencias</h1>
+                                <span class="page-header__subtitle">Catálogo de productos y gestión de stock</span>
                             </div>
                             <div class="page-header__actions">
-                                <a href="/inventario/nuevo" class="btn btn--primary">+ Nuevo producto</a>
+                                <% if (locals.usuario?.permisos?.includes('inventario:gestionar')) { %>
+                                <a href="/inventario/nuevo" class="btn btn--primary">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                                        <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+                                    </svg>
+                                    Nuevo producto
+                                </a>
+                                <% } %>
                             </div>
                         </div>
 
-                        <!-- Resumen de estados -->
-                        <div class="status-bar">
-                            <a href="/inventario"
-                                class="status-bar__item <%= !filtroStockBajo ? 'status-bar__item--active' : '' %>">
-                                Todos <span class="badge">
-                                    <%= metricas.totalProductos %>
-                                </span>
-                            </a>
-                            <a href="/inventario?stockBajo=1"
-                                class="status-bar__item <%= filtroStockBajo ? 'status-bar__item--active' : '' %>">
-                                Bajo stock <span class="badge badge--red">
-                                    <%= metricas.totalBajoStock %>
-                                </span>
-                            </a>
-                        </div>
-
-                        <!-- Métricas financieras -->
-                        <div class="metrics-grid">
+                        <!-- Métricas del Módulo -->
+                        <div class="metrics-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); margin-bottom: var(--space-5);">
                             <div class="metric-card metric-card--blue">
                                 <div class="metric-card__icon">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <line x1="12" y1="1" x2="12" y2="23"></line>
-                                        <path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"></path>
-                                    </svg>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7h-9m3 3H5m3 3h10m-3 3H5M19 4a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2h14z"/></svg>
                                 </div>
-                                <div>
-                                    <p class="metric-card__label">Valor total stock</p>
-                                    <p class="metric-card__value">$<%= metricas.valorTotalStock.toLocaleString('es-CL', { minimumFractionDigits: 0 }) %></p>
+                                <div class="metric-card__info">
+                                    <p class="metric-card__label">Valor Total Stock</p>
+                                    <p class="metric-card__value"><%= formatCurrency(metricas.valorTotalStock) %></p>
+                                </div>
+                            </div>
+                            <div class="metric-card metric-card--yellow">
+                                <div class="metric-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4m0 4h.01"/></svg>
+                                </div>
+                                <div class="metric-card__info">
+                                    <p class="metric-card__label">Bajo Stock Crítico</p>
+                                    <p class="metric-card__value"><%= metricas.totalBajoStock %> <small style="font-size: 0.8rem; font-weight: normal; opacity: 0.7;">items</small></p>
+                                </div>
+                            </div>
+                            <div class="metric-card metric-card--green">
+                                <div class="metric-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                                </div>
+                                <div class="metric-card__info">
+                                    <p class="metric-card__label">Total Productos</p>
+                                    <p class="metric-card__value"><%= metricas.totalProductos %></p>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Tabla de productos -->
-                        <div class="table-card">
-                            <div class="table-card__toolbar">
-                                <div class="action-grid">
-                                    <input type="search" id="buscador" class="input input--search"
-                                        placeholder="Buscar por código, nombre…" />
-                                    <select id="filtroCategoria" class="input input--select" style="width: auto;">
-                                        <option value="">Todas las categorías</option>
-                                        <% categorias.forEach(cat=> { %>
-                                            <option value="<%= cat %>" <%=filtros.categoria===cat ? 'selected' : '' %>><%= cat %></option>
+                        <div class="table-card" style="margin-top: 0;">
+                            <div class="table-card__toolbar" style="background: #f8f9fb;">
+                                <form action="/inventario" method="GET" id="formFiltros" style="display: flex; gap: var(--space-3); flex: 1; align-items: center;">
+                                    <div class="form-group" style="margin: 0; min-width: 140px;">
+                                        <select name="stockBajo" class="input input--sm" onchange="this.form.submit()">
+                                            <option value="" <%= !filtroStockBajo ? 'selected' : '' %>>Todos los niveles</option>
+                                            <option value="1" <%= filtroStockBajo ? 'selected' : '' %>>Solo bajo stock</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group" style="margin: 0; min-width: 180px;">
+                                        <select name="categoria" class="input input--sm" onchange="this.form.submit()">
+                                            <option value="">Todas las categorías</option>
+                                            <% categorias.forEach(cat=> { %>
+                                                <option value="<%= cat %>" <%= filtros.categoria === cat ? 'selected' : '' %>><%= cat %></option>
                                             <% }) %>
-                                    </select>
-                                </div>
+                                        </select>
+                                    </div>
+                                    <div style="flex: 1;">
+                                        <input type="search" id="buscador" name="buscar" class="input input--sm input--search"
+                                            placeholder="Búsqueda rápida (nombre o código)…" value="<%= filtros.buscar || '' %>" />
+                                    </div>
+                                </form>
                                 <span class="table-card__count">
-                                    <%= productos.length %> registros
+                                    <%= productos.length %> productos
                                 </span>
                             </div>
 
@@ -72,42 +88,52 @@
                                         <tr>
                                             <th class="data-table__th">Código</th>
                                             <th class="data-table__th">Nombre / Categoría</th>
-                                            <th class="data-table__th data-table__th--right">Stock</th>
+                                            <th class="data-table__th data-table__th--right">Stock Actual</th>
                                             <th class="data-table__th data-table__th--right">P. Compra</th>
                                             <th class="data-table__th data-table__th--right">P. Venta</th>
-                                            <th class="data-table__th data-table__th--right">Valor Total</th>
+                                            <th class="data-table__th data-table__th--right">Valorización</th>
                                             <th class="data-table__th data-table__th--actions">Acciones</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <% productos.forEach(p=> { %>
-                                            <tr class="data-table__row" data-search="<%= p.codigo.toLowerCase() %> <%= p.nombre.toLowerCase() %>" data-categoria="<%= p.categoria || '' %>">
-                                                <td class="data-table__td data-table__td--mono">
-                                                    <%= p.codigo %>
-                                                </td>
-                                                <td class="data-table__td">
-                                                    <div class="data-table__main-text"><%= p.nombre %></div>
-                                                    <div class="data-table__sub-text"><%= p.categoria ?? 'Sin categoría' %> — <%= p.unidad %></div>
-                                                </td>
-                                                <td class="data-table__td data-table__td--right data-table__td--mono">
-                                                    <span class="status-badge status-badge--<%= p.stockBajo() ? 'anulado' : 'pagado' %>">
-                                                        <%= Number(p.stockActual).toLocaleString('es-CL') %>
-                                                    </span>
-                                                </td>
-                                                <td class="data-table__td data-table__td--right data-table__td--mono">
-                                                    $<%= p.precioCompra.toLocaleString('es-CL') %>
-                                                </td>
-                                                <td class="data-table__td data-table__td--right data-table__td--mono">
-                                                    $<%= p.precioVenta.toLocaleString('es-CL') %>
-                                                </td>
-                                                <td class="data-table__td data-table__td--right data-table__td--mono">
-                                                    <strong>$<%= p.valorStock().toLocaleString('es-CL') %></strong>
-                                                </td>
-                                                <td class="data-table__td data-table__td--actions">
-                                                    <a href="/inventario/<%= p.id %>" class="btn btn--ghost btn--sm">Ver</a>
-                                                </td>
+                                        <% if (productos.length === 0) { %>
+                                            <tr>
+                                                <td colspan="7" class="data-table__empty">No se encontraron productos con estos filtros.</td>
                                             </tr>
+                                        <% } else { %>
+                                            <% productos.forEach(p=> { %>
+                                                <tr class="data-table__row" data-search="<%= p.codigo.toLowerCase() %> <%= p.nombre.toLowerCase() %>" data-categoria="<%= p.categoria || '' %>">
+                                                    <td class="data-table__td data-table__td--mono">
+                                                        <%= p.codigo %>
+                                                    </td>
+                                                    <td class="data-table__td">
+                                                        <div class="data-table__main-text"><%= p.nombre %></div>
+                                                        <div class="data-table__sub-text"><%= p.categoria ?? 'Sin categoría' %> — <%= p.unidad %></div>
+                                                    </td>
+                                                    <td class="data-table__td data-table__td--right data-table__td--mono">
+                                                        <span class="status-badge status-badge--<%= p.stockBajo() ? 'anulado' : 'pagado' %>" title="Mínimo: <%= p.stockMinimo %>">
+                                                            <%= Number(p.stockActual).toLocaleString('es-CL') %>
+                                                        </span>
+                                                    </td>
+                                                    <td class="data-table__td data-table__td--right data-table__td--mono">
+                                                        <%= formatCurrency(p.precioCompra) %>
+                                                    </td>
+                                                    <td class="data-table__td data-table__td--right data-table__td--mono">
+                                                        <%= formatCurrency(p.precioVenta) %>
+                                                    </td>
+                                                    <td class="data-table__td data-table__td--right data-table__td--mono">
+                                                        <strong><%= formatCurrency(p.valorStock()) %></strong>
+                                                    </td>
+                                                    <td class="data-table__td data-table__td--actions">
+                                                        <a href="/inventario/<%= p.id %>" class="btn-icon" title="Ver detalle">
+                                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                                                            </svg>
+                                                        </a>
+                                                    </td>
+                                                </tr>
                                             <% }) %>
+                                        <% } %>
                                     </tbody>
                                 </table>
                             </div>

@@ -8,20 +8,22 @@ import {
   editar,
   registrarMovimientoAction,
   eliminar,
+  formularioEmitirGuia,
+  emitirGuia
 } from './InventarioController.js';
-import { requireRol } from '../middleware/authMiddleware.js';
+import { requirePermission } from '../middleware/authMiddleware.js';
 
 const inventarioRouter = Router();
 
-inventarioRouter.get('/', lista);
-inventarioRouter.get('/nuevo', requireRol('administracion', 'bodega'), formularioCrear);
-inventarioRouter.post('/nuevo', requireRol('administracion', 'bodega'), crear);
-inventarioRouter.get('/:id', detalle);
-inventarioRouter.get('/:id/editar', requireRol('administracion', 'bodega'), formularioEditar);
-inventarioRouter.post('/:id/editar', requireRol('administracion', 'bodega'), editar);
-inventarioRouter.get('/:id/emitir-guia', requireRol('administracion', 'bodega'), formularioEmitirGuia);
-inventarioRouter.post('/:id/emitir-guia', requireRol('administracion', 'bodega'), emitirGuia);
-inventarioRouter.post('/:id/movimiento', requireRol('administracion', 'bodega'), registrarMovimientoAction);
-inventarioRouter.post('/:id/eliminar', requireRol('administracion'), eliminar);
+inventarioRouter.get('/', requirePermission('inventario:ver'), lista);
+inventarioRouter.get('/nuevo', requirePermission('inventario:gestionar'), formularioCrear);
+inventarioRouter.post('/nuevo', requirePermission('inventario:gestionar'), crear);
+inventarioRouter.get('/:id', requirePermission('inventario:ver'), detalle);
+inventarioRouter.get('/:id/editar', requirePermission('inventario:gestionar'), formularioEditar);
+inventarioRouter.post('/:id/editar', requirePermission('inventario:gestionar'), editar);
+inventarioRouter.get('/:id/emitir-guia', requirePermission('inventario:emitir-guia'), formularioEmitirGuia);
+inventarioRouter.post('/:id/emitir-guia', requirePermission('inventario:emitir-guia'), emitirGuia);
+inventarioRouter.post('/:id/movimiento', requirePermission('inventario:movimientos'), registrarMovimientoAction);
+inventarioRouter.post('/:id/eliminar', requirePermission('inventario:gestionar'), eliminar);
 
 export default inventarioRouter;
