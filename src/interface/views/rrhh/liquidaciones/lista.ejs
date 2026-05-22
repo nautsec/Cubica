@@ -30,8 +30,8 @@
                                         Exportar
                                     </button>
                                     <div class="dropdown-menu">
-                                        <a href="/rrhh/liquidaciones/exportar/excel?<%= new URLSearchParams(filtros).toString() %>" class="dropdown-item">Excel (.xlsx)</a>
-                                        <a href="/rrhh/liquidaciones/exportar/pdf?<%= new URLSearchParams(filtros).toString() %>" class="dropdown-item" target="_blank">PDF (.pdf)</a>
+                                        <a href="/rrhh/liquidaciones/exportar/excel?<%= queryStr %>" class="dropdown-item">Excel (.xlsx)</a>
+                                        <a href="/rrhh/liquidaciones/exportar/pdf?<%= queryStr %>" class="dropdown-item" target="_blank">PDF (.pdf)</a>
                                     </div>
                                 </div>
                                 <% } %>

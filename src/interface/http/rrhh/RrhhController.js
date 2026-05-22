@@ -82,6 +82,7 @@ export const lista = async (req, res) => {
       departamento: departamento ?? '',
     },
     departamentosUsados,
+    queryStr: new URLSearchParams(req.query).toString()
   });
 };
 
@@ -301,6 +302,7 @@ export const listaLiquidacionesGlobal = async (req, res) => {
         anio: anioActual,
         estado: estado ?? '' 
       },
+      queryStr: new URLSearchParams(req.query).toString()
     });
   } catch (err) {
     console.error('[rrhh/liquidaciones/lista]', err.message);

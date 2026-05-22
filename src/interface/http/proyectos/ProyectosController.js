@@ -72,6 +72,7 @@ export const lista = async (req, res) => {
     filtros: { 
       estado: estado ?? '' 
     },
+    queryStr: new URLSearchParams(req.query).toString()
   });
 };
 

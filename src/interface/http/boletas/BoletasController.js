@@ -63,6 +63,7 @@ export const lista = async (req, res) => {
     }));
 
     const plugin = await PluginRegistry.getPlugin(configRepo);
+    const queryStr = new URLSearchParams(req.query).toString();
 
     res.render('boletas/lista', {
       title: 'Boletas Electrónicas',
@@ -76,6 +77,7 @@ export const lista = async (req, res) => {
       },
       pluginActivo: !!plugin,
       pluginNombre: plugin?.getNombre() ?? null,
+      queryStr
     });
   } catch (err) {
     console.error('[boletas/lista]', err.message);

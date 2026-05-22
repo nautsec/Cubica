@@ -16,19 +16,18 @@
                                 <span class="page-header__subtitle">Catálogo de productos y gestión de stock</span>
                             </div>
                             <div class="page-header__actions">
-                                <% if (!locals.isPrint) { %>
-                                    <div class="dropdown">
-                                        <button class="btn btn--secondary dropdown-toggle">
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-                                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
-                                            </svg>
-                                            Exportar
-                                        </button>
-                                        <div class="dropdown-menu">
-                                            <a href="/inventario/exportar/excel<%= req._parsedUrl.search || '' %>" class="dropdown-item">Excel (.xlsx)</a>
-                                            <a href="/inventario/exportar/pdf<%= req._parsedUrl.search || '' %>" class="dropdown-item" target="_blank">PDF (.pdf)</a>
-                                        </div>
+                                <div class="dropdown">
+                                    <button class="btn btn--secondary dropdown-toggle">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                                        </svg>
+                                        Exportar
+                                    </button>
+                                    <div class="dropdown-menu">
+                                        <a href="/inventario/exportar/excel?<%= queryStr %>" class="dropdown-item">Excel (.xlsx)</a>
+                                        <a href="/inventario/exportar/pdf?<%= queryStr %>" class="dropdown-item" target="_blank">PDF (.pdf)</a>
                                     </div>
+                                </div>
 
                                     <% if (locals.usuario?.permisos?.includes('inventario:gestionar')) { %>
                                     <a href="/inventario/nuevo" class="btn btn--primary">

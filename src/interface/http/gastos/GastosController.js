@@ -103,6 +103,7 @@ export const lista = async (req, res) => {
     filtroTipoDte: tipoDte ?? '',
     pluginActivo: !!plugin,
     pluginNombre: plugin?.getNombre() ?? null,
+    queryStr: new URLSearchParams(req.query).toString()
   });
 };
 

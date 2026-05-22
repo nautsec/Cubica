@@ -20,15 +20,16 @@
                                     <div class="dropdown">
                                         <button class="btn btn--ghost dropdown-toggle">
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-                                                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
                                             </svg>
                                             Exportar
                                         </button>
                                         <div class="dropdown-menu">
-                                            <a href="/contabilidad/libro-diario/exportar/excel?<%= new URLSearchParams(filtros).toString() %>" class="dropdown-item">Excel (.xlsx)</a>
-                                            <a href="/contabilidad/libro-diario/exportar/pdf?<%= new URLSearchParams(filtros).toString() %>" class="dropdown-item" target="_blank">PDF (.pdf)</a>
+                                            <a href="/contabilidad/libro-diario/exportar/excel?<%= queryStr %>" class="dropdown-item">Excel (.xlsx)</a>
+                                            <a href="/contabilidad/libro-diario/exportar/pdf?<%= queryStr %>" class="dropdown-item" target="_blank">PDF (.pdf)</a>
                                         </div>
                                     </div>
+
 
                                     <% if (locals.usuario?.permisos?.includes('contabilidad:asientos')) { %>
                                     <a href="/contabilidad/asientos/nuevo" class="btn btn--primary">

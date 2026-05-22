@@ -146,6 +146,7 @@ export const libroDiario = async (req, res) => {
       anio: anioActual,
       estado: estado ?? ''
     },
+    queryStr: new URLSearchParams(req.query).toString()
   });
 };
 

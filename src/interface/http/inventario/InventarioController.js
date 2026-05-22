@@ -55,6 +55,7 @@ export const lista = async (req, res) => {
     categorias,
     filtros: { categoria, stockBajo, buscar },
     filtroStockBajo: stockBajo === '1',
+    queryStr: new URLSearchParams(req.query).toString(),
     req
   });
 };
