@@ -39,14 +39,27 @@ export class Login {
     if (!secret) throw new Error('JWT_SECRET no configurado en variables de entorno.');
 
     const token = jwt.sign(
-      { id: usuario.id, email: usuario.email, rol: usuario.rol },
+      {
+        id: usuario.id,
+        email: usuario.email,
+        rol: usuario.rol,
+        esSuperAdmin: usuario.esSuperAdmin,
+        permisos: usuario.permisosRbac,
+      },
       secret,
       { expiresIn: process.env.JWT_EXPIRES_IN ?? '8h' },
     );
 
     return {
       token,
-      usuario: { id: usuario.id, nombre: usuario.nombre, email: usuario.email, rol: usuario.rol },
+      usuario: {
+        id: usuario.id,
+        nombre: usuario.nombre,
+        email: usuario.email,
+        rol: usuario.rol,
+        esSuperAdmin: usuario.esSuperAdmin,
+        permisos: usuario.permisosRbac,
+      },
     };
   }
 }
