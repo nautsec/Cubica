@@ -226,3 +226,38 @@ AsientoContableModel.belongsTo(GastoModel, {
   as: 'gasto',
   constraints: false,
 });
+
+// ── Role-Based Access Control (RBAC) ────────────────────────────────────────
+import PermisoModel from './PermisoModel.js';
+import RolModel from './RolModel.js';
+import RolPermisoModel from './RolPermisoModel.js';
+import UsuarioRolModel from './UsuarioRolModel.js';
+import UsuarioModel from './UsuarioModel.js';
+
+RolModel.belongsToMany(PermisoModel, { 
+  through: RolPermisoModel, 
+  foreignKey: 'rol_id', 
+  otherKey: 'permiso_id', 
+  as: 'permisos' 
+});
+
+PermisoModel.belongsToMany(RolModel, { 
+  through: RolPermisoModel, 
+  foreignKey: 'permiso_id', 
+  otherKey: 'rol_id', 
+  as: 'roles' 
+});
+
+UsuarioModel.belongsToMany(RolModel, { 
+  through: UsuarioRolModel, 
+  foreignKey: 'usuario_id', 
+  otherKey: 'rol_id', 
+  as: 'rolesRbac' 
+});
+
+RolModel.belongsToMany(UsuarioModel, { 
+  through: UsuarioRolModel, 
+  foreignKey: 'rol_id', 
+  otherKey: 'usuario_id', 
+  as: 'usuarios' 
+});
