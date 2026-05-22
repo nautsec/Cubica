@@ -74,6 +74,20 @@
         localStorage.setItem('sidebar-collapsed', isCollapsed);
     });
 
+    // Dropdown logic global
+    document.addEventListener('click', (e) => {
+        const toggle = e.target.closest('.dropdown-toggle');
+        if (toggle) {
+            const menu = toggle.nextElementSibling;
+            if (menu && menu.classList.contains('dropdown-menu')) {
+                menu.classList.toggle('show');
+            }
+        } else {
+            // Close all dropdowns if clicking outside
+            document.querySelectorAll('.dropdown-menu.show').forEach(m => m.classList.remove('show'));
+        }
+    });
+
     // Notifications logic
     const notifMenu = document.querySelector('.topbar__notifications-menu');
     const notifButton = notifMenu?.querySelector('.topbar__notifications');
