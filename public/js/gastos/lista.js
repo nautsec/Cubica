@@ -38,4 +38,36 @@
       rows.forEach((r) => tbody.appendChild(r));
     });
   });
+
+  // Sincronización con SII/Plugin
+  const btnSincronizar = document.getElementById('btnSincronizar');
+  btnSincronizar?.addEventListener('click', async () => {
+    const plugin = btnSincronizar.dataset.plugin;
+    if (!confirm(`¿Desea sincronizar los gastos con ${plugin}?`)) return;
+
+    btnSincronizar.disabled = true;
+    const originalContent = btnSincronizar.innerHTML;
+    btnSincronizar.innerHTML = '<span>Sincronizando...</span>';
+
+    try {
+      const response = await fetch('/gastos/sincronizar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      const result = await response.json();
+
+      if (result.success) {
+        alert(result.message || 'Sincronización completada.');
+        window.location.reload();
+      } else {
+        alert(`Error: ${result.error}`);
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Error de red al intentar sincronizar.');
+    } finally {
+      btnSincronizar.disabled = false;
+      btnSincronizar.innerHTML = originalContent;
+    }
+  });
 })();

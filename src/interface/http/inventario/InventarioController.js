@@ -5,9 +5,14 @@ import { CrearProducto } from '../../../application/inventario/CrearProducto.js'
 import { ActualizarProducto } from '../../../application/inventario/ActualizarProducto.js';
 import { ObtenerProducto } from '../../../application/inventario/ObtenerProducto.js';
 import { RegistrarMovimiento } from '../../../application/inventario/RegistrarMovimiento.js';
+import { SequelizeConfiguracionRepository } from '../../../infrastructure/repositories/SequelizeConfiguracionRepository.js';
+import { SequelizeClienteRepository } from '../../../infrastructure/repositories/SequelizeClienteRepository.js';
+import PluginRegistry from '../../../infrastructure/plugins/PluginRegistry.js';
 
 const productoRepo = new SequelizeProductoRepository();
 const movimientoRepo = new SequelizeMovimientoRepository();
+const configRepo = new SequelizeConfiguracionRepository();
+const clienteRepo = new SequelizeClienteRepository();
 
 const listarProductos = new ListarProductos(productoRepo);
 const crearProducto = new CrearProducto(productoRepo, movimientoRepo);
@@ -157,4 +162,86 @@ export const eliminar = async (req, res) => {
     await productoRepo.eliminar(Number(req.params.id));
   } catch { /* ignorar */ }
   res.redirect('/inventario');
+};
+
+// ── Guías de Despacho (DTE 52) ───────────────────────────────────────────────
+
+export const formularioEmitirGuia = async (req, res) => {
+  try {
+    const { producto } = await obtenerProducto.ejecutar(req.params.id);
+    const clientes = await clienteRepo.listar();
+    const plugin = await PluginRegistry.getPlugin(configRepo);
+
+    res.render('inventario/emitir-guia', {
+      title: 'Emitir Guía de Despacho',
+      breadcrumb: [
+        ...BREADCRUMB_BASE,
+        { label: producto.nombre, href: `/inventario/${producto.id}` },
+        { label: 'Emitir Guía', href: '#' }
+      ],
+      extraCss: EXTRA_CSS,
+      producto,
+      clientes,
+      pluginNombre: plugin?.getNombre() ?? null,
+      errores: [],
+    });
+  } catch (err) {
+    res.redirect(`/inventario/${req.params.id}?error=${encodeURIComponent(err.message)}`);
+  }
+};
+
+export const emitirGuia = async (req, res) => {
+  const { id } = req.params;
+  const { clienteId, cantidad, motivo } = req.body;
+
+  try {
+    const plugin = await PluginRegistry.getPlugin(configRepo);
+    if (!plugin) throw new Error('No hay plugin de facturación activo.');
+
+    const { producto } = await obtenerProducto.ejecutar(id);
+    const cliente = await clienteRepo.buscarPorId(clienteId);
+    if (!cliente) throw new Error('Cliente no encontrado.');
+
+    // Construir DTO para el plugin (Guía de Despacho)
+    const guiaData = {
+      tipoDte: 52,
+      rutReceptor: cliente.rut,
+      dvReceptor: cliente.dv,
+      clienteNombre: cliente.nombre,
+      clienteDireccion: cliente.direccion,
+      clienteComuna: cliente.comuna,
+      clienteCiudad: cliente.ciudad,
+      clienteGiro: cliente.giro,
+      fechaEmision: new Date().toISOString().slice(0, 10),
+      items: [{
+        descripcion: `${producto.nombre} - ${motivo || 'Despacho'}`,
+        cantidad: Number(cantidad),
+        precioUnitario: producto.precioVenta,
+        sku: producto.codigo
+      }],
+      // Métodos requeridos por el plugin para cálculos
+      calcularSubtotal: () => Number(cantidad) * producto.precioVenta,
+      calcularIva: () => Math.round(Number(cantidad) * producto.precioVenta * 0.19)
+    };
+
+    const resultado = await plugin.emitirGuiaDespacho(guiaData);
+
+    if (resultado.success) {
+      // Registrar el movimiento de salida automáticamente tras emitir la guía
+      await registrarMovimiento.ejecutar({
+        productoId: id,
+        tipo: 'salida',
+        cantidad: Number(cantidad),
+        motivo: `Guía de Despacho Folio ${resultado.folio}: ${motivo}`,
+        referencia: `DTE 52 - Folio ${resultado.folio}`,
+      });
+
+      res.redirect(`/inventario/${id}?ok=Guía+emitida+con+folio+${resultado.folio}`);
+    } else {
+      throw new Error(resultado.error);
+    }
+  } catch (err) {
+    console.error('[emitirGuia]', err.message);
+    res.redirect(`/inventario/${id}?error=${encodeURIComponent(err.message)}`);
+  }
 };

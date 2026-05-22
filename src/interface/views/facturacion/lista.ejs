@@ -13,7 +13,7 @@
                             </div>
                             <div class="page-header__actions">
                                 <% if (pluginActivo) { %>
-                                    <button class="btn btn--ghost" onclick="alert('Sincronizando con <%= pluginNombre %>...')">
+                                    <button class="btn btn--ghost" id="btnSincronizar" data-plugin="<%= pluginNombre %>">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
                                             <path d="M21 2v6h-6M3 12a9 9 0 0115-6.7L21 8M3 22v-6h6M21 12a9 9 0 01-15 6.7L3 16" />
                                         </svg>
@@ -21,7 +21,7 @@
                                     </button>
                                 <% } %>
 
-                                <% if (['administracion','contador','comercial'].includes(locals.usuario?.rol)) { %>
+                                <% if (locals.usuario?.permisos?.includes('ventas:gestionar')) { %>
                                 <a href="/facturacion/nueva" class="btn btn--primary">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                         width="16" height="16">
@@ -34,39 +34,70 @@
                             </div>
                         </div>
 
-                        <!-- Resumen de estados -->
-                        <div class="status-bar">
-                            <a href="/facturacion"
-                                class="status-bar__item <%= filtroEstado === '' ? 'status-bar__item--active' : '' %>">
-                                Todas <span class="badge">
-                                    <%= resumen.total %>
-                                </span>
-                            </a>
-                            <a href="/facturacion?estado=pendiente"
-                                class="status-bar__item <%= filtroEstado === 'pendiente' ? 'status-bar__item--active' : '' %>">
-                                Pendientes <span class="badge badge--yellow">
-                                    <%= resumen.pendiente %>
-                                </span>
-                            </a>
-                            <a href="/facturacion?estado=pagado"
-                                class="status-bar__item <%= filtroEstado === 'pagado' ? 'status-bar__item--active' : '' %>">
-                                Pagadas <span class="badge badge--green">
-                                    <%= resumen.pagado %>
-                                </span>
-                            </a>
-                            <a href="/facturacion?estado=vencido"
-                                class="status-bar__item <%= filtroEstado === 'vencido' ? 'status-bar__item--active' : '' %>">
-                                Vencidas <span class="badge badge--red">
-                                    <%= resumen.vencido %>
-                                </span>
-                            </a>
+                        <!-- Métricas del Periodo -->
+                        <div class="metrics-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); margin-bottom: var(--space-5);">
+                            <div class="metric-card metric-card--blue">
+                                <div class="metric-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+                                </div>
+                                <div class="metric-card__info">
+                                    <p class="metric-card__label">Total Facturado (<%= filtros.mes %>/<%= filtros.anio %>)</p>
+                                    <p class="metric-card__value"><%= formatCurrency(resumen.totalFacturado) %></p>
+                                </div>
+                            </div>
+                            <div class="metric-card metric-card--yellow">
+                                <div class="metric-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                                </div>
+                                <div class="metric-card__info">
+                                    <p class="metric-card__label">Pendiente de Cobro</p>
+                                    <p class="metric-card__value"><%= formatCurrency(resumen.totalPendiente) %></p>
+                                </div>
+                            </div>
+                            <div class="metric-card metric-card--green">
+                                <div class="metric-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                                </div>
+                                <div class="metric-card__info">
+                                    <p class="metric-card__label">Recaudado (Mes)</p>
+                                    <p class="metric-card__value"><%= formatCurrency(resumen.totalPagado) %></p>
+                                </div>
+                            </div>
                         </div>
 
-                        <!-- Tabla de facturas -->
-                        <div class="table-card">
-                            <div class="table-card__toolbar">
-                                <input type="search" id="buscador" class="input input--search"
-                                    placeholder="Buscar por número, cliente…" />
+                        <!-- Barra de estados y filtros -->
+                        <div class="table-card" style="margin-top: 0;">
+                            <div class="table-card__toolbar" style="background: #f8f9fb;">
+                                <form action="/facturacion" method="GET" id="formFiltros" style="display: flex; gap: var(--space-3); flex: 1; align-items: center;">
+                                    <div class="form-group" style="margin: 0; min-width: 120px;">
+                                        <select name="mes" class="input input--sm" onchange="this.form.submit()">
+                                            <% ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'].forEach((m, i) => { %>
+                                                <option value="<%= i+1 %>" <%= filtros.mes == (i+1) ? 'selected' : '' %>><%= m %></option>
+                                            <% }) %>
+                                        </select>
+                                    </div>
+                                    <div class="form-group" style="margin: 0; min-width: 100px;">
+                                        <select name="anio" class="input input--sm" onchange="this.form.submit()">
+                                            <% const currentYear = new Date().getFullYear(); for(let y = currentYear; y >= currentYear - 5; y--) { %>
+                                                <option value="<%= y %>" <%= filtros.anio == y ? 'selected' : '' %>><%= y %></option>
+                                            <% } %>
+                                        </select>
+                                    </div>
+                                    <div class="form-group" style="margin: 0; min-width: 140px;">
+                                        <select name="estado" class="input input--sm" onchange="this.form.submit()">
+                                            <option value="" <%= filtros.estado === '' ? 'selected' : '' %>>Todos los estados</option>
+                                            <option value="pendiente" <%= filtros.estado === 'pendiente' ? 'selected' : '' %>>Pendientes</option>
+                                            <option value="pagado" <%= filtros.estado === 'pagado' ? 'selected' : '' %>>Pagadas</option>
+                                            <option value="vencido" <%= filtros.estado === 'vencido' ? 'selected' : '' %>>Vencidas</option>
+                                            <option value="anulado" <%= filtros.estado === 'anulado' ? 'selected' : '' %>>Anuladas</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div style="flex: 1;">
+                                        <input type="search" id="buscador" class="input input--sm input--search"
+                                            placeholder="Búsqueda rápida (número o cliente)…" />
+                                    </div>
+                                </form>
                                 <span class="table-card__count">
                                     <%= facturas.length %> registros
                                 </span>
@@ -76,14 +107,10 @@
                                 <table class="data-table" id="tablaFacturas">
                                     <thead>
                                         <tr>
-                                            <th class="data-table__th data-table__th--sortable" data-col="numero">Número
-                                            </th>
-                                            <th class="data-table__th data-table__th--sortable" data-col="cliente">
-                                                Cliente</th>
-                                            <th class="data-table__th data-table__th--sortable" data-col="emision">
-                                                Emisión</th>
-                                            <th class="data-table__th data-table__th--sortable" data-col="vencimiento">
-                                                Vencimiento</th>
+                                            <th class="data-table__th data-table__th--sortable" data-col="numero">Número</th>
+                                            <th class="data-table__th data-table__th--sortable" data-col="cliente">Cliente</th>
+                                            <th class="data-table__th data-table__th--sortable" data-col="emision">Emisión</th>
+                                            <th class="data-table__th data-table__th--sortable" data-col="vencimiento">Vencimiento</th>
                                             <th class="data-table__th data-table__th--right">Total</th>
                                             <th class="data-table__th">Estado</th>
                                             <th class="data-table__th data-table__th--actions">Acciones</th>
@@ -92,31 +119,36 @@
                                     <tbody>
                                         <% if (facturas.length===0) { %>
                                             <tr>
-                                                <td colspan="7" class="data-table__empty">No se encontraron facturas.
-                                                </td>
+                                                <td colspan="7" class="data-table__empty">No se encontraron facturas en este periodo.</td>
                                             </tr>
                                             <% } %>
                                                 <% facturas.forEach(f=> { %>
                                                     <tr class="data-table__row"
                                                         data-search="<%= f.numero.toLowerCase() %> <%= f.clienteNombre.toLowerCase() %>">
                                                         <td class="data-table__td data-table__td--mono">
-                                                            <a href="/facturacion/<%= f.id %>" class="link">
-                                                                <%= f.numero %>
-                                                            </a>
+                                                            <div style="display: flex; align-items: center; gap: 8px;">
+                                                                <% if (f.esLegal) { %>
+                                                                    <svg title="Emitido al SII" viewBox="0 0 24 24" fill="none" stroke="var(--color-success)" stroke-width="3" width="14" height="14"><polyline points="20 6 9 17 4 12"/></svg>
+                                                                <% } %>
+                                                                <a href="/facturacion/<%= f.id %>" class="link">
+                                                                    <%= f.numero %>
+                                                                </a>
+                                                            </div>
                                                         </td>
                                                         <td class="data-table__td">
                                                             <%= f.clienteNombre %>
                                                         </td>
                                                         <td class="data-table__td">
-                                                            <%= new Date(f.fechaEmision).toLocaleDateString('es-CL') %>
+                                                            <%= formatDate(f.fechaEmision) %>
                                                         </td>
                                                         <td class="data-table__td">
-                                                            <%= new Date(f.fechaVencimiento).toLocaleDateString('es-CL')
-                                                                %>
+                                                            <span class="<%= f.estaVencida && f.estado === 'pendiente' ? 'text-danger' : '' %>">
+                                                                <%= formatDate(f.fechaVencimiento) %>
+                                                            </span>
                                                         </td>
                                                         <td
                                                             class="data-table__td data-table__td--right data-table__td--mono">
-                                                            $<%= f.totalFormateado %>
+                                                            <%= formatCurrency(f.calcularTotal()) %>
                                                         </td>
                                                         <td class="data-table__td">
                                                             <span class="status-badge status-badge--<%= f.estado %>">

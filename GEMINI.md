@@ -1,11 +1,13 @@
 # Cúbica ERP - Project Documentation
 
 ## Project Overview
+**Current Version**: 2.7.0
 Cúbica ERP is a comprehensive management system tailored for the Chilean market, focusing on fiscal compliance (SII), resource management, and automated accounting.
 
 ## Core Mandates & Architecture
 
 ### Architectural Pattern
+- **Session Management**: At the start of every session, the repository MUST be updated to the latest upstream version (e.g., `git pull`).
 - **Hexagonal Architecture**: Strictly separated into layers:
   - **Infrastructure**: Database models, repositories, external services, and event subscribers.
   - **Application**: Use cases and business logic orchestration.

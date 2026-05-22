@@ -19,6 +19,8 @@ import { SequelizeConfiguracionRepository } from '../../../infrastructure/reposi
 import { SequelizePlantillaRepository } from '../../../infrastructure/repositories/SequelizePlantillaRepository.js';
 import { SequelizeUsuarioRepository } from '../../../infrastructure/repositories/SequelizeUsuarioRepository.js';
 import UsuarioModel from '../../../infrastructure/database/models/UsuarioModel.js';
+import RolModel from '../../../infrastructure/database/models/RolModel.js';
+import PermisoModel from '../../../infrastructure/database/models/PermisoModel.js';
 
 // ── Directorio de almacenamiento de archivos ODT ──────────────────────────────
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -150,16 +152,24 @@ export const guardarConfiguracion = async (req, res) => {
   // Si vienen campos específicos de plugin_config, agruparlos en un JSON
   if (cambios.billing_plugin_active !== undefined) {
     const config = {
-      apiKey: cambios.plugin_apiKey || '',
-      baseUrl: cambios.plugin_baseUrl || '',
-      authKey: cambios.plugin_authKey || '',
+      clientId: cambios.plugin_clientId || '',
+      clientSecret: cambios.plugin_clientSecret || '',
+      username: cambios.plugin_username || '',
+      password: cambios.plugin_password || '',
+      accountId: cambios.plugin_accountId || '',
+      baseUrl: cambios.plugin_baseUrl || 'https://api-billing.koywe.com/V1',
+      sandbox: cambios.plugin_sandbox === 'true',
     };
     cambios.billing_plugin_config = JSON.stringify(config);
     
     // Eliminar campos temporales del body para que no se guarden como claves individuales
-    delete cambios.plugin_apiKey;
+    delete cambios.plugin_clientId;
+    delete cambios.plugin_clientSecret;
+    delete cambios.plugin_username;
+    delete cambios.plugin_password;
+    delete cambios.plugin_accountId;
     delete cambios.plugin_baseUrl;
-    delete cambios.plugin_authKey;
+    delete cambios.plugin_sandbox;
   }
 
   await actualizarConfiguracion.ejecutar(cambios);
@@ -324,10 +334,13 @@ export const usuarios = async (_req, res) => {
 export const editarUsuario = async (req, res) => {
   const { id } = req.params;
   const usuario = await UsuarioModel.findByPk(id, {
-    attributes: ['id', 'nombre', 'email', 'rol', 'activo'],
+    attributes: ['id', 'nombre', 'email', 'rol', 'activo', 'esSuperAdmin'],
+    include: [{ model: RolModel, as: 'rolesRbac' }]
   });
 
   if (!usuario) return res.status(404).render('404', { title: 'No encontrado', breadcrumb: [] });
+
+  const todosLosRoles = await RolModel.findAll({ order: [['nombre', 'ASC']] });
 
   res.render('admin/usuarios/editar', {
     title: 'Editar Usuario',
@@ -337,6 +350,7 @@ export const editarUsuario = async (req, res) => {
       { label: 'Editar', href: `/admin/usuarios/${id}/editar` },
     ],
     usuarioEditar: usuario,
+    todosLosRoles,
     errores: [],
     exito: false,
   });
@@ -344,21 +358,21 @@ export const editarUsuario = async (req, res) => {
 
 export const actualizarUsuario = async (req, res) => {
   const { id } = req.params;
-  const { nombre, email, rol, activo } = req.body;
+  const { nombre, email, roles, activo, esSuperAdmin } = req.body;
+  const roleIds = Array.isArray(roles) ? roles : (roles ? [roles] : []);
 
-  const rolesValidos = ['administracion', 'contador', 'comercial', 'rrhh', 'bodega', 'operaciones'];
   const errores = [];
-
   if (!nombre?.trim()) errores.push('El nombre es obligatorio.');
   if (!email?.trim()) errores.push('El correo es obligatorio.');
-  if (!rolesValidos.includes(rol)) errores.push('Rol no válido.');
 
   const usuario = await UsuarioModel.findByPk(id, {
-    attributes: ['id', 'nombre', 'email', 'rol', 'activo'],
+    attributes: ['id', 'nombre', 'email', 'rol', 'activo', 'esSuperAdmin'],
+    include: [{ model: RolModel, as: 'rolesRbac' }]
   });
   if (!usuario) return res.status(404).render('404', { title: 'No encontrado', breadcrumb: [] });
 
   if (errores.length > 0) {
+    const todosLosRoles = await RolModel.findAll({ order: [['nombre', 'ASC']] });
     return res.status(400).render('admin/usuarios/editar', {
       title: 'Editar Usuario',
       breadcrumb: [
@@ -367,20 +381,20 @@ export const actualizarUsuario = async (req, res) => {
         { label: 'Editar', href: `/admin/usuarios/${id}/editar` },
       ],
       usuarioEditar: usuario,
+      todosLosRoles,
       errores,
       exito: false,
     });
   }
 
-  await UsuarioModel.update(
-    {
-      nombre: nombre.trim(),
-      email: email.trim().toLowerCase(),
-      rol,
-      activo: activo === 'on' || activo === 'true' || activo === '1',
-    },
-    { where: { id } }
-  );
+  await usuario.update({
+    nombre: nombre.trim(),
+    email: email.trim().toLowerCase(),
+    activo: activo === 'on' || activo === 'true' || activo === '1',
+    esSuperAdmin: esSuperAdmin === 'on'
+  });
+
+  await usuario.setRolesRbac(roleIds);
 
   const lista = await UsuarioModel.findAll({
     attributes: ['id', 'nombre', 'email', 'rol', 'activo', 'ultimoAcceso'],
@@ -515,4 +529,183 @@ export const previsualizarPlantillaLive = async (req, res) => {
       `<pre style="font-family:monospace;color:red;padding:1rem">Error al renderizar la plantilla:\n${err.message}</pre>`
     );
   }
+};
+
+// ── Gestión de Roles (RBAC) ───────────────────────────────────────────────────
+
+/** Agrupa permisos por módulo para la matriz de la vista */
+async function obtenerPermisosAgrupados() {
+  const permisos = await PermisoModel.findAll({ order: [['modulo', 'ASC'], ['codigo', 'ASC']] });
+  const agrupados = {};
+  permisos.forEach(p => {
+    if (!agrupados[p.modulo]) agrupados[p.modulo] = [];
+    agrupados[p.modulo].push(p.get({ plain: true }));
+  });
+  return agrupados;
+}
+
+export const listaRoles = async (_req, res) => {
+  const roles = await RolModel.findAll({
+    include: [{
+      model: UsuarioModel,
+      as: 'usuarios',
+      attributes: ['id']
+    }],
+    order: [['nombre', 'ASC']]
+  });
+  
+  const rolesData = roles.map(r => ({
+    ...r.get({ plain: true }),
+    userCount: r.usuarios?.length || 0
+  }));
+
+  res.render('admin/roles/lista', {
+    title: 'Gestión de Roles (RBAC)',
+    breadcrumb: [{ label: 'Dashboard', href: '/dashboard' }, { label: 'Administración', href: '/admin/configuracion' }, { label: 'Roles', href: '/admin/roles' }],
+    roles: rolesData,
+    exito: false
+  });
+};
+
+export const formularioCrearRol = async (_req, res) => {
+  const permisosAgrupados = await obtenerPermisosAgrupados();
+  res.render('admin/roles/crear', {
+    title: 'Nuevo Rol',
+    breadcrumb: [...BREADCRUMB_BASE, { label: 'Roles', href: '/admin/roles' }, { label: 'Nuevo', href: '/admin/roles/nuevo' }],
+    permisosAgrupados,
+    errores: []
+  });
+};
+
+export const crearRol = async (req, res) => {
+  const { nombre, descripcion, permisos } = req.body;
+  const permissionIds = Array.isArray(permisos) ? permisos : (permisos ? [permisos] : []);
+  
+  const errores = [];
+  if (!nombre?.trim()) errores.push('El nombre del rol es obligatorio.');
+
+  if (errores.length > 0) {
+    const permisosAgrupados = await obtenerPermisosAgrupados();
+    return res.status(400).render('admin/roles/crear', {
+      title: 'Nuevo Rol',
+      breadcrumb: [...BREADCRUMB_BASE, { label: 'Roles', href: '/admin/roles' }, { label: 'Nuevo', href: '/admin/roles/nuevo' }],
+      permisosAgrupados,
+      errores,
+      body: { nombre, descripcion, permisos: permissionIds }
+    });
+  }
+
+  try {
+    const rol = await RolModel.create({ nombre: nombre.trim(), descripcion: descripcion?.trim() });
+    if (permissionIds.length > 0) {
+      await rol.setPermisos(permissionIds);
+    }
+    res.redirect('/admin/roles');
+  } catch (error) {
+    console.error('Error al crear rol:', error);
+    const permisosAgrupados = await obtenerPermisosAgrupados();
+    res.status(500).render('admin/roles/crear', {
+      title: 'Nuevo Rol',
+      breadcrumb: [...BREADCRUMB_BASE, { label: 'Roles', href: '/admin/roles' }, { label: 'Nuevo', href: '/admin/roles/nuevo' }],
+      permisosAgrupados,
+      errores: ['Error interno al crear el rol. El nombre podría estar duplicado.'],
+      body: { nombre, descripcion, permisos: permissionIds }
+    });
+  }
+};
+
+export const formularioEditarRol = async (req, res) => {
+  const { id } = req.params;
+  const rol = await RolModel.findByPk(id, {
+    include: [{ model: PermisoModel, as: 'permisos' }]
+  });
+  if (!rol) return res.status(404).render('404', { title: 'No encontrado', breadcrumb: [] });
+
+  const permisosAgrupados = await obtenerPermisosAgrupados();
+  const misPermisosIds = rol.permisos.map(p => p.id);
+
+  res.render('admin/roles/editar', {
+    title: 'Editar Rol',
+    breadcrumb: [...BREADCRUMB_BASE, { label: 'Roles', href: '/admin/roles' }, { label: 'Editar', href: '#' }],
+    rol,
+    permisosAgrupados,
+    misPermisosIds,
+    errores: []
+  });
+};
+
+export const clonarRol = async (req, res) => {
+  const { id } = req.params;
+  const rolBase = await RolModel.findByPk(id, {
+    include: [{ model: PermisoModel, as: 'permisos' }]
+  });
+  
+  if (!rolBase) return res.status(404).render('404', { title: 'No encontrado', breadcrumb: [] });
+
+  const permisosAgrupados = await obtenerPermisosAgrupados();
+  const misPermisosIds = rolBase.permisos.map(p => p.id);
+
+  res.render('admin/roles/crear', {
+    title: `Clonar Rol: ${rolBase.nombre}`,
+    breadcrumb: [...BREADCRUMB_BASE, { label: 'Roles', href: '/admin/roles' }, { label: 'Clonar', href: '#' }],
+    permisosAgrupados,
+    errores: [],
+    body: {
+      nombre: `${rolBase.nombre} (Copia)`,
+      descripcion: rolBase.descripcion,
+      permisos: misPermisosIds
+    }
+  });
+};
+
+export const editarRol = async (req, res) => {
+  const { id } = req.params;
+  const { nombre, descripcion, permisos } = req.body;
+  const permissionIds = Array.isArray(permisos) ? permisos : (permisos ? [permisos] : []);
+
+  const rol = await RolModel.findByPk(id, {
+    include: [{ model: PermisoModel, as: 'permisos' }]
+  });
+  if (!rol) return res.status(404).render('404', { title: 'No encontrado', breadcrumb: [] });
+
+  const errores = [];
+  if (!nombre?.trim()) errores.push('El nombre del rol es obligatorio.');
+
+  if (errores.length > 0) {
+    const permisosAgrupados = await obtenerPermisosAgrupados();
+    return res.status(400).render('admin/roles/editar', {
+      title: 'Editar Rol',
+      breadcrumb: [...BREADCRUMB_BASE, { label: 'Roles', href: '/admin/roles' }, { label: 'Editar', href: '#' }],
+      rol,
+      permisosAgrupados,
+      misPermisosIds: permissionIds.map(Number),
+      errores
+    });
+  }
+
+  try {
+    await rol.update({ nombre: nombre.trim(), descripcion: descripcion?.trim() });
+    await rol.setPermisos(permissionIds);
+    res.redirect('/admin/roles');
+  } catch (error) {
+    console.error('Error al editar rol:', error);
+    const permisosAgrupados = await obtenerPermisosAgrupados();
+    res.status(500).render('admin/roles/editar', {
+      title: 'Editar Rol',
+      breadcrumb: [...BREADCRUMB_BASE, { label: 'Roles', href: '/admin/roles' }, { label: 'Editar', href: '#' }],
+      rol,
+      permisosAgrupados,
+      misPermisosIds: permissionIds.map(Number),
+      errores: ['Error interno al actualizar el rol.']
+    });
+  }
+};
+
+export const eliminarRol = async (req, res) => {
+  const { id } = req.params;
+  const rol = await RolModel.findByPk(id);
+  if (rol && !rol.esSistema) {
+    await rol.destroy();
+  }
+  res.redirect('/admin/roles');
 };

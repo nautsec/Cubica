@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { requireAuth, requireRol } from '../middleware/authMiddleware.js';
+import { requireAuth, requireRol, requirePermission } from '../middleware/authMiddleware.js';
 import {
   empresa,
   guardarEmpresa,
@@ -17,6 +17,13 @@ import {
   editarUsuario,
   actualizarUsuario,
   cambiarRolUsuario,
+  listaRoles,
+  formularioCrearRol,
+  crearRol,
+  formularioEditarRol,
+  clonarRol,
+  editarRol,
+  eliminarRol,
   uploadOdt,
 } from './AdminController.js';
 
@@ -49,5 +56,14 @@ router.get('/usuarios', usuarios);
 router.get('/usuarios/:id/editar', editarUsuario);
 router.post('/usuarios/:id/editar', actualizarUsuario);
 router.post('/usuarios/:id/rol', cambiarRolUsuario);
+
+// Gestión de Roles (RBAC)
+router.get('/roles', requirePermission('admin:usuarios'), listaRoles);
+router.get('/roles/nuevo', requirePermission('admin:usuarios'), formularioCrearRol);
+router.post('/roles/nuevo', requirePermission('admin:usuarios'), crearRol);
+router.get('/roles/:id/clonar', requirePermission('admin:usuarios'), clonarRol);
+router.get('/roles/:id/editar', requirePermission('admin:usuarios'), formularioEditarRol);
+router.post('/roles/:id/editar', requirePermission('admin:usuarios'), editarRol);
+router.post('/roles/:id/eliminar', requirePermission('admin:usuarios'), eliminarRol);
 
 export default router;

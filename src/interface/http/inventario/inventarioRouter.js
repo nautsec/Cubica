@@ -19,6 +19,8 @@ inventarioRouter.post('/nuevo', requireRol('administracion', 'bodega'), crear);
 inventarioRouter.get('/:id', detalle);
 inventarioRouter.get('/:id/editar', requireRol('administracion', 'bodega'), formularioEditar);
 inventarioRouter.post('/:id/editar', requireRol('administracion', 'bodega'), editar);
+inventarioRouter.get('/:id/emitir-guia', requireRol('administracion', 'bodega'), formularioEmitirGuia);
+inventarioRouter.post('/:id/emitir-guia', requireRol('administracion', 'bodega'), emitirGuia);
 inventarioRouter.post('/:id/movimiento', requireRol('administracion', 'bodega'), registrarMovimientoAction);
 inventarioRouter.post('/:id/eliminar', requireRol('administracion'), eliminar);
 

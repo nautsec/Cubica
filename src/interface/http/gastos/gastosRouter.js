@@ -6,6 +6,7 @@ import {
   formularioImportar,
   importarCsvAction,
   eliminar,
+  sincronizar,
 } from './GastosController.js';
 import { requireRol } from '../middleware/authMiddleware.js';
 
@@ -15,6 +16,7 @@ const router = Router();
 router.use(requireRol('administracion', 'contador'));
 
 router.get('/', lista);
+router.post('/sincronizar', sincronizar);
 router.get('/nuevo', formularioCrear);
 router.post('/nuevo', crear);
 router.get('/importar', formularioImportar);

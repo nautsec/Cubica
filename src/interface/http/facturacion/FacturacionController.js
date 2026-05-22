@@ -5,6 +5,7 @@ import { ListarFacturas } from '../../../application/facturacion/ListarFacturas.
 import { ObtenerFactura } from '../../../application/facturacion/ObtenerFactura.js';
 import { CambiarEstadoFactura } from '../../../application/facturacion/CambiarEstadoFactura.js';
 import { ActualizarFactura } from '../../../application/facturacion/ActualizarFactura.js';
+import { SincronizarVentas } from '../../../application/facturacion/SincronizarVentas.js';
 import { SequelizeFacturaRepository } from '../../../infrastructure/repositories/SequelizeFacturaRepository.js';
 import { SequelizeClienteRepository } from '../../../infrastructure/repositories/SequelizeClienteRepository.js';
 import { SequelizeCuentaRepository } from '../../../infrastructure/repositories/SequelizeCuentaRepository.js';
@@ -36,20 +37,48 @@ const listarClientes = new ListarClientes(clienteRepo);
 const BREADCRUMB_BASE = [{ label: 'Dashboard', href: '/dashboard' }, { label: 'Facturación', href: '/facturacion' }];
 
 export const lista = async (req, res) => {
-  const { estado } = req.query;
-  const facturas = await listarFacturas.ejecutar({ estado });
+  const { estado, mes, anio } = req.query;
+  
+  // Si no hay mes/año, usar el actual para las métricas
+  const mesActual = mes ? parseInt(mes) : new Date().getMonth() + 1;
+  const anioActual = anio ? parseInt(anio) : new Date().getFullYear();
+
+  // Obtener facturas filtradas
+  const facturas = await listarFacturas.ejecutar({ 
+    estado, 
+    mes: mesActual, 
+    anio: anioActual 
+  });
+
+  // Calcular métricas financieras del periodo
+  const totalFacturado = facturas
+    .filter(f => f.estado !== 'anulado')
+    .reduce((sum, f) => sum + f.calcularTotal(), 0);
+    
+  const totalPendiente = facturas
+    .filter(f => f.estado === 'pendiente' || f.estado === 'vencido')
+    .reduce((sum, f) => sum + f.calcularTotal(), 0);
+    
+  const totalPagado = facturas
+    .filter(f => f.estado === 'pagado')
+    .reduce((sum, f) => sum + f.calcularTotal(), 0);
 
   const resumen = {
     total: facturas.length,
     pagado: facturas.filter((f) => f.estado === 'pagado').length,
     pendiente: facturas.filter((f) => f.estado === 'pendiente').length,
     vencido: facturas.filter((f) => f.estado === 'vencido').length,
+    totalFacturado,
+    totalPendiente,
+    totalPagado
   };
 
   // Pre-computar totales por factura para no llamar métodos de dominio en la vista
   const facturasVm = facturas.map((f) => ({
     ...f,
     totalFormateado: f.calcularTotal().toLocaleString('es-CL', { minimumFractionDigits: 0, maximumFractionDigits: 0 }),
+    esLegal: !!f.folioDte,
+    estaVencida: f.estaVencida && f.estaVencida()
   }));
 
   const plugin = await PluginRegistry.getPlugin(configRepo);
@@ -59,7 +88,11 @@ export const lista = async (req, res) => {
     breadcrumb: [...BREADCRUMB_BASE, { label: 'Listado', href: '/facturacion' }],
     facturas: facturasVm,
     resumen,
-    filtroEstado: estado ?? '',
+    filtros: { 
+      estado: estado ?? '',
+      mes: mesActual,
+      anio: anioActual
+    },
     pluginActivo: !!plugin,
     pluginNombre: plugin?.getNombre() ?? null,
   });
@@ -153,6 +186,8 @@ export const detalle = async (req, res) => {
       precioUnitarioFormateado: Number(item.precioUnitario).toLocaleString('es-CL', { minimumFractionDigits: 0, maximumFractionDigits: 0 }),
     }));
 
+    const plugin = await PluginRegistry.getPlugin(configRepo);
+
     res.render('facturacion/detalle', {
       title: `Factura ${factura.numero}`,
       breadcrumb: [
@@ -168,6 +203,8 @@ export const detalle = async (req, res) => {
       estaVencida,
       itemsVm,
       query: req.query,
+      pluginActivo: !!plugin,
+      pluginNombre: plugin?.getNombre() ?? null,
     });
   } catch (err) {
     console.error('[detalle factura]', err.message);
@@ -354,6 +391,56 @@ export const imprimir = async (req, res) => {
     res.status(500).send(
       `<pre style="font-family:monospace;color:red;padding:1rem">Error al generar la impresión:\n${err.message}</pre>`
     );
+  }
+};
+
+// ── Integración con Plugins de Facturación (Facto, etc) ──────────────────────
+
+export const sincronizar = async (req, res) => {
+  try {
+    const plugin = await PluginRegistry.getPlugin(configRepo);
+    if (!plugin) {
+      return res.status(400).json({ success: false, error: 'No hay ningún plugin de facturación activo.' });
+    }
+
+    // Usar el periodo actual si no se especifica (formato YYYY-MM)
+    const periodo = req.body.periodo || new Date().toISOString().slice(0, 7);
+    const resultado = await sincronizarVentas.ejecutar({ periodo, plugin });
+
+    res.json({ 
+      success: true, 
+      message: `Sincronización completada: ${resultado.insertados} nuevas, ${resultado.duplicados} ya existentes.`,
+      data: resultado 
+    });
+  } catch (err) {
+    console.error('[sincronizar]', err.message);
+    res.status(500).json({ success: false, error: err.message });
+  }
+};
+
+export const emitirDte = async (req, res) => {
+  try {
+    const factura = await obtenerFactura.ejecutar(req.params.id);
+    if (factura.folioDte) {
+      return res.status(400).json({ success: false, error: 'Esta factura ya tiene un folio DTE asignado.' });
+    }
+
+    const plugin = await PluginRegistry.getPlugin(configRepo);
+    if (!plugin) {
+      return res.status(400).json({ success: false, error: 'No hay ningún plugin de facturación activo.' });
+    }
+
+    const resultado = await plugin.emitirDTE(factura);
+    if (resultado.success) {
+      // Actualizar la factura con el folio obtenido
+      await repo.actualizarFolio(factura.id, resultado.folio);
+      res.json({ success: true, message: `DTE emitido exitosamente. Folio: ${resultado.folio}`, folio: resultado.folio });
+    } else {
+      res.status(500).json({ success: false, error: resultado.error });
+    }
+  } catch (err) {
+    console.error('[emitirDte]', err.message);
+    res.status(500).json({ success: false, error: err.message });
   }
 };
 

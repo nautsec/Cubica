@@ -124,12 +124,23 @@
                                                             name="referencia" maxlength="100"
                                                             placeholder="N° factura, guía despacho...">
                                                     </div>
-                                                    <div class="form-actions">
+                                                    <div class="form-actions" style="display: flex; gap: var(--space-2);">
                                                         <button type="submit"
                                                             class="btn btn--primary">Registrar</button>
+                                                        <a href="/inventario/<%= producto.id %>/emitir-guia" id="btnEmitirGuia" class="btn btn--ghost" style="display: none;">
+                                                            Emitir Guía (Facto)
+                                                        </a>
                                                     </div>
                                                 </form>
                                             </div>
+
+                                            <script>
+                                                const selectTipo = document.getElementById('tipo');
+                                                const btnGuia = document.getElementById('btnEmitirGuia');
+                                                selectTipo.addEventListener('change', () => {
+                                                    btnGuia.style.display = selectTipo.value === 'salida' ? 'inline-block' : 'none';
+                                                });
+                                            </script>
 
                                             <!-- Información adicional -->
                                             <div class="card">

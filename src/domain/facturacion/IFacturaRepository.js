@@ -28,4 +28,11 @@ export class IFacturaRepository {
 
   /** @param {string|number} clienteId @returns {Promise<number>} */
   async contarPorClienteId(clienteId) { throw new Error('No implementado'); }
+
+  /**
+   * Importa múltiples facturas ignorando duplicados (upsert por tipoDte+folioDte).
+   * @param {import('./Factura.js').Factura[]} facturas
+   * @returns {Promise<{ insertados: number, duplicados: number }>}
+   */
+  async importarLote(facturas) { throw new Error('No implementado'); }
 }

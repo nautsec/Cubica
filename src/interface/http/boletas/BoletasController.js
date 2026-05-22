@@ -34,26 +34,48 @@ const BREADCRUMB_BASE = [
 
 export const lista = async (req, res) => {
   try {
-    const { estado } = req.query;
-    const boletas = await listarBoletas.ejecutar({ estado });
+    const { estado, mes, anio } = req.query;
+
+    const mesActual = mes ? parseInt(mes) : new Date().getMonth() + 1;
+    const anioActual = anio ? parseInt(anio) : new Date().getFullYear();
+
+    const boletas = await listarBoletas.ejecutar({ 
+      estado,
+      mes: mesActual,
+      anio: anioActual
+    });
+
+    const totalFacturado = boletas
+      .filter(b => b.estado !== 'anulado')
+      .reduce((sum, b) => sum + b.calcularTotal(), 0);
 
     const resumen = {
       total: boletas.length,
       emitidas: boletas.filter((b) => b.estado === 'pagado').length,
       anuladas: boletas.filter((b) => b.estado === 'anulado').length,
+      totalFacturado
     };
 
     const boletasVm = boletas.map((b) => ({
       ...b,
       totalFormateado: b.calcularTotal().toLocaleString('es-CL', { minimumFractionDigits: 0 }),
+      esLegal: !!b.folioDte
     }));
+
+    const plugin = await PluginRegistry.getPlugin(configRepo);
 
     res.render('boletas/lista', {
       title: 'Boletas Electrónicas',
       breadcrumb: [...BREADCRUMB_BASE, { label: 'Listado', href: '/boletas' }],
       boletas: boletasVm,
       resumen,
-      filtroEstado: estado ?? '',
+      filtros: { 
+        estado: estado ?? '',
+        mes: mesActual,
+        anio: anioActual
+      },
+      pluginActivo: !!plugin,
+      pluginNombre: plugin?.getNombre() ?? null,
     });
   } catch (err) {
     console.error('[boletas/lista]', err.message);
@@ -252,5 +274,53 @@ export const anular = async (req, res) => {
   } catch (err) {
     console.error('[boletas/anular]', err.message);
     res.redirect(`/boletas/${req.params.id}?error=${encodeURIComponent(err.message)}`);
+  }
+};
+
+// ── Integración con Plugins de Facturación (Facto, etc) ──────────────────────
+
+export const sincronizar = async (req, res) => {
+  try {
+    const plugin = await PluginRegistry.getPlugin(configRepo);
+    if (!plugin) {
+      return res.status(400).json({ success: false, error: 'No hay ningún plugin de facturación activo.' });
+    }
+
+    const periodo = req.body.periodo || new Date().toISOString().slice(0, 7);
+    const resultado = await sincronizarVentas.ejecutar({ periodo, plugin });
+
+    res.json({ 
+      success: true, 
+      message: `Sincronización completada: ${resultado.insertados} nuevos, ${resultado.duplicados} ya existentes.`,
+      data: resultado 
+    });
+  } catch (err) {
+    console.error('[boletas/sincronizar]', err.message);
+    res.status(500).json({ success: false, error: err.message });
+  }
+};
+
+export const emitirDte = async (req, res) => {
+  try {
+    const boleta = await obtenerBoleta.ejecutar(req.params.id);
+    if (boleta.folioDte) {
+      return res.status(400).json({ success: false, error: 'Esta boleta ya tiene un folio DTE asignado.' });
+    }
+
+    const plugin = await PluginRegistry.getPlugin(configRepo);
+    if (!plugin) {
+      return res.status(400).json({ success: false, error: 'No hay ningún plugin de facturación activo.' });
+    }
+
+    const resultado = await plugin.emitirDTE(boleta);
+    if (resultado.success) {
+      await repo.actualizarFolio(boleta.id, resultado.folio);
+      res.json({ success: true, message: `DTE emitido exitosamente. Folio: ${resultado.folio}`, folio: resultado.folio });
+    } else {
+      res.status(500).json({ success: false, error: resultado.error });
+    }
+  } catch (err) {
+    console.error('[boletas/emitirDte]', err.message);
+    res.status(500).json({ success: false, error: err.message });
   }
 };

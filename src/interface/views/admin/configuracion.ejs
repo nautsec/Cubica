@@ -103,19 +103,45 @@
 
                                         <div class="admin-form__row">
                                             <div class="admin-form__field">
-                                                <label class="label" for="plugin_apiKey">API Key</label>
-                                                <input class="input" type="password" id="plugin_apiKey" name="plugin_apiKey" value="<%= pluginOptions.apiKey || '' %>" placeholder="••••••••••••••••" />
-                                            </div>
-                                            <div class="admin-form__field">
-                                                <label class="label" for="plugin_authKey">Auth Key</label>
-                                                <input class="input" type="password" id="plugin_authKey" name="plugin_authKey" value="<%= pluginOptions.authKey || '' %>" placeholder="••••••••••••••••" />
+                                                <label class="label" for="cfg_billing_sandbox">Modo Sandbox (Pruebas)</label>
+                                                <select class="input" id="cfg_billing_sandbox" name="plugin_sandbox">
+                                                    <option value="true" <%= pluginOptions.sandbox === true ? 'selected' : '' %>>Activado (Entorno de Pruebas)</option>
+                                                    <option value="false" <%= pluginOptions.sandbox === false ? 'selected' : '' %>>Desactivado (Producción)</option>
+                                                </select>
+                                                <span class="field-hint">En modo Sandbox, se usarán credenciales de prueba y no tiene validez legal ante el SII.</span>
                                             </div>
                                         </div>
 
                                         <div class="admin-form__row">
                                             <div class="admin-form__field">
+                                                <label class="label" for="plugin_clientId">Client ID</label>
+                                                <input class="input" type="text" id="plugin_clientId" name="plugin_clientId" value="<%= pluginOptions.clientId || '' %>" placeholder="ej. demo/001" />
+                                            </div>
+                                            <div class="admin-form__field">
+                                                <label class="label" for="plugin_clientSecret">Client Secret</label>
+                                                <input class="input" type="password" id="plugin_clientSecret" name="plugin_clientSecret" value="<%= pluginOptions.clientSecret || '' %>" placeholder="••••••••••••••••" />
+                                            </div>
+                                        </div>
+
+                                        <div class="admin-form__row">
+                                            <div class="admin-form__field">
+                                                <label class="label" for="plugin_username">Username (RUT/Email)</label>
+                                                <input class="input" type="text" id="plugin_username" name="plugin_username" value="<%= pluginOptions.username || '' %>" placeholder="12.345.678-9/demo" />
+                                            </div>
+                                            <div class="admin-form__field">
+                                                <label class="label" for="plugin_password">Password</label>
+                                                <input class="input" type="password" id="plugin_password" name="plugin_password" value="<%= pluginOptions.password || '' %>" placeholder="••••••••••••••••" />
+                                            </div>
+                                        </div>
+
+                                        <div class="admin-form__row">
+                                            <div class="admin-form__field">
+                                                <label class="label" for="plugin_accountId">Account ID</label>
+                                                <input class="input" type="text" id="plugin_accountId" name="plugin_accountId" value="<%= pluginOptions.accountId || '' %>" placeholder="423" />
+                                            </div>
+                                            <div class="admin-form__field">
                                                 <label class="label" for="plugin_baseUrl">Base URL</label>
-                                                <input class="input" type="text" id="plugin_baseUrl" name="plugin_baseUrl" value="<%= pluginOptions.baseUrl || '' %>" placeholder="https://api.v2.facto.cl" />
+                                                <input class="input" type="text" id="plugin_baseUrl" name="plugin_baseUrl" value="<%= pluginOptions.baseUrl || 'https://api-billing.koywe.com/V1' %>" />
                                             </div>
                                         </div>
                                     </div>

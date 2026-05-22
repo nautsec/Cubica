@@ -35,10 +35,20 @@ class IBillingPlugin {
   /**
    * Synchronizes the RCV (Registro de Compras y Ventas) for a period.
    * @param {string} periodo - The period (e.g., '2024-05').
+   * @param {'ventas'|'compras'} [tipo] - Type of documents to synchronize.
    * @returns {Promise<Object>} Synchronization results.
    */
-  async sincronizarRCV(periodo) {
+  async sincronizarRCV(periodo, tipo = 'ventas') {
     throw new Error('Method sincronizarRCV() must be implemented');
+  }
+
+  /**
+   * Emits a Guía de Despacho (DTE 52).
+   * @param {Object} guia - The guide data to emit.
+   * @returns {Promise<Object>} The emission result.
+   */
+  async emitirGuiaDespacho(guia) {
+    throw new Error('Method emitirGuiaDespacho() must be implemented');
   }
 
   /**

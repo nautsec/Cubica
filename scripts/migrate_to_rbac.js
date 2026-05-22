@@ -43,8 +43,13 @@ const ROLES_LEGACY = {
 
 async function migrate() {
   console.log('Iniciando migración a RBAC...');
-  // Sync tables (this will add the new tables and the new column to usuarios)
-  await sequelize.sync({ alter: true });
+  
+  // Sync ONLY new models and UsuarioModel (for the new column)
+  await PermisoModel.sync({ alter: true });
+  await RolModel.sync({ alter: true });
+  await (await import('../src/infrastructure/database/models/RolPermisoModel.js')).default.sync({ alter: true });
+  await (await import('../src/infrastructure/database/models/UsuarioRolModel.js')).default.sync({ alter: true });
+  await UsuarioModel.sync({ alter: true });
 
   console.log('Creando permisos...');
   for (const p of PERMISOS) {

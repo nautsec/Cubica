@@ -228,8 +228,22 @@
                               <div class="card card--full">
                                 <h2 class="card__title">Acciones</h2>
                                 <div class="card__actions card__actions--wrap">
-                                  <% if (['administracion','contador'].includes(locals.usuario?.rol)) { %>
+                                  <% if (pluginActivo && !factura.folioDte && factura.estado !== 'anulado') { %>
+                                    <button type="button" class="btn btn--primary" id="btnEmitirDte" data-id="<%= factura.id %>" data-plugin="<%= pluginNombre %>">
+                                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                                        <path d="M12 2v20M2 12h20" />
+                                      </svg>
+                                      Emitir DTE con <%= pluginNombre %>
+                                    </button>
+                                  <% } %>
 
+                                  <% if (factura.folioDte) { %>
+                                    <div class="status-badge status-badge--green">
+                                      <strong>Folio DTE: <%= factura.folioDte %></strong>
+                                    </div>
+                                  <% } %>
+
+                                  <% if (['administracion','contador'].includes(locals.usuario?.rol)) { %>
                                     <% if (factura.estado==='pendiente' || factura.estado==='vencido' ) { %>
                                       <form action="/facturacion/<%= factura.id %>/pagar" method="POST" data-confirm-message="¿Confirmar pago de la factura <%= factura.numero %>? Se generará un asiento contable automáticamente.">
                                         <button type="submit" class="btn btn--success">

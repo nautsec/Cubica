@@ -30,25 +30,47 @@ global.fetch = async (url, options) => {
   
   // Emit mock
   if (url.endsWith('/documents') && options.method === 'POST') {
-    return new MockResponse({ id: 'f-123', folio: 100, dte_type: 33 });
+    return new MockResponse({ 
+      document_id: 'f-123', 
+      header: { document_number: 100 },
+      electronic_document: { document_pdf: 'JVBERi0xLjMK...' }
+    });
   }
 
-  // Status mock
-  if (url.includes('/documents?folio=100')) {
-    return new MockResponse([{ id: 'f-123', status: 'accepted', sii_status: 'Aceptado por el SII' }]);
+  // List mock
+  if (url.includes('/documents?document_number=100')) {
+    return new MockResponse({
+      total_items: 1,
+      documents: [{ document_id: 'f-123' }]
+    });
   }
 
-  // PDF mock
-  if (url.endsWith('/documents/f-123/pdf')) {
-    return new MockResponse({ pdf_url: 'https://facto.cl/pdf/100' });
+  // Full Doc mock
+  if (url.endsWith('/documents/f-123')) {
+    return new MockResponse({
+      document_id: 'f-123',
+      header: {
+        document_number: 100,
+        document_status: 1,
+        taxbureau_validation_status: 'Aceptado'
+      },
+      electronic_document: { document_pdf: 'JVBERi0xLjMK...' }
+    });
   }
 
   return new MockResponse({ error: 'Not Found' }, false, 'Not Found');
 };
 
+const defaultOptions = {
+  clientId: 'cid',
+  clientSecret: 'csec',
+  username: 'user',
+  password: 'pwd',
+  accountId: 423
+};
+
 async function testAuthentication() {
-  const plugin = new FactoPlugin({ apiKey: 'secret-key' });
-  // Private method call for testing if needed, but we'll test via public methods
+  const plugin = new FactoPlugin(defaultOptions);
   const factura = new Factura({
     tipoDte: 33,
     rutReceptor: '77777777',
@@ -59,10 +81,13 @@ async function testAuthentication() {
   const result = await plugin.emitirDTE(factura);
   assert(result.success === true, 'Should successfully emit DTE');
   assert(lastFetch.options.headers.Authorization === 'Bearer fake-token', 'Should include auth token');
+  
+  // Check auth body
+  const authCall = global.fetch.mockCalls?.find(c => c[0].endsWith('/auth')); // This mock setup doesn't have mockCalls
 }
 
 async function testEmitirDTE() {
-  const plugin = new FactoPlugin({ apiKey: 'secret-key' });
+  const plugin = new FactoPlugin(defaultOptions);
   const factura = new Factura({
     tipoDte: 33,
     rutReceptor: '77777777',
@@ -73,30 +98,32 @@ async function testEmitirDTE() {
 
   const result = await plugin.emitirDTE(factura);
   assert(result.folio === 100, 'Should return the correct folio');
+  assert(result.pdf === 'JVBERi0xLjMK...', 'Should include PDF Base64');
   
   const body = JSON.parse(lastFetch.options.body);
-  assert(body.header.dte_type === 33, 'Should send correct DTE type');
-  assert(body.header.receiver_id === '77777777-7', 'Should format receiver_id correctly');
-  assert(body.items[0].name === 'Laptop', 'Should map item description to name');
+  assert(body.header.document_type_id === "2", 'Should send correct DTE type mapping (33 -> 2)');
+  assert(body.header.receiver_tax_id_code === '77777777-7', 'Should format receiver_tax_id_code correctly');
+  assert(body.details[0].line_description === 'Laptop', 'Should map item description to line_description');
+  assert(body.details[0].taxes[0].tax_type_id === '387', 'Should include correct tax_type_id');
 }
 
 async function testConsultarEstado() {
-  const plugin = new FactoPlugin({ apiKey: 'secret-key' });
+  const plugin = new FactoPlugin(defaultOptions);
   const result = await plugin.consultarEstado(100, 33);
   
-  assert(result.status === 'accepted', 'Should return correct status');
-  assert(result.raw.id === 'f-123', 'Should include raw data');
+  assert(result.status === 1, 'Should return correct status');
+  assert(result.raw.document_id === 'f-123', 'Should include raw data');
 }
 
 async function testObtenerPdf() {
-  const plugin = new FactoPlugin({ apiKey: 'secret-key' });
-  const pdfUrl = await plugin.obtenerPdf(100, 33);
+  const plugin = new FactoPlugin(defaultOptions);
+  const pdfDataUri = await plugin.obtenerPdf(100, 33);
   
-  assert(pdfUrl === 'https://facto.cl/pdf/100', 'Should return the PDF URL');
+  assert(pdfDataUri.startsWith('data:application/pdf;base64,'), 'Should return a Data URI');
 }
 
 async function runTests() {
-  console.log('Running FactoPlugin Unit Tests...');
+  console.log('Running FactoPlugin Unit Tests (Koywe V1)...');
   const tests = [
     testAuthentication,
     testEmitirDTE,

@@ -47,9 +47,10 @@ export class SequelizeGastoRepository extends IGastoRepository {
   async importarLote(gastos, { transaction } = {}) {
     let insertados = 0;
     let duplicados = 0;
+    const creados = [];
 
     for (const gasto of gastos) {
-      const [, created] = await GastoModel.findOrCreate({
+      const [model, created] = await GastoModel.findOrCreate({
         where: {
           rutProveedor: gasto.rutProveedor,
           tipoDte: gasto.tipoDte,
@@ -58,10 +59,14 @@ export class SequelizeGastoRepository extends IGastoRepository {
         defaults: gasto,
         transaction,
       });
-      if (created) insertados++;
-      else duplicados++;
+      if (created) {
+        insertados++;
+        creados.push(this.#toEntity(model));
+      } else {
+        duplicados++;
+      }
     }
 
-    return { insertados, duplicados };
+    return { insertados, duplicados, creados };
   }
 }

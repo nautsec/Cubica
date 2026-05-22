@@ -101,9 +101,19 @@ export class SequelizeBoletaRepository extends IBoletaRepository {
   async listar(filtros = {}) {
     const where = { tipoDte: this.#TIPO_DTE };
     if (filtros.estado) where.estado = filtros.estado;
+
+    // Filtro por Mes y Año
+    if (filtros.mes && filtros.anio) {
+      const mes = parseInt(filtros.mes);
+      const anio = parseInt(filtros.anio);
+      const startDate = new Date(anio, mes - 1, 1);
+      const endDate = new Date(anio, mes, 0, 23, 59, 59);
+      where.fechaEmision = { [Op.between]: [startDate, endDate] };
+    }
+
     const rows = await FacturaModel.findAll({
       where,
-      order: [['createdAt', 'DESC']],
+      order: [['fecha_emision', 'DESC'], ['id', 'DESC']],
     });
     return rows.map((r) => this.#toEntity(r));
   }

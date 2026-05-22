@@ -88,6 +88,15 @@ export class SequelizeFacturaRepository extends IFacturaRepository {
     if (filtros.estadoNot) where.estado = { [Op.ne]: filtros.estadoNot };
     if (filtros.clienteId) where.clienteId = filtros.clienteId;
 
+    // Filtro por Mes y Año
+    if (filtros.mes && filtros.anio) {
+      const mes = parseInt(filtros.mes);
+      const anio = parseInt(filtros.anio);
+      const startDate = new Date(anio, mes - 1, 1);
+      const endDate = new Date(anio, mes, 0, 23, 59, 59);
+      where.fechaEmision = { [Op.between]: [startDate, endDate] };
+    }
+
     if (filtros.fechaInicio && filtros.fechaFin) {
       where.fechaEmision = { [Op.between]: [filtros.fechaInicio, filtros.fechaFin] };
     } else if (filtros.fechaInicio) {
@@ -96,7 +105,10 @@ export class SequelizeFacturaRepository extends IFacturaRepository {
       where.fechaEmision = { [Op.lte]: filtros.fechaFin };
     }
 
-    const rows = await FacturaModel.findAll({ where, order: [['createdAt', 'DESC']] });
+    const rows = await FacturaModel.findAll({ 
+      where, 
+      order: [['fecha_emision', 'DESC'], ['id', 'DESC']] 
+    });
     return rows.map((r) => this.#toEntity(r));
   }
 
@@ -118,5 +130,42 @@ export class SequelizeFacturaRepository extends IFacturaRepository {
     });
     if (affectedCount === 0) return null;
     return this.#toEntity(updated);
+  }
+
+  async actualizarFolio(id, folioDte) {
+    const [affectedCount, [updated]] = await FacturaModel.update(
+      { folioDte },
+      { where: { id }, returning: true }
+    );
+    if (affectedCount === 0) return null;
+    return this.#toEntity(updated);
+  }
+
+  async importarLote(facturas, { transaction } = {}) {
+    let insertados = 0;
+    let duplicados = 0;
+    const creados = [];
+
+    for (const factura of facturas) {
+      const [model, created] = await FacturaModel.findOrCreate({
+        where: {
+          tipoDte: factura.tipoDte,
+          folioDte: factura.folioDte,
+        },
+        defaults: {
+          ...factura,
+          items: JSON.stringify(factura.items || []), // Asegurar JSON string
+        },
+        transaction,
+      });
+      if (created) {
+        insertados++;
+        creados.push(this.#toEntity(model));
+      } else {
+        duplicados++;
+      }
+    }
+
+    return { insertados, duplicados, creados };
   }
 }
