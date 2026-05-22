@@ -1,0 +1,114 @@
+<%- include('../../partials/head', { extraCss: ['/css/admin.css'] }) %>
+
+<body class="app">
+    <%- include('../../partials/sidebar') %>
+    <div class="app__main">
+        <%- include('../../partials/topbar') %>
+        <main class="app__content">
+
+            <div class="page-header">
+                <div>
+                    <h1 class="page-header__title">Nuevo Rol</h1>
+                    <span class="page-header__subtitle">Definir un nuevo perfil de acceso</span>
+                </div>
+                <a href="/admin/roles" class="btn btn--outline">Volver</a>
+            </div>
+
+            <% if (errores && errores.length > 0) { %>
+                <div class="alert alert--error">
+                    <ul class="alert__list">
+                        <% errores.forEach(function(e) { %>
+                            <li><%= e %></li>
+                        <% }) %>
+                    </ul>
+                </div>
+            <% } %>
+
+            <form class="admin-form" action="/admin/roles/nuevo" method="POST">
+                <div class="admin-form__section">
+                    <div class="admin-form__section-title">Información Básica</div>
+                    <div class="admin-form__row">
+                        <div class="admin-form__field">
+                            <label class="label" for="nombre">Nombre del Rol *</label>
+                            <input class="input" type="text" id="nombre" name="nombre" value="<%= locals.body?.nombre || '' %>" maxlength="100" placeholder="Ej: Supervisor de Ventas" required />
+                        </div>
+                    </div>
+                    <div class="admin-form__row">
+                        <div class="admin-form__field admin-form__field--full">
+                            <label class="label" for="descripcion">Descripción</label>
+                            <input class="input" type="text" id="descripcion" name="descripcion" value="<%= locals.body?.descripcion || '' %>" maxlength="255" placeholder="Breve explicación de las responsabilidades de este rol" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="admin-form__section">
+                    <div class="admin-form__section-title">Matriz de Permisos</div>
+                    <p class="field-hint" style="margin-bottom: var(--space-4)">Seleccione las acciones permitidas para este rol agrupadas por módulo.</p>
+
+                    <% Object.keys(permisosAgrupados).forEach(modulo => { %>
+                        <div class="permission-module" style="margin-bottom: var(--space-6)">
+                            <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--color-border-light); padding-bottom: var(--space-2); margin-bottom: var(--space-3)">
+                                <h3 style="font-size: var(--font-size-base); font-weight: 600; color: var(--color-text-primary); margin: 0">
+                                    <%= modulo %>
+                                </h3>
+                                <label class="label" style="cursor: pointer; display: flex; align-items: center; gap: var(--space-1); font-weight: 500">
+                                    <input type="checkbox" class="select-all-module" data-module="<%= modulo %>" />
+                                    Seleccionar Todo
+                                </label>
+                            </div>
+                            
+                            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-3)">
+                                <% permisosAgrupados[modulo].forEach(p => { %>
+                                    <label class="integraciones__permiso-label" style="display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-3); height: 100%">
+                                        <input type="checkbox" name="permisos" value="<%= p.id %>" data-module="<%= modulo %>" <%= (locals.body?.permisos?.includes(String(p.id)) || locals.body?.permisos?.includes(p.id)) ? 'checked' : '' %> />
+                                        <div style="display: flex; flex-direction: column; gap: 2px">
+                                            <span style="font-weight: 600; font-size: var(--font-size-sm)"><%= p.codigo.split(':')[1] || p.codigo %></span>
+                                            <span style="font-size: var(--font-size-xs); color: var(--color-text-secondary); line-height: 1.3"><%= p.descripcion %></span>
+                                        </div>
+                                    </label>
+                                <% }) %>
+                            </div>
+                        </div>
+                    <% }) %>
+                </div>
+
+                <div class="admin-form__actions">
+                    <a href="/admin/roles" class="btn btn--outline">Cancelar</a>
+                    <button class="btn btn--primary" type="submit">Crear Rol</button>
+                </div>
+            </form>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Manejo de "Seleccionar Todo" por módulo
+            const selectAllCheckboxes = document.querySelectorAll('.select-all-module');
+            
+            selectAllCheckboxes.forEach(selectAll => {
+                const module = selectAll.dataset.module;
+                const moduleCheckboxes = document.querySelectorAll(`input[name="permisos"][data-module="${module}"]`);
+                
+                // Inicializar estado del "Seleccionar Todo"
+                const allChecked = Array.from(moduleCheckboxes).length > 0 && Array.from(moduleCheckboxes).every(cb => cb.checked);
+                selectAll.checked = allChecked;
+
+                selectAll.addEventListener('change', function() {
+                    moduleCheckboxes.forEach(cb => {
+                        cb.checked = selectAll.checked;
+                    });
+                });
+
+                // Actualizar "Seleccionar Todo" si se cambia un permiso individual
+                moduleCheckboxes.forEach(cb => {
+                    cb.addEventListener('change', function() {
+                        const allChecked = Array.from(moduleCheckboxes).every(cb => cb.checked);
+                        selectAll.checked = allChecked;
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>

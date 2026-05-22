@@ -7,12 +7,16 @@ import {
   importarCsvAction,
   eliminar,
   sincronizar,
+  exportarExcel,
+  exportarPdf,
 } from './GastosController.js';
 import { requirePermission } from '../middleware/authMiddleware.js';
 
 const router = Router();
 
 router.get('/', requirePermission('compras:ver'), lista);
+router.get('/exportar/excel', requirePermission('compras:ver'), exportarExcel);
+router.get('/exportar/pdf', requirePermission('compras:ver'), exportarPdf);
 router.post('/sincronizar', requirePermission('compras:sincronizar'), sincronizar);
 router.get('/nuevo', requirePermission('compras:gestionar'), formularioCrear);
 router.post('/nuevo', requirePermission('compras:gestionar'), crear);

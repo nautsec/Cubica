@@ -234,6 +234,14 @@ DocumentoGeneradoModel.belongsTo(UsuarioModel, {
   constraints: false,
 });
 
+// ── Integraciones ────────────────────────────────────────────────────────────
+import IntegracionModel from './IntegracionModel.js';
+IntegracionModel.belongsTo(UsuarioModel, {
+  foreignKey: 'creado_por',
+  as: 'creador',
+  constraints: false,
+});
+
 // ── Role-Based Access Control (RBAC) ────────────────────────────────────────
 import PermisoModel from './PermisoModel.js';
 import RolModel from './RolModel.js';

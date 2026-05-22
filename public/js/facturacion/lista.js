@@ -45,7 +45,11 @@
   const btnSincronizar = document.getElementById('btnSincronizar');
   btnSincronizar?.addEventListener('click', async () => {
     const plugin = btnSincronizar.dataset.plugin;
-    if (!confirm(`¿Desea sincronizar los registros de compras y ventas con ${plugin}?`)) return;
+    const ok = await CubicaUI.confirm(`¿Desea sincronizar los registros de compras y ventas con ${plugin}?`, {
+      title: 'Sincronización SII',
+      confirmText: 'Sincronizar Ahora'
+    });
+    if (!ok) return;
 
     btnSincronizar.disabled = true;
     const originalContent = btnSincronizar.innerHTML;
@@ -59,14 +63,14 @@
       const result = await response.json();
 
       if (result.success) {
-        alert(result.message || 'Sincronización completada.');
-        window.location.reload();
+        CubicaUI.toast(result.message || 'Sincronización completada.', 'success');
+        setTimeout(() => window.location.reload(), 1500);
       } else {
-        alert(`Error: ${result.error}`);
+        CubicaUI.alert(`Error: ${result.error}`, 'Falla de Sincronización');
       }
     } catch (err) {
       console.error(err);
-      alert('Error de red al intentar sincronizar.');
+      CubicaUI.alert('Error de red al intentar sincronizar.', 'Error de Conexión');
     } finally {
       btnSincronizar.disabled = false;
       btnSincronizar.innerHTML = originalContent;

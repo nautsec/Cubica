@@ -12,6 +12,7 @@ import { ListarProyectos } from '../../../application/proyectos/ListarProyectos.
 import { ListarCuentas } from '../../../application/contabilidad/ListarCuentas.js';
 import { SequelizeConfiguracionRepository } from '../../../infrastructure/repositories/SequelizeConfiguracionRepository.js';
 import PluginRegistry from '../../../infrastructure/plugins/PluginRegistry.js';
+import { ExportService } from '../../../infrastructure/services/ExportService.js';
 
 const gastoRepo = new SequelizeGastoRepository();
 const proveedorRepo = new SequelizeProveedorRepository();
@@ -236,4 +237,78 @@ export const sincronizar = async (req, res) => {
     console.error('[sincronizar gastos]', err.message);
     res.status(500).json({ success: false, error: err.message });
   }
+};
+
+// ── Exportación ───────────────────────────────────────────────────────────────
+
+export const exportarExcel = async (req, res) => {
+  const { mes, anio, rutProveedor, categoria, tipoDte, origen } = req.query;
+  const mesActual = mes ? parseInt(mes) : new Date().getMonth() + 1;
+  const anioActual = anio ? parseInt(anio) : new Date().getFullYear();
+
+  const gastos = await listarGastos.ejecutar({ 
+    mes: mesActual, 
+    anio: anioActual, 
+    rutProveedor, 
+    categoria, 
+    tipoDte: tipoDte ? Number(tipoDte) : undefined, 
+    origen 
+  });
+
+  const data = gastos.map(g => ({
+    Fecha: g.fechaEmision,
+    Tipo: g.tipoDte === 33 ? 'Factura' : g.tipoDte === 39 ? 'Boleta' : 'Otro',
+    Folio: g.folio,
+    Proveedor: g.nombreProveedor,
+    RUT: g.rutProveedor,
+    Neto: g.montoNeto,
+    IVA: g.montoIva,
+    Total: g.montoTotal,
+    Categoría: g.categoria || '-',
+    Proyecto: g.proyecto?.nombre || '-',
+    Cuenta: g.cuentaContable?.nombre || '-'
+  }));
+
+  await ExportService.toExcel(res, data, 'gastos', `gastos_${mesActual}_${anioActual}`);
+};
+
+export const exportarPdf = async (req, res) => {
+  const { mes, anio, rutProveedor, categoria, tipoDte, origen } = req.query;
+  const mesActual = mes ? parseInt(mes) : new Date().getMonth() + 1;
+  const anioActual = anio ? parseInt(anio) : new Date().getFullYear();
+
+  const gastos = await listarGastos.ejecutar({ 
+    mes: mesActual, 
+    anio: anioActual, 
+    rutProveedor, 
+    categoria, 
+    tipoDte: tipoDte ? Number(tipoDte) : undefined, 
+    origen 
+  });
+
+  const totales = gastos.reduce(
+    (acc, g) => {
+      acc.neto += g.montoNeto;
+      acc.iva += g.montoIva;
+      acc.total += g.montoTotal;
+      return acc;
+    },
+    { neto: 0, iva: 0, total: 0 },
+  );
+
+  const html = await new Promise((resolve, reject) => {
+    res.render('gastos/lista', {
+      title: 'Gastos',
+      gastos,
+      totales,
+      filtros: { mes: mesActual, anio: anioActual },
+      isPrint: true,
+      layout: false // Evitar layout para el PDF
+    }, (err, html) => {
+      if (err) reject(err);
+      else resolve(html);
+    });
+  });
+
+  await ExportService.toPdf(res, html, `gastos_${mesActual}_${anioActual}`);
 };

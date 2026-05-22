@@ -1,5 +1,8 @@
 import ejs from 'ejs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { PdfGenerator } from '../../../infrastructure/services/PdfGenerator.js';
+import { ExportService } from '../../../infrastructure/services/ExportService.js';
 import { CrearFactura } from '../../../application/facturacion/CrearFactura.js';
 import { ListarFacturas } from '../../../application/facturacion/ListarFacturas.js';
 import { ObtenerFactura } from '../../../application/facturacion/ObtenerFactura.js';
@@ -21,6 +24,7 @@ import PluginRegistry from '../../../infrastructure/plugins/PluginRegistry.js';
 
 import { DteValidationError } from '../../../domain/facturacion/errors/DteValidationError.js';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repo = new SequelizeFacturaRepository();
 const clienteRepo = new SequelizeClienteRepository();
 const plantillaRepo = new SequelizePlantillaRepository();
@@ -95,7 +99,89 @@ export const lista = async (req, res) => {
     },
     pluginActivo: !!plugin,
     pluginNombre: plugin?.getNombre() ?? null,
+    queryStr: new URLSearchParams(req.query).toString()
   });
+};
+
+export const exportarExcel = async (req, res) => {
+  try {
+    const { estado, mes, anio } = req.query;
+    const mesActual = mes ? parseInt(mes) : new Date().getMonth() + 1;
+    const anioActual = anio ? parseInt(anio) : new Date().getFullYear();
+
+    const facturas = await listarFacturas.ejecutar({ 
+      estado, 
+      mes: mesActual, 
+      anio: anioActual 
+    });
+    const empresa = await obtenerEmpresa.ejecutar();
+
+    const data = {
+      facturas: facturas.map(f => ({
+        numero: f.numero,
+        cliente: f.clienteNombre,
+        emision: f.fechaEmision,
+        vencimiento: f.fechaVencimiento,
+        total: f.calcularTotal(),
+        estado: f.estado,
+        folioDte: f.folioDte || 'N/A'
+      })),
+      empresa,
+      periodo: `${mesActual}/${anioActual}`
+    };
+
+    await ExportService.toExcel(res, data, 'facturas', `facturas_${mesActual}_${anioActual}`);
+  } catch (err) {
+    console.error('[exportarExcel]', err.message);
+    res.status(500).send('Error al exportar Excel');
+  }
+};
+
+export const exportarPdf = async (req, res) => {
+  try {
+    const { estado, mes, anio } = req.query;
+    const mesActual = mes ? parseInt(mes) : new Date().getMonth() + 1;
+    const anioActual = anio ? parseInt(anio) : new Date().getFullYear();
+
+    const facturas = await listarFacturas.ejecutar({ 
+      estado, 
+      mes: mesActual, 
+      anio: anioActual 
+    });
+    const empresa = await obtenerEmpresa.ejecutar();
+
+    const facturasVm = facturas.map(f => ({
+      ...f,
+      totalFormateado: f.calcularTotal().toLocaleString('es-CL'),
+      fechaEmisionFormateada: new Date(f.fechaEmision).toLocaleDateString('es-CL'),
+      fechaVencimientoFormateada: new Date(f.fechaVencimiento).toLocaleDateString('es-CL')
+    }));
+
+    const viewPath = path.join(__dirname, '../../views/facturacion/lista_print.ejs');
+    
+    // Si no existe el template, creamos uno básico temporal o usamos lista.ejs con layout: false
+    // pero el requerimiento sugiere crear uno limpio o usar flag.
+    // Vamos a intentar renderizar lista.ejs con un flag "isPrint: true"
+    
+    const html = await new Promise((resolve, reject) => {
+      res.render('facturacion/lista', {
+        title: 'Reporte de Facturación',
+        facturas: facturasVm,
+        empresa,
+        filtros: { mes: mesActual, anio: anioActual, estado },
+        isPrint: true,
+        layout: false // Desactivar layout si el motor lo soporta
+      }, (err, html) => {
+        if (err) reject(err);
+        else resolve(html);
+      });
+    });
+
+    await ExportService.toPdf(res, html, `facturas_${mesActual}_${anioActual}`);
+  } catch (err) {
+    console.error('[exportarPdf]', err.message);
+    res.status(500).send('Error al exportar PDF');
+  }
 };
 
 export const formularioCrear = async (_req, res) => {

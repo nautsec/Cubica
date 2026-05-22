@@ -1,9 +1,13 @@
 <%- include('../partials/head') %>
 
-    <body class="app">
-        <%- include('../partials/sidebar') %>
+    <body class="app <%= locals.isPrint ? 'app--print' : '' %>">
+        <% if (!locals.isPrint) { %>
+            <%- include('../partials/sidebar') %>
+        <% } %>
             <div class="app__main">
-                <%- include('../partials/topbar') %>
+                <% if (!locals.isPrint) { %>
+                    <%- include('../partials/topbar') %>
+                <% } %>
                     <main class="app__content">
 
                         <div class="page-header">
@@ -12,27 +16,49 @@
                                 <span class="page-header__subtitle">Gestión de facturas emitidas</span>
                             </div>
                             <div class="page-header__actions">
-                                <% if (pluginActivo) { %>
-                                    <button class="btn btn--ghost" id="btnSincronizar" data-plugin="<%= pluginNombre %>">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-                                            <path d="M21 2v6h-6M3 12a9 9 0 0115-6.7L21 8M3 22v-6h6M21 12a9 9 0 01-15 6.7L3 16" />
-                                        </svg>
-                                        Sincronizar con SII
-                                    </button>
-                                <% } %>
+                                <% if (!locals.isPrint) { %>
+                                    <% if (pluginActivo) { %>
+                                        <button class="btn btn--ghost" id="btnSincronizar" data-plugin="<%= pluginNombre %>">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                                                <path d="M21 2v6h-6M3 12a9 9 0 0115-6.7L21 8M3 22v-6h6M21 12a9 9 0 01-15 6.7L3 16" />
+                                            </svg>
+                                            Sincronizar con SII
+                                        </button>
+                                    <% } %>
 
-                                <% if (locals.usuario?.permisos?.includes('ventas:gestionar')) { %>
-                                <a href="/facturacion/nueva" class="btn btn--primary">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                        width="16" height="16">
-                                        <line x1="12" y1="5" x2="12" y2="19" />
-                                        <line x1="5" y1="12" x2="19" y2="12" />
-                                    </svg>
-                                    Nueva factura
-                                </a>
+                                    <div class="dropdown">
+                                        <button class="btn btn--ghost dropdown-toggle">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                                                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                                            </svg>
+                                            Exportar
+                                        </button>
+                                        <div class="dropdown-menu">
+                                            <a href="/facturacion/exportar/excel?<%= queryStr %>" class="dropdown-item">Excel (.xlsx)</a>
+                                            <a href="/facturacion/exportar/pdf?<%= queryStr %>" class="dropdown-item" target="_blank">PDF (.pdf)</a>
+                                        </div>
+                                    </div>
+
+                                    <% if (locals.usuario?.permisos?.includes('ventas:gestionar')) { %>
+                                    <a href="/facturacion/nueva" class="btn btn--primary">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                            width="16" height="16">
+                                            <line x1="12" y1="5" x2="12" y2="19" />
+                                            <line x1="5" y1="12" x2="19" y2="12" />
+                                        </svg>
+                                        Nueva factura
+                                    </a>
+                                    <% } %>
                                 <% } %>
                             </div>
                         </div>
+
+                        <% if (locals.isPrint) { %>
+                            <div class="print-header" style="margin-bottom: 2rem; border-bottom: 2px solid #eee; padding-bottom: 1rem;">
+                                <h2><%= empresa?.nombre %></h2>
+                                <p>RUT: <%= empresa?.rut %> | Periodo: <%= filtros.mes %>/<%= filtros.anio %></p>
+                            </div>
+                        <% } %>
 
                         <!-- Métricas del Periodo -->
                         <div class="metrics-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); margin-bottom: var(--space-5);">

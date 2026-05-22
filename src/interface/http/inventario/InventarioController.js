@@ -8,17 +8,22 @@ import { RegistrarMovimiento } from '../../../application/inventario/RegistrarMo
 import { SequelizeConfiguracionRepository } from '../../../infrastructure/repositories/SequelizeConfiguracionRepository.js';
 import { SequelizeClienteRepository } from '../../../infrastructure/repositories/SequelizeClienteRepository.js';
 import PluginRegistry from '../../../infrastructure/plugins/PluginRegistry.js';
+import { ExportService } from '../../../infrastructure/services/ExportService.js';
+import { SequelizeEmpresaRepository } from '../../../infrastructure/repositories/SequelizeEmpresaRepository.js';
+import { ObtenerEmpresa } from '../../../application/admin/ObtenerEmpresa.js';
 
 const productoRepo = new SequelizeProductoRepository();
 const movimientoRepo = new SequelizeMovimientoRepository();
 const configRepo = new SequelizeConfiguracionRepository();
 const clienteRepo = new SequelizeClienteRepository();
+const empresaRepo = new SequelizeEmpresaRepository();
 
 const listarProductos = new ListarProductos(productoRepo);
 const crearProducto = new CrearProducto(productoRepo, movimientoRepo);
 const actualizarProducto = new ActualizarProducto(productoRepo);
 const obtenerProducto = new ObtenerProducto(productoRepo, movimientoRepo);
 const registrarMovimiento = new RegistrarMovimiento(productoRepo, movimientoRepo);
+const obtenerEmpresa = new ObtenerEmpresa(empresaRepo);
 
 const BREADCRUMB_BASE = [
   { label: 'Dashboard', href: '/dashboard' },
@@ -50,7 +55,89 @@ export const lista = async (req, res) => {
     categorias,
     filtros: { categoria, stockBajo, buscar },
     filtroStockBajo: stockBajo === '1',
+    req
   });
+};
+
+// ── Exportación ─────────────────────────────────────────────────────────────
+
+export const exportarExcel = async (req, res) => {
+  try {
+    const { categoria, stockBajo, buscar } = req.query;
+    const productos = await listarProductos.ejecutar({
+      categoria,
+      stockBajo: stockBajo === '1',
+      buscar,
+    });
+
+    const totalProductos = productos.length;
+    const valorTotalStock = productos.reduce((s, p) => s + p.valorStock(), 0);
+    const empresa = await obtenerEmpresa.ejecutar();
+    const fecha = new Date().toLocaleDateString('es-CL');
+
+    const data = {
+      productos: productos.map(p => ({
+        codigo: p.codigo,
+        nombre: p.nombre,
+        categoria: p.categoria || 'Sin categoría',
+        unidad: p.unidad,
+        stockActual: p.stockActual,
+        precioCompra: p.precioCompra,
+        precioVenta: p.precioVenta,
+        valorTotal: p.valorStock()
+      })),
+      resumen: {
+        totalProductos,
+        valorTotalStock
+      },
+      empresa,
+      fecha
+    };
+
+    await ExportService.toExcel(res, data, 'inventario', 'valorizacion_inventario');
+  } catch (err) {
+    console.error('[exportarExcel]', err.message);
+    res.redirect('/inventario?error=Error+al+exportar+Excel');
+  }
+};
+
+export const exportarPdf = async (req, res) => {
+  try {
+    const { categoria, stockBajo, buscar } = req.query;
+    const productos = await listarProductos.ejecutar({
+      categoria,
+      stockBajo: stockBajo === '1',
+      buscar,
+    });
+
+    const totalProductos = productos.length;
+    const totalBajoStock = productos.filter((p) => p.stockBajo()).length;
+    const valorTotalStock = productos.reduce((s, p) => s + p.valorStock(), 0);
+    const categorias = [...new Set(productos.map((p) => p.categoria).filter(Boolean))].sort();
+    const empresa = await obtenerEmpresa.ejecutar();
+
+    const html = await new Promise((resolve, reject) => {
+      res.render('inventario/lista', {
+        title: 'Reporte de Inventario',
+        productos,
+        metricas: { totalProductos, totalBajoStock, valorTotalStock },
+        categorias,
+        filtros: { categoria, stockBajo, buscar },
+        filtroStockBajo: stockBajo === '1',
+        empresa,
+        isPrint: true,
+        layout: false
+      }, (err, html) => {
+        if (err) reject(err);
+        else resolve(html);
+      });
+    });
+
+    await ExportService.toPdf(res, html, 'valorizacion_inventario');
+  } catch (err) {
+    console.error('[exportarPdf]', err.message);
+    res.redirect('/inventario?error=Error+al+exportar+PDF');
+  }
 };
 
 // ── Formulario crear ─────────────────────────────────────────────────────────

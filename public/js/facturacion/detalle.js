@@ -16,7 +16,12 @@
     const id = btnEmitirDte.dataset.id;
     const plugin = btnEmitirDte.dataset.plugin;
 
-    if (!confirm(`¿Confirmar la emisión electrónica de esta factura usando ${plugin}?`)) return;
+    const ok = await CubicaUI.confirm(`¿Confirmar la emisión electrónica de esta factura usando ${plugin}?`, {
+      title: 'Emisión Legal DTE',
+      confirmText: 'Emitir Factura',
+      isDanger: false
+    });
+    if (!ok) return;
 
     btnEmitirDte.disabled = true;
     const originalContent = btnEmitirDte.innerHTML;
@@ -30,14 +35,14 @@
       const result = await response.json();
 
       if (result.success) {
-        alert(result.message || 'DTE emitido exitosamente.');
-        window.location.reload();
+        CubicaUI.toast(result.message || 'DTE emitido exitosamente.', 'success');
+        setTimeout(() => window.location.reload(), 1500);
       } else {
-        alert(`Error: ${result.error}`);
+        CubicaUI.alert(`Error: ${result.error}`, 'Error de Emisión');
       }
     } catch (err) {
       console.error(err);
-      alert('Error de red al intentar emitir el DTE.');
+      CubicaUI.alert('Error de red al intentar emitir el DTE.', 'Error de Conexión');
     } finally {
       btnEmitirDte.disabled = false;
       btnEmitirDte.innerHTML = originalContent;

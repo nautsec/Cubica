@@ -5,590 +5,175 @@
     </div>
 
     <nav class="sidebar__nav">
-        <% const t=locals.title ?? '' ; const activeSection=locals.activeSection ?? null; const
-            activeSubsection=locals.activeSubsection ?? null; const enDashboard=activeSection ?
-            activeSection==='dashboard' : t==='Dashboard' ; const enClientes=activeSection ? activeSection==='clientes'
-            : (t.includes('Cliente') && !t.includes('Cotizaci')); const enCotizaciones=activeSection ?
-            activeSection==='cotizaciones' : t.includes('Cotizaci'); const enFacturacion=activeSection ?
-            activeSection==='facturacion' : ((t.includes('Factur') || t.includes('Cobrar')) && !t.includes('Boleta'));
-            const enBoletas=activeSection ? activeSection==='boletas' : t.includes('Boleta'); const
-            enProveedores=activeSection ? activeSection==='proveedores' : t.includes('Proveedor'); const
-            enOrdenesCompra=activeSection ? activeSection==='ordenes-compra' : (t.includes('Orden') ||
-            t.includes('Compra')); const enGastos=activeSection ? activeSection==='gastos' : (t.includes('Gasto') ||
-            t.includes('RCV')); const enInventario=activeSection ? activeSection==='inventario' :
-            (t.includes('Inventario') || t.includes('Producto')); const enProyectos=activeSection ?
-            activeSection==='proyectos' : (t.includes('Proyecto') || t.includes('Tarea')); const
-            enEmpleados=activeSection ? activeSection==='rrhh' : ((t.includes('Empleado') || t.includes('RRHH') ||
-            t.includes('empleado')) && !t.includes('Asistencia') && !t.includes('Liquidaci') && !t.includes('Nómina') &&
-            !t.includes('AFP') && !t.includes('Isapre')); const enAsistencia=activeSection ?
-            activeSection==='rrhh-asistencia' : t.includes('Asistencia'); const enNomina=activeSection ?
-            activeSection==='rrhh-liquidaciones' : (t.includes('Liquidaci') || t.includes('Nómina')); const
-            enConfigRRHH=activeSection ? activeSection==='rrhh-config' : (t.includes('AFP') || t.includes('Isapre'));
-            const enContabilidad=activeSection ? activeSection==='contabilidad' : ((t.includes('Contabilidad') ||
-            t.includes('Cuenta') || t.includes('Balance') || t.includes('Libro')) && !t.includes('Asiento') &&
-            !t.includes('Activo')); const enBanco=activeSection ? activeSection==='banco' : t.includes('Banco'); const
-            enAsientos=activeSection ? activeSection==='contabilidad-asientos' : t.includes('Asiento'); const
-            enActivosFijos=activeSection ? activeSection==='contabilidad-activos-fijos' : t.includes('Activo'); const
-            enUsuarios=activeSection ? activeSection==='usuarios' : t==='Usuarios' ; const enPlantillas=activeSection ?
-            activeSection==='admin-plantillas' : t.includes('Plantilla'); const enEmpresa=activeSection ?
-            activeSection==='admin-empresa' : (t.includes('Administra') || t.includes('Empresa') ||
-            t.includes('Configuración'));
-
-            // Lógica de visibilidad dinámica basada en permisos
+        <% 
             const userPerms = locals.usuario?.permisos || [];
             const isSuper = locals.usuario?.esSuperAdmin || false;
-
             const puedeVer = (perm) => isSuper || userPerms.includes(perm);
+
+            const section = locals.activeSection || '';
             
-            // Atajos de visibilidad para secciones (módulos)
-            const verVentas = puedeVer('ventas:ver');
-            const verCompras = puedeVer('compras:ver');
-            const verInventario = puedeVer('inventario:ver');
-            const verRRHH = puedeVer('rrhh:empleados') || puedeVer('rrhh:asistencia');
-            const verFinanzas = puedeVer('contabilidad:ver') || puedeVer('banco:ver');
-            const verAdmin = puedeVer('admin:configuracion') || isSuper;
-            %>
+            const isVentasOpen = ['clientes', 'cotizaciones', 'facturacion', 'boletas'].includes(section);
+            const isComprasOpen = ['proveedores', 'ordenes-compra', 'gastos'].includes(section);
+            const isOperacionesOpen = ['inventario', 'proyectos'].includes(section);
+            const isRRHHOpen = ['rrhh', 'rrhh-asistencia', 'rrhh-liquidaciones', 'rrhh-config'].includes(section);
+            const isFinanzasOpen = ['banco', 'contabilidad', 'contabilidad-asientos', 'contabilidad-activos-fijos'].includes(section);
+            const isSistemaOpen = ['usuarios', 'admin-roles', 'admin-empresa', 'admin-configuracion', 'admin-plantillas', 'documentos', 'integraciones'].includes(section);
+        %>
 
-            <p class="sidebar__section-label">Principal</p>
+        <a href="/dashboard" class="sidebar__link <%= section === 'dashboard' ? 'sidebar__link--active' : '' %>">
+            <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" />
+                <rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" />
+            </svg>
+            <span>Dashboard</span>
+        </a>
 
-            <a href="/dashboard" class="sidebar__link <%= enDashboard ? 'sidebar__link--active' : '' %>">
+        <% if (puedeVer('ventas:ver')) { %>
+        <details class="sidebar__dropdown" <%= isVentasOpen ? 'open' : '' %>>
+            <summary class="sidebar__link sidebar__link--parent <%= isVentasOpen ? 'sidebar__link--active' : '' %>">
                 <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <rect x="3" y="3" width="7" height="7" />
-                    <rect x="14" y="3" width="7" height="7" />
-                    <rect x="3" y="14" width="7" height="7" />
-                    <rect x="14" y="14" width="7" height="7" />
+                    <path d="M20 7h-9m3 3H5m3 3h10m-3 3H5M19 4a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2h14z"/>
                 </svg>
-                Dashboard
-            </a>
+                <span>Ventas</span>
+                <svg class="sidebar__dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </summary>
+            <div class="sidebar__submenu">
+                <a href="/clientes" class="sidebar__sublink <%= section === 'clientes' ? 'sidebar__sublink--active' : '' %>">Clientes</a>
+                <a href="/clientes/cotizaciones" class="sidebar__sublink <%= section === 'cotizaciones' ? 'sidebar__sublink--active' : '' %>">Cotizaciones</a>
+                <a href="/facturacion" class="sidebar__sublink <%= section === 'facturacion' ? 'sidebar__sublink--active' : '' %>">Facturación</a>
+                <a href="/boletas" class="sidebar__sublink <%= section === 'boletas' ? 'sidebar__sublink--active' : '' %>">Boletas</a>
+            </div>
+        </details>
+        <% } %>
 
-            <% if (puedeVer('clientes') || puedeVer('facturacion') || puedeVer('boletas')) { %>
-                <p class="sidebar__section-label">Ventas</p>
+        <% if (puedeVer('compras:ver')) { %>
+        <details class="sidebar__dropdown" <%= isComprasOpen ? 'open' : '' %>>
+            <summary class="sidebar__link sidebar__link--parent <%= isComprasOpen ? 'sidebar__link--active' : '' %>">
+                <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/>
+                </svg>
+                <span>Compras</span>
+                <svg class="sidebar__dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </summary>
+            <div class="sidebar__submenu">
+                <a href="/proveedores" class="sidebar__sublink <%= section === 'proveedores' ? 'sidebar__sublink--active' : '' %>">Proveedores</a>
+                <a href="/ordenes-compra" class="sidebar__sublink <%= section === 'ordenes-compra' ? 'sidebar__sublink--active' : '' %>">Órdenes de Compra</a>
+                <a href="/gastos" class="sidebar__sublink <%= section === 'gastos' ? 'sidebar__sublink--active' : '' %>">Gastos / RCV</a>
+            </div>
+        </details>
+        <% } %>
+
+        <% if (puedeVer('inventario:ver') || puedeVer('proyectos:ver')) { %>
+        <details class="sidebar__dropdown" <%= isOperacionesOpen ? 'open' : '' %>>
+            <summary class="sidebar__link sidebar__link--parent <%= isOperacionesOpen ? 'sidebar__link--active' : '' %>">
+                <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                </svg>
+                <span>Operaciones</span>
+                <svg class="sidebar__dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </summary>
+            <div class="sidebar__submenu">
+                <% if (puedeVer('inventario:ver')) { %>
+                    <a href="/inventario" class="sidebar__sublink <%= section === 'inventario' ? 'sidebar__sublink--active' : '' %>">Inventario</a>
                 <% } %>
+                <% if (puedeVer('proyectos:ver')) { %>
+                    <a href="/proyectos" class="sidebar__sublink <%= section === 'proyectos' ? 'sidebar__sublink--active' : '' %>">Proyectos</a>
+                <% } %>
+            </div>
+        </details>
+        <% } %>
 
-                    <% if (puedeVer('clientes')) { %>
-                        <a href="/clientes" class="sidebar__link <%= enClientes ? 'sidebar__link--active' : '' %>">
-                            <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
-                                <circle cx="9" cy="7" r="4" />
-                                <path d="M23 21v-2a4 4 0 00-3-3.87" />
-                                <path d="M16 3.13a4 4 0 010 7.75" />
-                            </svg>
-                            Clientes
-                        </a>
-                        <% } %>
+        <% if (puedeVer('rrhh:empleados')) { %>
+        <details class="sidebar__dropdown" <%= isRRHHOpen ? 'open' : '' %>>
+            <summary class="sidebar__link sidebar__link--parent <%= isRRHHOpen ? 'sidebar__link--active' : '' %>">
+                <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                </svg>
+                <span>RRHH</span>
+                <svg class="sidebar__dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </summary>
+            <div class="sidebar__submenu">
+                <a href="/rrhh" class="sidebar__sublink <%= section === 'rrhh' ? 'sidebar__sublink--active' : '' %>">Empleados</a>
+                <a href="/rrhh/asistencia" class="sidebar__sublink <%= section === 'rrhh-asistencia' ? 'sidebar__sublink--active' : '' %>">Asistencia</a>
+                <a href="/rrhh/liquidaciones" class="sidebar__sublink <%= section === 'rrhh-liquidaciones' ? 'sidebar__sublink--active' : '' %>">Nómina</a>
+                <% if (puedeVer('rrhh:configuracion')) { %>
+                    <a href="/rrhh/admin/afp" class="sidebar__sublink <%= section === 'rrhh-config' ? 'sidebar__sublink--active' : '' %>">Config. Previsión</a>
+                <% } %>
+            </div>
+        </details>
+        <% } %>
 
-                            <% if (puedeVer('clientes')) { %>
-                                <a href="/clientes/cotizaciones"
-                                    class="sidebar__link <%= enCotizaciones ? 'sidebar__link--active' : '' %>">
-                                    <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                        stroke-width="2">
-                                        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
-                                        <polyline points="14 2 14 8 20 8" />
-                                        <line x1="16" y1="13" x2="8" y2="13" />
-                                        <line x1="16" y1="17" x2="8" y2="17" />
-                                    </svg>
-                                    Cotizaciones
-                                </a>
-                                <% } %>
+        <% if (puedeVer('contabilidad:ver')) { %>
+        <details class="sidebar__dropdown" <%= isFinanzasOpen ? 'open' : '' %>>
+            <summary class="sidebar__link sidebar__link--parent <%= isFinanzasOpen ? 'sidebar__link--active' : '' %>">
+                <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+                </svg>
+                <span>Finanzas</span>
+                <svg class="sidebar__dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </summary>
+            <div class="sidebar__submenu">
+                <a href="/banco" class="sidebar__sublink <%= section === 'banco' ? 'sidebar__sublink--active' : '' %>">Banco / Cartola</a>
+                <a href="/contabilidad/cuentas" class="sidebar__sublink <%= section === 'contabilidad' ? 'sidebar__sublink--active' : '' %>">Plan de Cuentas</a>
+                <a href="/contabilidad/libro-diario" class="sidebar__sublink <%= section === 'contabilidad-asientos' ? 'sidebar__sublink--active' : '' %>">Libro Diario</a>
+                <a href="/contabilidad/activos-fijos" class="sidebar__sublink <%= section === 'contabilidad-activos-fijos' ? 'sidebar__sublink--active' : '' %>">Activos Fijos</a>
+                <a href="/contabilidad/cierre" class="sidebar__sublink">Cierre Ejercicio</a>
+            </div>
+        </details>
+        <% } %>
 
-                                    <% if (puedeVer('facturacion')) { %>
-                                        <a href="/facturacion"
-                                            class="sidebar__link <%= enFacturacion ? 'sidebar__link--active' : '' %>">
-                                            <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none"
-                                                stroke="currentColor" stroke-width="2">
-                                                <rect x="2" y="5" width="20" height="14" rx="2" />
-                                                <line x1="2" y1="10" x2="22" y2="10" />
-                                                <line x1="6" y1="15" x2="10" y2="15" />
-                                                <line x1="14" y1="15" x2="18" y2="15" />
-                                            </svg>
-                                            Facturación
-                                        </a>
-                                        <% } %>
-
-                                            <% if (puedeVer('boletas')) { %>
-                                                <a href="/boletas"
-                                                    class="sidebar__link <%= enBoletas ? 'sidebar__link--active' : '' %>">
-                                                    <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none"
-                                                        stroke="currentColor" stroke-width="2">
-                                                        <path
-                                                            d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
-                                                        <polyline points="14 2 14 8 20 8" />
-                                                        <line x1="16" y1="13" x2="8" y2="13" />
-                                                        <line x1="12" y1="17" x2="8" y2="17" />
-                                                    </svg>
-                                                    Boletas
-                                                </a>
-                                                <% } %>
-
-                                                    <% if (puedeVer('gastos')) { %>
-                                                        <p class="sidebar__section-label">Compras y Gastos</p>
-                                                        <a href="/proveedores"
-                                                            class="sidebar__link <%= enProveedores ? 'sidebar__link--active' : '' %>">
-                                                            <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none"
-                                                                stroke="currentColor" stroke-width="2">
-                                                                <path
-                                                                    d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
-                                                                <polyline points="9 22 9 12 15 12 15 22" />
-                                                            </svg>
-                                                            Proveedores
-                                                        </a>
-
-                                                        <a href="/ordenes-compra"
-                                                            class="sidebar__link <%= enOrdenesCompra ? 'sidebar__link--active' : '' %>">
-                                                            <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none"
-                                                                stroke="currentColor" stroke-width="2">
-                                                                <path
-                                                                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2" />
-                                                                <rect x="9" y="3" width="6" height="4" rx="1" />
-                                                                <path d="M9 12h6M9 16h4" />
-                                                            </svg>
-                                                            Órdenes de Compra
-                                                        </a>
-
-                                                        <a href="/gastos"
-                                                            class="sidebar__link <%= enGastos ? 'sidebar__link--active' : '' %>">
-                                                            <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none"
-                                                                stroke="currentColor" stroke-width="2">
-                                                                <path
-                                                                    d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
-                                                                <line x1="3" y1="6" x2="21" y2="6" />
-                                                                <path d="M16 10a4 4 0 01-8 0" />
-                                                            </svg>
-                                                            Gastos
-                                                        </a>
-                                                        <% } %>
-
-                                                            <% if (puedeVer('inventario') || puedeVer('proyectos')) { %>
-                                                                <p class="sidebar__section-label">Operaciones</p>
-                                                                <% } %>
-
-                                                                    <% if (puedeVer('inventario')) { %>
-                                                                        <a href="/inventario"
-                                                                            class="sidebar__link <%= enInventario ? 'sidebar__link--active' : '' %>">
-                                                                            <svg class="sidebar__icon"
-                                                                                viewBox="0 0 24 24" fill="none"
-                                                                                stroke="currentColor" stroke-width="2">
-                                                                                <path
-                                                                                    d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
-                                                                                <line x1="3" y1="6" x2="21" y2="6" />
-                                                                                <path d="M16 10a4 4 0 01-8 0" />
-                                                                                <line x1="12" y1="14" x2="12" y2="18" />
-                                                                                <line x1="10" y1="16" x2="14" y2="16" />
-                                                                            </svg>
-                                                                            Inventario
-                                                                        </a>
-                                                                        <% } %>
-
-                                                                            <% if (puedeVer('proyectos')) { %>
-                                                                                <a href="/proyectos"
-                                                                                    class="sidebar__link <%= enProyectos ? 'sidebar__link--active' : '' %>">
-                                                                                    <svg class="sidebar__icon"
-                                                                                        viewBox="0 0 24 24" fill="none"
-                                                                                        stroke="currentColor"
-                                                                                        stroke-width="2">
-                                                                                        <rect x="3" y="3" width="18"
-                                                                                            height="4" rx="1" />
-                                                                                        <path d="M3 11h11M3 17h7" />
-                                                                                        <circle cx="19" cy="17" r="3" />
-                                                                                        <path d="M17.5 17l1 1 2-2" />
-                                                                                    </svg>
-                                                                                    Proyectos
-                                                                                </a>
-                                                                                <% } %>
-
-                                                                                    <% if (puedeVer('rrhh')) { %>
-                                                                                        <p
-                                                                                            class="sidebar__section-label">
-                                                                                            Recursos Humanos</p>
-                                                                                        <a href="/rrhh"
-                                                                                            class="sidebar__link <%= enEmpleados ? 'sidebar__link--active' : '' %>">
-                                                                                            <svg class="sidebar__icon"
-                                                                                                viewBox="0 0 24 24"
-                                                                                                fill="none"
-                                                                                                stroke="currentColor"
-                                                                                                stroke-width="2">
-                                                                                                <path
-                                                                                                    d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
-                                                                                                <circle cx="9" cy="7"
-                                                                                                    r="4" />
-                                                                                                <path
-                                                                                                    d="M23 21v-2a4 4 0 00-3-3.87" />
-                                                                                                <path
-                                                                                                    d="M16 3.13a4 4 0 010 7.75" />
-                                                                                            </svg>
-                                                                                            Empleados
-                                                                                        </a>
-
-                                                                                        <a href="/rrhh/asistencia"
-                                                                                            class="sidebar__link <%= enAsistencia ? 'sidebar__link--active' : '' %>">
-                                                                                            <svg class="sidebar__icon"
-                                                                                                viewBox="0 0 24 24"
-                                                                                                fill="none"
-                                                                                                stroke="currentColor"
-                                                                                                stroke-width="2">
-                                                                                                <rect x="3" y="4"
-                                                                                                    width="18"
-                                                                                                    height="18" rx="2"
-                                                                                                    ry="2" />
-                                                                                                <line x1="16" y1="2"
-                                                                                                    x2="16" y2="6" />
-                                                                                                <line x1="8" y1="2"
-                                                                                                    x2="8" y2="6" />
-                                                                                                <line x1="3" y1="10"
-                                                                                                    x2="21" y2="10" />
-                                                                                                <path
-                                                                                                    d="M9 16l2 2 4-4" />
-                                                                                            </svg>
-                                                                                            Asistencia
-                                                                                        </a>
-
-                                                                                        <a href="/rrhh/liquidaciones"
-                                                                                            class="sidebar__link <%= enNomina ? 'sidebar__link--active' : '' %>">
-                                                                                            <svg class="sidebar__icon"
-                                                                                                viewBox="0 0 24 24"
-                                                                                                fill="none"
-                                                                                                stroke="currentColor"
-                                                                                                stroke-width="2">
-                                                                                                <rect x="2" y="7"
-                                                                                                    width="20"
-                                                                                                    height="14"
-                                                                                                    rx="2" />
-                                                                                                <path
-                                                                                                    d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2" />
-                                                                                                <line x1="12" y1="12"
-                                                                                                    x2="12" y2="16" />
-                                                                                                <line x1="10" y1="14"
-                                                                                                    x2="14" y2="14" />
-                                                                                            </svg>
-                                                                                            Nómina
-                                                                                        </a>
-
-                                                                                        <% if
-                                                                                            (locals.usuario?.rol==='administracion'
-                                                                                            ) { %>
-                                                                                            <details
-                                                                                                class="sidebar__dropdown"
-                                                                                                <%=enConfigRRHH ? 'open'
-                                                                                                : '' %>>
-                                                                                                <summary
-                                                                                                    class="sidebar__link <%= enConfigRRHH ? 'sidebar__link--active' : '' %>">
-                                                                                                    <svg class="sidebar__icon"
-                                                                                                        viewBox="0 0 24 24"
-                                                                                                        fill="none"
-                                                                                                        stroke="currentColor"
-                                                                                                        stroke-width="2">
-                                                                                                        <circle cx="12"
-                                                                                                            cy="12"
-                                                                                                            r="3" />
-                                                                                                        <path
-                                                                                                            d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" />
-                                                                                                    </svg>
-                                                                                                    Configuración
-                                                                                                    <svg class="sidebar__dropdown-icon"
-                                                                                                        viewBox="0 0 24 24"
-                                                                                                        fill="none"
-                                                                                                        stroke="currentColor"
-                                                                                                        stroke-width="2"
-                                                                                                        width="16"
-                                                                                                        height="16">
-                                                                                                        <polyline
-                                                                                                            points="6 9 12 15 18 9" />
-                                                                                                    </svg>
-                                                                                                </summary>
-                                                                                                <div
-                                                                                                    class="sidebar__submenu">
-                                                                                                    <a href="/rrhh/admin/afp"
-                                                                                                        class="sidebar__sublink <%= activeSubsection === 'afp' || (!activeSubsection && t.includes('AFP')) ? 'sidebar__sublink--active' : '' %>">
-                                                                                                        AFP
-                                                                                                    </a>
-                                                                                                    <a href="/rrhh/admin/isapres"
-                                                                                                        class="sidebar__sublink <%= activeSubsection === 'isapres' || (!activeSubsection && t.includes('Isapre')) ? 'sidebar__sublink--active' : '' %>">
-                                                                                                        Isapres
-                                                                                                    </a>
-                                                                                                </div>
-                                                                                            </details>
-                                                                                            <% } %>
-                                                                                                <% } %>
-
-                                                                                                    <% if
-                                                                                                        (puedeVer('contabilidad')
-                                                                                                        ||
-                                                                                                        puedeVer('banco'))
-                                                                                                        { %>
-                                                                                                        <p
-                                                                                                            class="sidebar__section-label">
-                                                                                                            Finanzas</p>
-                                                                                                        <% } %>
-
-                                                                                                            <% if
-                                                                                                                (puedeVer('banco'))
-                                                                                                                { %>
-                                                                                                                <a href="/banco"
-                                                                                                                    class="sidebar__link <%= enBanco ? 'sidebar__link--active' : '' %>">
-                                                                                                                    <svg class="sidebar__icon"
-                                                                                                                        viewBox="0 0 24 24"
-                                                                                                                        fill="none"
-                                                                                                                        stroke="currentColor"
-                                                                                                                        stroke-width="2">
-                                                                                                                        <rect
-                                                                                                                            x="3"
-                                                                                                                            y="9"
-                                                                                                                            width="18"
-                                                                                                                            height="12"
-                                                                                                                            rx="2" />
-                                                                                                                        <path
-                                                                                                                            d="M3 9l9-7 9 7" />
-                                                                                                                        <line
-                                                                                                                            x1="12"
-                                                                                                                            y1="9"
-                                                                                                                            x2="12"
-                                                                                                                            y2="21" />
-                                                                                                                        <line
-                                                                                                                            x1="7"
-                                                                                                                            y1="14"
-                                                                                                                            x2="7"
-                                                                                                                            y2="17" />
-                                                                                                                        <line
-                                                                                                                            x1="17"
-                                                                                                                            y1="14"
-                                                                                                                            x2="17"
-                                                                                                                            y2="17" />
-                                                                                                                    </svg>
-                                                                                                                    Banco
-                                                                                                                </a>
-                                                                                                                <% } %>
-
-                                                                                                                    <% if
-                                                                                                                        (puedeVer('contabilidad'))
-                                                                                                                        {
-                                                                                                                        %>
-                                                                                                                        <a href="/contabilidad"
-                                                                                                                            class="sidebar__link <%= enContabilidad ? 'sidebar__link--active' : '' %>">
-                                                                                                                            <svg class="sidebar__icon"
-                                                                                                                                viewBox="0 0 24 24"
-                                                                                                                                fill="none"
-                                                                                                                                stroke="currentColor"
-                                                                                                                                stroke-width="2">
-                                                                                                                                <path
-                                                                                                                                    d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" />
-                                                                                                                            </svg>
-                                                                                                                            Contabilidad
-                                                                                                                        </a>
-
-                                                                                                                        <a href="/contabilidad/libro-diario"
-                                                                                                                            class="sidebar__link <%= enAsientos ? 'sidebar__link--active' : '' %>">
-                                                                                                                            <svg class="sidebar__icon"
-                                                                                                                                viewBox="0 0 24 24"
-                                                                                                                                fill="none"
-                                                                                                                                stroke="currentColor"
-                                                                                                                                stroke-width="2">
-                                                                                                                                <path
-                                                                                                                                    d="M4 19.5A2.5 2.5 0 016.5 17H20" />
-                                                                                                                                <path
-                                                                                                                                    d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" />
-                                                                                                                                <line
-                                                                                                                                    x1="10"
-                                                                                                                                    y1="9"
-                                                                                                                                    x2="16"
-                                                                                                                                    y2="9" />
-                                                                                                                                <line
-                                                                                                                                    x1="10"
-                                                                                                                                    y1="13"
-                                                                                                                                    x2="16"
-                                                                                                                                    y2="13" />
-                                                                                                                            </svg>
-                                                                                                                            Asientos
-                                                                                                                            Contables
-                                                                                                                        </a>
-
-                                                                                                                        <a href="/contabilidad/activos-fijos"
-                                                                                                                            class="sidebar__link <%= enActivosFijos ? 'sidebar__link--active' : '' %>">
-                                                                                                                            <svg class="sidebar__icon"
-                                                                                                                                viewBox="0 0 24 24"
-                                                                                                                                fill="none"
-                                                                                                                                stroke="currentColor"
-                                                                                                                                stroke-width="2">
-                                                                                                                                <rect
-                                                                                                                                    x="2"
-                                                                                                                                    y="3"
-                                                                                                                                    width="20"
-                                                                                                                                    height="14"
-                                                                                                                                    rx="2" />
-                                                                                                                                <path
-                                                                                                                                    d="M8 21h8M12 17v4" />
-                                                                                                                            </svg>
-                                                                                                                            Activos
-                                                                                                                            Fijos
-                                                                                                                        </a>
-
-                                                                                                                        <a href="/contabilidad/cierre"
-                                                                                                                            class="sidebar__link <%= t === 'Cierre de Ejercicio' ? 'sidebar__link--active' : '' %>">
-                                                                                                                            <svg class="sidebar__icon"
-                                                                                                                                viewBox="0 0 24 24"
-                                                                                                                                fill="none"
-                                                                                                                                stroke="currentColor"
-                                                                                                                                stroke-width="2">
-                                                                                                                                <path
-                                                                                                                                    d="M12 15V3m0 12l-4-4m4 4l4-4M2 17l.621 2.485A2 2 0 004.561 21h14.878a2 2 0 001.94-1.515L22 17" />
-                                                                                                                            </svg>
-                                                                                                                            Cierre de Ejercicio
-                                                                                                                        </a>
-                                                                                                                        <% }
-                                                                                                                            %>
-
-                                                                                                                            <% if
-                                                                                                                                (locals.usuario?.rol==='administracion'
-                                                                                                                                )
-                                                                                                                                {
-                                                                                                                                %>
-                                                                                                                                <p
-                                                                                                                                    class="sidebar__section-label">
-                                                                                                                                    Configuración
-                                                                                                                                </p>
-
-                                                                                                                                <% if (puedeVer('admin:usuarios')) { %>
-                                                                                                                                <a href="/admin/usuarios"
-                                                                                                                                    class="sidebar__link <%= activeSection === 'usuarios' ? 'sidebar__link--active' : '' %>">
-                                                                                                                                    <svg class="sidebar__icon"
-                                                                                                                                        viewBox="0 0 24 24"
-                                                                                                                                        fill="none"
-                                                                                                                                        stroke="currentColor"
-                                                                                                                                        stroke-width="2">
-                                                                                                                                        <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
-                                                                                                                                        <circle cx="9" cy="7" r="4" />
-                                                                                                                                        <path d="M23 21v-2a4 4 0 00-3-3.87" />
-                                                                                                                                        <path d="M16 3.13a4 4 0 010 7.75" />
-                                                                                                                                    </svg>
-                                                                                                                                    Usuarios
-                                                                                                                                </a>
-
-                                                                                                                                <a href="/admin/roles"
-                                                                                                                                    class="sidebar__link <%= activeSection === 'admin-roles' ? 'sidebar__link--active' : '' %>">
-                                                                                                                                    <svg class="sidebar__icon"
-                                                                                                                                        viewBox="0 0 24 24"
-                                                                                                                                        fill="none"
-                                                                                                                                        stroke="currentColor"
-                                                                                                                                        stroke-width="2">
-                                                                                                                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                                                                                                                                        <path d="M7 11V7a5 5 0 0110 0v4" />
-                                                                                                                                    </svg>
-                                                                                                                                    Roles y Permisos
-                                                                                                                                </a>
-                                                                                                                                <% } %>
-
-                                                                                                                                <a href="/admin/empresa" class="sidebar__link <%= enEmpresa ? 'sidebar__link--active' : '' %>">
-                                                                                                                                    <svg class="sidebar__icon"
-                                                                                                                                        viewBox="0 0 24 24"
-                                                                                                                                        fill="none"
-                                                                                                                                        stroke="currentColor"
-                                                                                                                                        stroke-width="2">
-                                                                                                                                        <path d="M3 21h18M3 7V5a2 2 0 012-2h14a2 2 0 012 2v2M5 7h14M5 7v10a2 2 0 002 2h10a2 2 0 002-2V7" />
-                                                                                                                                    </svg>
-                                                                                                                                    Empresa
-                                                                                                                                </a>
-
-                                                                                                                                <a href="/admin/configuracion" class="sidebar__link <%= locals.activeSection === 'admin-configuracion' ? 'sidebar__link--active' : '' %>">
-                                                                                                                                    <svg class="sidebar__icon"
-                                                                                                                                        viewBox="0 0 24 24"
-                                                                                                                                        fill="none"
-                                                                                                                                        stroke="currentColor"
-                                                                                                                                        stroke-width="2">
-                                                                                                                                        <circle cx="12" cy="12" r="3" />
-                                                                                                                                        <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" />
-                                                                                                                                    </svg>
-                                                                                                                                    Configuración Global
-                                                                                                                                </a>
-
-                                                                                                                                <a href="/admin/plantillas"                                                                                                                                    class="sidebar__link <%= enPlantillas ? 'sidebar__link--active' : '' %>">
-                                                                                                                                    <svg class="sidebar__icon"
-                                                                                                                                        viewBox="0 0 24 24"
-                                                                                                                                        fill="none"
-                                                                                                                                        stroke="currentColor"
-                                                                                                                                        stroke-width="2">
-                                                                                                                                        <path
-                                                                                                                                            d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
-                                                                                                                                        <polyline
-                                                                                                                                            points="14 2 14 8 20 8" />
-                                                                                                                                        <line
-                                                                                                                                            x1="8"
-                                                                                                                                            y1="13"
-                                                                                                                                            x2="16"
-                                                                                                                                            y2="13" />
-                                                                                                                                        <line
-                                                                                                                                            x1="8"
-                                                                                                                                            y1="17"
-                                                                                                                                            x2="12"
-                                                                                                                                            y2="17" />
-                                                                                                                                    </svg>
-                                                                                                                                    Plantillas
-                                                                                                                                </a>
-
-                                                                                                                                <% if
-                                                                                                                                    (puedeVer('documentos'))
-                                                                                                                                    {
-                                                                                                                                    %>
-                                                                                                                                    <a href="/documentos"
-                                                                                                                                        class="sidebar__link <%= activeSection === 'documentos' ? 'sidebar__link--active' : '' %>">
-                                                                                                                                        <svg class="sidebar__icon"
-                                                                                                                                            viewBox="0 0 24 24"
-                                                                                                                                            fill="none"
-                                                                                                                                            stroke="currentColor"
-                                                                                                                                            stroke-width="2">
-                                                                                                                                            <path
-                                                                                                                                                d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
-                                                                                                                                            <polyline
-                                                                                                                                                points="14 2 14 8 20 8" />
-                                                                                                                                            <line
-                                                                                                                                                x1="16"
-                                                                                                                                                y1="13"
-                                                                                                                                                x2="8"
-                                                                                                                                                y2="13" />
-                                                                                                                                            <line
-                                                                                                                                                x1="16"
-                                                                                                                                                y1="17"
-                                                                                                                                                x2="8"
-                                                                                                                                                y2="17" />
-                                                                                                                                            <polyline
-                                                                                                                                                points="10 9 9 9 8 9" />
-                                                                                                                                        </svg>
-                                                                                                                                        Documentos
-                                                                                                                                    </a>
-                                                                                                                                    <% }
-                                                                                                                                        %>
-
-                                                                                                                                        <a href="/integraciones"
-                                                                                                                                            class="sidebar__link <%= activeSection === 'integraciones' ? 'sidebar__link--active' : '' %>">
-                                                                                                                                            <svg class="sidebar__icon"
-                                                                                                                                                viewBox="0 0 24 24"
-                                                                                                                                                fill="none"
-                                                                                                                                                stroke="currentColor"
-                                                                                                                                                stroke-width="2">
-                                                                                                                                                <path
-                                                                                                                                                    d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71" />
-                                                                                                                                                <path
-                                                                                                                                                    d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71" />
-                                                                                                                                            </svg>
-                                                                                                                                            Integraciones
-                                                                                                                                            API
-                                                                                                                                        </a>
-                                                                                                                                        <% }
-                                                                                                                                            %>
+        <% if (isSuper || puedeVer('admin:configuracion')) { %>
+        <details class="sidebar__dropdown" <%= isSistemaOpen ? 'open' : '' %>>
+            <summary class="sidebar__link sidebar__link--parent <%= isSistemaOpen ? 'sidebar__link--active' : '' %>">
+                <svg class="sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+                </svg>
+                <span>Sistema</span>
+                <svg class="sidebar__dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </summary>
+            <div class="sidebar__submenu">
+                <% if (puedeVer('admin:usuarios')) { %>
+                    <a href="/admin/usuarios" class="sidebar__sublink <%= section === 'usuarios' ? 'sidebar__sublink--active' : '' %>">Usuarios</a>
+                    <a href="/admin/roles" class="sidebar__sublink <%= section === 'admin-roles' ? 'sidebar__sublink--active' : '' %>">Roles y Permisos</a>
+                <% } %>
+                <a href="/admin/empresa" class="sidebar__sublink <%= section === 'admin-empresa' ? 'sidebar__sublink--active' : '' %>">Empresa</a>
+                <a href="/admin/configuracion" class="sidebar__sublink <%= section === 'admin-configuracion' ? 'sidebar__sublink--active' : '' %>">Configuración</a>
+                <a href="/admin/plantillas" class="sidebar__sublink <%= section === 'admin-plantillas' ? 'sidebar__sublink--active' : '' %>">Plantillas</a>
+                <a href="/documentos" class="sidebar__sublink <%= section === 'documentos' ? 'sidebar__sublink--active' : '' %>">Documentos</a>
+                <a href="/integraciones" class="sidebar__sublink <%= section === 'integraciones' ? 'sidebar__sublink--active' : '' %>">API</a>
+            </div>
+        </details>
+        <% } %>
     </nav>
 
     <div class="sidebar__footer">
         <div class="sidebar__user">
-            <div class="sidebar__avatar">
+            <a href="/usuarios/perfil" class="sidebar__avatar">
                 <%= locals.usuario?.nombre?.charAt(0)?.toUpperCase() ?? 'U' %>
-            </div>
+            </a>
             <div class="sidebar__user-info">
-                <p class="sidebar__user-name">
-                    <%= locals.usuario?.nombre ?? 'Usuario' %>
-                </p>
-                <p class="sidebar__user-role">
-                    <%= locals.usuario?.rol ?? '' %>
-                </p>
+                <p class="sidebar__user-name"><%= locals.usuario?.nombre ?? 'Usuario' %></p>
+                <p class="sidebar__user-role"><%= isSuper ? 'Súper Admin' : 'Acceso Granular' %></p>
             </div>
+            <form action="/logout" method="POST" style="margin-left: auto;">
+                <button type="submit" class="btn-icon" title="Salir" style="color: var(--color-danger);">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                        <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                </button>
+            </form>
         </div>
     </div>
 </aside>

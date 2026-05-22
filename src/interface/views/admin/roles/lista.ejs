@@ -1,0 +1,77 @@
+<%- include('../../partials/head', { extraCss: ['/css/admin.css'] }) %>
+
+<body class="app">
+    <%- include('../../partials/sidebar') %>
+    <div class="app__main">
+        <%- include('../../partials/topbar') %>
+        <main class="app__content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-header__title">Gestión de Roles</h1>
+                    <span class="page-header__subtitle">Definición de perfiles de acceso y permisos (RBAC)</span>
+                </div>
+                <div class="page-header__actions">
+                    <a href="/admin/roles/nuevo" class="btn btn--primary">
+                        <i class="fas fa-plus"></i> Nuevo Rol
+                    </a>
+                </div>
+            </div>
+
+            <div class="table-card">
+                <div class="table-card__toolbar">
+                    <div class="toolbar__actions">
+                        <span class="table-card__count">
+                            <%= roles.length %> rol<%= roles.length !== 1 ? 'es' : '' %>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th class="data-table__th">Nombre del Rol</th>
+                                <th class="data-table__th">Descripción</th>
+                                <th class="data-table__th">Usuarios</th>
+                                <th class="data-table__th">Tipo</th>
+                                <th class="data-table__th data-table__th--actions">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% roles.forEach(function(r) { %>
+                                <tr>
+                                    <td class="data-table__td">
+                                        <strong><%= r.nombre %></strong>
+                                    </td>
+                                    <td class="data-table__td">
+                                        <%= r.descripcion || '—' %>
+                                    </td>
+                                    <td class="data-table__td">
+                                        <span class="badge badge--gray"><%= r.userCount %></span>
+                                    </td>
+                                    <td class="data-table__td">
+                                        <% if (r.esSistema) { %>
+                                            <span class="badge badge--blue"><i class="fas fa-lock"></i> Sistema</span>
+                                        <% } else { %>
+                                            <span class="badge badge--teal">Personalizado</span>
+                                        <% } %>
+                                    </td>
+                                    <td class="data-table__td data-table__td--actions">
+                                        <a href="/admin/roles/<%= r.id %>/editar" class="btn btn--sm btn--ghost" title="Editar Permisos">Editar</a>
+                                        <a href="/admin/roles/<%= r.id %>/clonar" class="btn btn--sm btn--ghost" title="Crear copia de este rol">Clonar</a>
+                                        <% if (!r.esSistema) { %>
+                                            <form action="/admin/roles/<%= r.id %>/eliminar" method="POST" style="display:inline" onsubmit="return confirm('¿Eliminar este rol?')">
+                                                <button type="submit" class="btn btn--sm btn--ghost btn--danger">Eliminar</button>
+                                            </form>
+                                        <% } %>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

@@ -5,6 +5,8 @@ import {
   listaLiquidacionesGlobal, listaLiquidacionesEmpleado,
   formularioGenerarLiquidacion, generarLiquidacionPost,
   detalleLiquidacion, cambiarEstadoLiquidacionPost, imprimirLiquidacion,
+  exportarEmpleadosExcel, exportarEmpleadosPdf,
+  exportarLiquidacionesExcel, exportarLiquidacionesPdf,
 } from './RrhhController.js';
 import {
   listaAfps, formularioCrearAfp, crearAfpPost, formularioEditarAfp, actualizarAfpPost,
@@ -16,6 +18,8 @@ const router = Router();
 
 // ── Empleados ────────────────────────────────────────────────────────────────
 router.get('/', requirePermission('rrhh:empleados'), lista);
+router.get('/exportar/excel', requirePermission('rrhh:empleados'), exportarEmpleadosExcel);
+router.get('/exportar/pdf', requirePermission('rrhh:empleados'), exportarEmpleadosPdf);
 router.get('/nuevo', requirePermission('rrhh:empleados'), formularioCrear);
 router.post('/nuevo', requirePermission('rrhh:empleados'), crear);
 
@@ -24,6 +28,8 @@ router.get('/asistencia', requirePermission('rrhh:asistencia'), listaAsistenciaG
 
 // ── Liquidaciones globales (deben ir antes de /:id) ─────────────────────────
 router.get('/liquidaciones', requirePermission('rrhh:liquidaciones'), listaLiquidacionesGlobal);
+router.get('/liquidaciones/exportar/excel', requirePermission('rrhh:liquidaciones'), exportarLiquidacionesExcel);
+router.get('/liquidaciones/exportar/pdf', requirePermission('rrhh:liquidaciones'), exportarLiquidacionesPdf);
 router.get('/liquidaciones/:liquidacionId', requirePermission('rrhh:liquidaciones'), detalleLiquidacion);
 router.get('/liquidaciones/:liquidacionId/imprimir', requirePermission('rrhh:liquidaciones'), imprimirLiquidacion);
 router.post('/liquidaciones/:liquidacionId/estado', requirePermission('rrhh:pagar'), cambiarEstadoLiquidacionPost);

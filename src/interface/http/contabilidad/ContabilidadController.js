@@ -20,12 +20,16 @@ import { SequelizeAsientoRepository } from '../../../infrastructure/repositories
 import { SequelizeFacturaRepository } from '../../../infrastructure/repositories/SequelizeFacturaRepository.js';
 import { SequelizeGastoRepository } from '../../../infrastructure/repositories/SequelizeGastoRepository.js';
 import { SequelizeActivoFijoRepository } from '../../../infrastructure/repositories/SequelizeActivoFijoRepository.js';
+import { SequelizeEmpresaRepository } from '../../../infrastructure/repositories/SequelizeEmpresaRepository.js';
+import { ObtenerEmpresa } from '../../../application/admin/ObtenerEmpresa.js';
+import { ExportService } from '../../../infrastructure/services/ExportService.js';
 
 const cuentaRepo = new SequelizeCuentaRepository();
 const asientoRepo = new SequelizeAsientoRepository();
 const facturaRepo = new SequelizeFacturaRepository();
 const gastoRepo = new SequelizeGastoRepository();
 const activoRepo = new SequelizeActivoFijoRepository();
+const empresaRepo = new SequelizeEmpresaRepository();
 
 const listarCuentas = new ListarCuentas(cuentaRepo);
 const crearCuenta = new CrearCuenta(cuentaRepo);
@@ -44,6 +48,7 @@ const listarActivosFijos = new ListarActivosFijos(activoRepo);
 const obtenerActivoFijo = new ObtenerActivoFijo(activoRepo);
 const registrarDepreciacion = new RegistrarDepreciacion(activoRepo);
 const cerrarEjercicioFiscal = new CerrarEjercicioFiscal(asientoRepo, cuentaRepo);
+const obtenerEmpresa = new ObtenerEmpresa(empresaRepo);
 
 const EXTRA_CSS = ['/css/contabilidad.css'];
 
@@ -144,6 +149,71 @@ export const libroDiario = async (req, res) => {
   });
 };
 
+export const exportarLibroDiarioExcel = async (req, res) => {
+  const { mes, anio, estado } = req.query;
+  const mesActual = mes ? parseInt(mes) : new Date().getMonth() + 1;
+  const anioActual = anio ? parseInt(anio) : new Date().getFullYear();
+
+  const asientos = await listarAsientos.ejecutar({ 
+    mes: mesActual, 
+    anio: anioActual, 
+    estado 
+  });
+
+  const data = {
+    asientos,
+    filtros: { mes: mesActual, anio: anioActual, estado },
+    fechaExport: new Date().toLocaleDateString('es-CL')
+  };
+
+  await ExportService.toExcel(res, data, 'libro-diario', `libro_diario_${mesActual}_${anioActual}`);
+};
+
+export const exportarLibroDiarioPdf = async (req, res) => {
+  const { mes, anio, estado } = req.query;
+  const mesActual = mes ? parseInt(mes) : new Date().getMonth() + 1;
+  const anioActual = anio ? parseInt(anio) : new Date().getFullYear();
+
+  const asientos = await listarAsientos.ejecutar({ 
+    mes: mesActual, 
+    anio: anioActual, 
+    estado 
+  });
+
+  const totales = asientos.reduce((acc, a) => {
+    acc.debe += a.totalDebe;
+    acc.haber += a.totalHaber;
+    return acc;
+  }, { debe: 0, haber: 0 });
+
+  const resumen = {
+    total: asientos.length,
+    confirmados: asientos.filter(a => a.estado === 'confirmado').length,
+    borradores: asientos.filter(a => a.estado === 'borrador').length,
+    totalDebe: totales.debe,
+    totalHaber: totales.haber
+  };
+
+  const empresa = await obtenerEmpresa.ejecutar();
+
+  const html = await new Promise((resolve, reject) => {
+    res.render('contabilidad/libro-diario', {
+      title: 'Libro Diario',
+      asientos,
+      resumen,
+      empresa,
+      filtros: { mes: mesActual, anio: anioActual, estado: estado ?? '' },
+      isPrint: true,
+      layout: false
+    }, (err, html) => {
+      if (err) reject(err);
+      else resolve(html);
+    });
+  });
+
+  await ExportService.toPdf(res, html, `libro_diario_${mesActual}_${anioActual}`);
+};
+
 export const formularioCrearAsiento = async (_req, res) => {
   const cuentas = await listarCuentas.ejecutar({ soloDetalle: true });
   const hoy = new Date().toISOString().slice(0, 10);
@@ -234,6 +304,35 @@ export const balanceComprobacion = async (_req, res) => {
     extraCss: EXTRA_CSS,
     balance,
   });
+};
+
+export const exportarBalanceExcel = async (_req, res) => {
+  const balance = await obtenerBalanceComprobacion.ejecutar();
+  const data = {
+    balance,
+    fechaExport: new Date().toLocaleDateString('es-CL')
+  };
+  await ExportService.toExcel(res, data, 'balance', `balance_comprobacion`);
+};
+
+export const exportarBalancePdf = async (_req, res) => {
+  const balance = await obtenerBalanceComprobacion.ejecutar();
+  const empresa = await obtenerEmpresa.ejecutar();
+
+  const html = await new Promise((resolve, reject) => {
+    res.render('contabilidad/balance-comprobacion', {
+      title: 'Balance de Comprobación',
+      balance,
+      empresa,
+      isPrint: true,
+      layout: false
+    }, (err, html) => {
+      if (err) reject(err);
+      else resolve(html);
+    });
+  });
+
+  await ExportService.toPdf(res, html, `balance_comprobacion`);
 };
 
 // ── Seed Plan de Cuentas SII ─────────────────────────────────────────────────

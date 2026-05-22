@@ -4,10 +4,14 @@ import {
   formularioCrearCuenta,
   crearCuentaHandler,
   libroDiario,
+  exportarLibroDiarioExcel,
+  exportarLibroDiarioPdf,
   formularioCrearAsiento,
   crearAsientoHandler,
   libroMayor,
   balanceComprobacion,
+  exportarBalanceExcel,
+  exportarBalancePdf,
   seedHandler,
   estadoResultados,
   balanceGeneral,
@@ -34,6 +38,8 @@ router.post('/cuentas', requirePermission('contabilidad:asientos'), crearCuentaH
 
 // Libro Diario
 router.get('/libro-diario', requirePermission('contabilidad:ver'), libroDiario);
+router.get('/libro-diario/exportar/excel', requirePermission('contabilidad:ver'), exportarLibroDiarioExcel);
+router.get('/libro-diario/exportar/pdf', requirePermission('contabilidad:ver'), exportarLibroDiarioPdf);
 router.get('/asientos/nuevo', requirePermission('contabilidad:asientos'), formularioCrearAsiento);
 router.post('/asientos', requirePermission('contabilidad:asientos'), crearAsientoHandler);
 
@@ -42,6 +48,8 @@ router.get('/libro-mayor', requirePermission('contabilidad:ver'), libroMayor);
 
 // Balances y Reportes
 router.get('/balance', requirePermission('contabilidad:ver'), balanceComprobacion);
+router.get('/balance/exportar/excel', requirePermission('contabilidad:ver'), exportarBalanceExcel);
+router.get('/balance/exportar/pdf', requirePermission('contabilidad:ver'), exportarBalancePdf);
 router.get('/estado-resultados', requirePermission('contabilidad:ver'), estadoResultados);
 router.get('/balance-general', requirePermission('contabilidad:ver'), balanceGeneral);
 router.get('/cuentas-por-cobrar', requirePermission('contabilidad:ver'), cuentasPorCobrar);

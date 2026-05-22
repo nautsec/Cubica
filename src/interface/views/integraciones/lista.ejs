@@ -9,10 +9,50 @@
                         <div class="page-header">
                             <div>
                                 <h1 class="page-header__title">Integraciones API</h1>
-                                <span class="page-header__subtitle">Gestiona accesos externos a la API de Cúbica
-                                    ERP</span>
+                                <span class="page-header__subtitle">Gestión de accesos externos para desarrolladores</span>
+                            </div>
+                            <div class="page-header__actions">
+                                <button class="btn btn--primary" id="btnNuevaIntegracion">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                                        <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+                                    </svg>
+                                    Nueva Integración
+                                </button>
                             </div>
                         </div>
+
+                        <% if (resumen) { %>
+                        <!-- Métricas del Periodo -->
+                        <div class="metrics-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); margin-bottom: var(--space-5);">
+                            <div class="metric-card metric-card--blue">
+                                <div class="metric-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                                </div>
+                                <div class="metric-card__info">
+                                    <p class="metric-card__label">Integraciones Activas</p>
+                                    <p class="metric-card__value"><%= resumen.activas %></p>
+                                </div>
+                            </div>
+                            <div class="metric-card metric-card--green">
+                                <div class="metric-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                                </div>
+                                <div class="metric-card__info">
+                                    <p class="metric-card__label">Permisos Asignados</p>
+                                    <p class="metric-card__value"><%= resumen.totalPermisos %></p>
+                                </div>
+                            </div>
+                            <div class="metric-card metric-card--orange">
+                                <div class="metric-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+                                </div>
+                                <div class="metric-card__info">
+                                    <p class="metric-card__label">Accesos Revocados</p>
+                                    <p class="metric-card__value"><%= resumen.revocadas %></p>
+                                </div>
+                            </div>
+                        </div>
+                        <% } %>
 
                         <% if (exito) { %>
                             <div class="alert alert--success">

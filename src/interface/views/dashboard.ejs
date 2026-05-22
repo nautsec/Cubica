@@ -8,123 +8,110 @@
 
                         <div class="page-header">
                             <div>
-                                <h1 class="page-header__title">Dashboard</h1>
-                                <span class="page-header__subtitle">Resumen general de operaciones y finanzas</span>
+                                <h1 class="page-header__title">Resumen Ejecutivo</h1>
+                                <span class="page-header__subtitle">Estado general de la compañía al día de hoy</span>
                             </div>
                         </div>
 
-                        <!-- Métricas principales -->
-                        <div class="metrics-grid">
-                            <div class="metric-card metric-card--blue">
-                                <div class="metric-card__icon">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
-                                        <polyline points="14 2 14 8 20 8" />
-                                    </svg>
-                                </div>
-                                <div>
-                                    <p class="metric-card__label">Facturas este mes</p>
-                                    <p class="metric-card__value"><%= metrics.facturasMes %></p>
-                                </div>
-                            </div>
-
-                            <div class="metric-card metric-card--green">
-                                <div class="metric-card__icon">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <line x1="12" y1="1" x2="12" y2="23" />
-                                        <path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
-                                    </svg>
-                                </div>
-                                <div>
-                                    <p class="metric-card__label">Monto cobrado</p>
-                                    <p class="metric-card__value"><%= formatCurrency(metrics.montoCobrado) %></p>
-                                </div>
-                            </div>
-
-                            <div class="metric-card metric-card--yellow">
-                                <div class="metric-card__icon">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <circle cx="12" cy="12" r="10" />
-                                        <polyline points="12 6 12 12 16 14" />
-                                    </svg>
-                                </div>
-                                <div>
-                                    <p class="metric-card__label">Pendientes de cobro</p>
-                                    <p class="metric-card__value"><%= metrics.pendientes %></p>
-                                </div>
-                            </div>
-
-                            <div class="metric-card metric-card--red">
-                                <div class="metric-card__icon">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <circle cx="12" cy="12" r="10" />
-                                        <line x1="12" y1="8" x2="12" y2="12" />
-                                        <line x1="12" y1="16" x2="12.01" y2="16" />
-                                    </svg>
-                                </div>
-                                <div>
-                                    <p class="metric-card__label">Facturas vencidas</p>
-                                    <p class="metric-card__value"><%= metrics.vencidas %></p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Accesos rápidos -->
+                        <!-- Sección: Salud Financiera (Mes Actual) -->
                         <div class="section">
-                            <h2 class="section__title">Accesos rápidos</h2>
-                            <div class="quick-actions">
-                                <a href="/facturacion/nueva" class="quick-action">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <circle cx="12" cy="12" r="10" />
-                                        <line x1="12" y1="8" x2="12" y2="16" />
-                                        <line x1="8" y1="12" x2="16" y2="12" />
-                                    </svg>
-                                    Nueva Factura
-                                </a>
-                                <a href="/facturacion" class="quick-action">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <line x1="8" y1="6" x2="21" y2="6" />
-                                        <line x1="8" y1="12" x2="21" y2="12" />
-                                        <line x1="8" y1="18" x2="21" y2="18" />
-                                        <line x1="3" y1="6" x2="3.01" y2="6" />
-                                        <line x1="3" y1="12" x2="3.01" y2="12" />
-                                        <line x1="3" y1="18" x2="3.01" y2="18" />
-                                    </svg>
-                                    Ver todas las facturas
-                                </a>
-                            </div>
-                        </div>
-
-                        <!-- Proyección de Flujo de Caja (90 días) -->
-                        <div class="section" style="margin-top: var(--space-6);">
-                            <h2 class="section__title">Proyección de Flujo (90 días)</h2>
+                            <h2 class="section__title">Salud Financiera (Mes Actual)</h2>
                             <div class="metrics-grid">
                                 <div class="metric-card metric-card--green">
                                     <div class="metric-card__icon">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
-                                        </svg>
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
                                     </div>
-                                    <div>
-                                        <p class="metric-card__label">Ingresos esperados</p>
-                                        <p class="metric-card__value"><%= formatCurrency(metrics.proyeccion.ingresos) %></p>
+                                    <div class="metric-card__info">
+                                        <p class="metric-card__label">Ingresos Percibidos</p>
+                                        <p class="metric-card__value"><%= formatCurrency(metrics.financiero.ingresosMes) %></p>
+                                    </div>
+                                </div>
+
+                                <div class="metric-card metric-card--orange">
+                                    <div class="metric-card__icon">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+                                    </div>
+                                    <div class="metric-card__info">
+                                        <p class="metric-card__label">Gastos Registrados</p>
+                                        <p class="metric-card__value"><%= formatCurrency(metrics.financiero.egresosMes) %></p>
+                                    </div>
+                                </div>
+
+                                <div class="metric-card <%= (metrics.financiero.ingresosMes - metrics.financiero.egresosMes) >= 0 ? 'metric-card--blue' : 'metric-card--red' %>">
+                                    <div class="metric-card__icon">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>
+                                    </div>
+                                    <div class="metric-card__info">
+                                        <p class="metric-card__label">Resultado Operativo</p>
+                                        <p class="metric-card__value"><%= formatCurrency(metrics.financiero.ingresosMes - metrics.financiero.egresosMes) %></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sección: Control de Riesgos y Cobranza -->
+                        <div class="section" style="margin-top: var(--space-6);">
+                            <h2 class="section__title">Cuentas por Cobrar y Riesgos</h2>
+                            <div class="metrics-grid">
+                                <div class="metric-card metric-card--yellow">
+                                    <div class="metric-card__icon">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                                    </div>
+                                    <div class="metric-card__info">
+                                        <p class="metric-card__label">Total por Cobrar</p>
+                                        <p class="metric-card__value"><%= formatCurrency(metrics.financiero.pendientesCobro) %></p>
                                     </div>
                                 </div>
                                 <div class="metric-card metric-card--red">
                                     <div class="metric-card__icon">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <polyline points="23 18 13.5 8 8.5 13 1 6" />
-                                        </svg>
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                                     </div>
-                                    <div>
-                                        <p class="metric-card__label">Egresos esperados</p>
-                                        <p class="metric-card__value"><%= formatCurrency(metrics.proyeccion.egresos) %></p>
+                                    <div class="metric-card__info">
+                                        <p class="metric-card__label">Facturas Vencidas</p>
+                                        <p class="metric-card__value"><%= metrics.counts.facturasVencidas %> <small style="font-size: 0.8rem; font-weight: normal; opacity: 0.7;">docs</small></p>
                                     </div>
                                 </div>
-                                <div class="metric-card <%= metrics.proyeccion.saldoProyectado >= 0 ? 'metric-card--blue' : 'metric-card--red' %>">
-                                    <div>
-                                        <p class="metric-card__label">Saldo proyectado</p>
-                                        <p class="metric-card__value"><%= formatCurrency(metrics.proyeccion.saldoProyectado) %></p>
+                                <div class="metric-card metric-card--orange">
+                                    <div class="metric-card__icon">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4m0 4h.01"/></svg>
+                                    </div>
+                                    <div class="metric-card__info">
+                                        <p class="metric-card__label">Bajo Stock Crítico</p>
+                                        <p class="metric-card__value"><%= metrics.operativo.bajoStock %> <small style="font-size: 0.8rem; font-weight: normal; opacity: 0.7;">items</small></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sección: Estado de Operaciones -->
+                        <div class="section" style="margin-top: var(--space-6);">
+                            <h2 class="section__title">Estado de Operaciones</h2>
+                            <div class="metrics-grid">
+                                <div class="metric-card metric-card--blue">
+                                    <div class="metric-card__icon">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                                    </div>
+                                    <div class="metric-card__info">
+                                        <p class="metric-card__label">Proyectos en Ejecución</p>
+                                        <p class="metric-card__value"><%= metrics.operativo.proyectosActivos %></p>
+                                    </div>
+                                </div>
+                                <div class="metric-card metric-card--green">
+                                    <div class="metric-card__icon">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                    </div>
+                                    <div class="metric-card__info">
+                                        <p class="metric-card__label">Colaboradores Activos</p>
+                                        <p class="metric-card__value"><%= metrics.operativo.colaboradoresActivos %></p>
+                                    </div>
+                                </div>
+                                <div class="metric-card metric-card--purple">
+                                    <div class="metric-card__icon">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+                                    </div>
+                                    <div class="metric-card__info">
+                                        <p class="metric-card__label">Proyección Flujo (90d)</p>
+                                        <p class="metric-card__value"><%= formatCurrency(metrics.financiero.proyeccion.saldoProyectado) %></p>
                                     </div>
                                 </div>
                             </div>

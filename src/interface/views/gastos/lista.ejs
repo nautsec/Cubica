@@ -1,9 +1,13 @@
 <%- include('../partials/head') %>
 
-    <body class="app">
-        <%- include('../partials/sidebar') %>
+    <body class="app <%= locals.isPrint ? 'app--print' : '' %>">
+        <% if (!locals.isPrint) { %>
+            <%- include('../partials/sidebar') %>
+        <% } %>
             <div class="app__main">
-                <%- include('../partials/topbar') %>
+                <% if (!locals.isPrint) { %>
+                    <%- include('../partials/topbar') %>
+                <% } %>
                     <main class="app__content">
 
                         <div class="page-header">
@@ -11,7 +15,20 @@
                                 <h1 class="page-header__title">Gastos</h1>
                                 <span class="page-header__subtitle">Compras y documentos recibidos</span>
                             </div>
+                            <% if (!locals.isPrint) { %>
                             <div class="page-header__actions">
+                                <div class="dropdown">
+                                    <button class="btn btn--ghost dropdown-toggle">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                                        </svg>
+                                        Exportar
+                                    </button>
+                                    <div class="dropdown-menu">
+                                        <a href="/gastos/exportar/excel?<%= new URLSearchParams(filtros).toString() %>" class="dropdown-item">Excel (.xlsx)</a>
+                                        <a href="/gastos/exportar/pdf?<%= new URLSearchParams(filtros).toString() %>" class="dropdown-item" target="_blank">PDF (.pdf)</a>
+                                    </div>
+                                </div>
                                 <% if (pluginActivo) { %>
                                     <button class="btn btn--ghost" id="btnSincronizar" data-plugin="<%= pluginNombre %>">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
@@ -36,6 +53,7 @@
                                 </a>
                                 <% } %>
                             </div>
+                            <% } %>
                         </div>
 
                         <!-- Métricas del Periodo -->
@@ -182,15 +200,6 @@
             </div>
 
     <script type="module" src="/js/gastos/lista.js" defer></script>
-    <script type="module">
-        document.querySelectorAll('.btn-eliminar').forEach(btn => {
-            btn?.addEventListener('click', () => {
-                if (confirm('¿Eliminar este gasto?')) {
-                    btn.closest('form').submit();
-                }
-            });
-        });
-    </script>
     </body>
 
     </html>

@@ -2,21 +2,30 @@ import { IIntegracionRepository } from '../../domain/integraciones/IIntegracionR
 import { Integracion } from '../../domain/integraciones/Integracion.js';
 import IntegracionModel from '../database/models/IntegracionModel.js';
 
-const toEntity = (m) => new Integracion({
-  id: m.id,
-  nombre: m.nombre,
-  descripcion: m.descripcion,
-  apiKey: m.apiKey,
-  permisos: m.permisos ?? [],
-  activo: m.activo,
-  creadoPor: m.creadoPor,
-  creadoEn: m.creado_en,
-  ultimoUso: m.ultimoUso,
-});
+const toEntity = (m) => {
+  const entity = new Integracion({
+    id: m.id,
+    nombre: m.nombre,
+    descripcion: m.descripcion,
+    apiKey: m.apiKey,
+    permisos: m.permisos ?? [],
+    activo: m.activo,
+    creadoPor: m.creadoPor,
+    creadoEn: m.creado_en,
+    ultimoUso: m.ultimoUso,
+  });
+  if (m.creador) {
+    entity.creadorNombre = m.creador.nombre;
+  }
+  return entity;
+};
 
 export class SequelizeIntegracionRepository extends IIntegracionRepository {
   async listar() {
-    const rows = await IntegracionModel.findAll({ order: [['creado_en', 'DESC']] });
+    const rows = await IntegracionModel.findAll({ 
+      include: [{ model: (await import('../database/models/UsuarioModel.js')).default, as: 'creador', attributes: ['nombre'] }],
+      order: [['creado_en', 'DESC']] 
+    });
     return rows.map(toEntity);
   }
 

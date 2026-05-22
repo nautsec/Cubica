@@ -9,13 +9,17 @@ import {
   registrarMovimientoAction,
   eliminar,
   formularioEmitirGuia,
-  emitirGuia
+  emitirGuia,
+  exportarExcel,
+  exportarPdf
 } from './InventarioController.js';
 import { requirePermission } from '../middleware/authMiddleware.js';
 
 const inventarioRouter = Router();
 
 inventarioRouter.get('/', requirePermission('inventario:ver'), lista);
+inventarioRouter.get('/exportar/excel', requirePermission('inventario:ver'), exportarExcel);
+inventarioRouter.get('/exportar/pdf', requirePermission('inventario:ver'), exportarPdf);
 inventarioRouter.get('/nuevo', requirePermission('inventario:gestionar'), formularioCrear);
 inventarioRouter.post('/nuevo', requirePermission('inventario:gestionar'), crear);
 inventarioRouter.get('/:id', requirePermission('inventario:ver'), detalle);

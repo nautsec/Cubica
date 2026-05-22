@@ -111,6 +111,12 @@ app.use(async (req, res, next) => {
       minimumFractionDigits: 0,
     }).format(value || 0);
   };
+  res.locals.formatDate = (date) => {
+    if (!date) return '—';
+    // Manejar fechas ISO o objetos Date
+    const d = typeof date === 'string' && !date.includes('T') ? new Date(date + 'T12:00:00') : new Date(date);
+    return d.toLocaleDateString('es-CL');
+  };
   const { activeSection, activeSubsection } = resolveActiveNavigation(req.path);
   res.locals.activeSection = activeSection;
   res.locals.activeSubsection = activeSubsection;

@@ -22,6 +22,7 @@ import { SequelizeDocumentoRepository } from '../../../infrastructure/repositori
 import { ListarAfps } from '../../../application/rrhh/ListarAfps.js';
 import { ListarIsapres } from '../../../application/rrhh/ListarIsapres.js';
 import { PdfGenerator } from '../../../infrastructure/services/PdfGenerator.js';
+import { ExportService } from '../../../infrastructure/services/ExportService.js';
 
 const repo = new SequelizeEmpleadoRepository();
 const asistenciaRepo = new SequelizeAsistenciaRepository();
@@ -401,4 +402,128 @@ export const imprimirLiquidacion = async (req, res) => {
     console.error(err);
     res.status(500).send('Error al generar PDF: ' + err.message);
   }
+};
+
+// ── Exportación Empleados ────────────────────────────────────────────────────
+
+export const exportarEmpleadosExcel = async (req, res) => {
+  const { estado, departamento } = req.query;
+  const empleados = await listarEmpleados.ejecutar({ estado, departamento });
+
+  const data = empleados.map(e => ({
+    RUT: e.rut,
+    Nombre: e.nombre,
+    'Apellido Paterno': e.apellidoPaterno,
+    'Apellido Materno': e.apellidoMaterno || '',
+    Email: e.email,
+    Teléfono: e.telefono || '',
+    Cargo: e.cargo,
+    Departamento: e.departamento,
+    'Fecha Ingreso': e.fechaIngreso,
+    Estado: e.estado,
+    'Sueldo Base': e.sueldoBase
+  }));
+
+  await ExportService.toExcel(res, data, 'empleados', 'empleados');
+};
+
+export const exportarEmpleadosPdf = async (req, res) => {
+  const { estado, departamento } = req.query;
+  const empleados = await listarEmpleados.ejecutar({ estado, departamento });
+
+  const resumen = {
+    total: empleados.length,
+    activos: empleados.filter((e) => e.estado === 'activo').length,
+    licencia: empleados.filter((e) => e.estado === 'licencia').length,
+    inactivos: empleados.filter((e) => e.estado === 'inactivo').length,
+    totalSueldoBase: empleados.filter(e => e.estado === 'activo').reduce((sum, e) => sum + e.sueldoBase, 0)
+  };
+
+  const html = await new Promise((resolve, reject) => {
+    res.render('rrhh/lista', {
+      title: 'Empleados',
+      empleados,
+      resumen,
+      filtros: { estado, departamento },
+      isPrint: true,
+      layout: false
+    }, (err, html) => {
+      if (err) reject(err);
+      else resolve(html);
+    });
+  });
+
+  await ExportService.toPdf(res, html, 'empleados');
+};
+
+// ── Exportación Liquidaciones ────────────────────────────────────────────────
+
+export const exportarLiquidacionesExcel = async (req, res) => {
+  const { mes, anio, estado } = req.query;
+  const mesActual = mes ? parseInt(mes) : new Date().getMonth() + 1;
+  const anioActual = anio ? parseInt(anio) : new Date().getFullYear();
+
+  const liquidaciones = await listarLiquidaciones.ejecutar({ 
+    mes: mesActual,
+    anio: anioActual,
+    estado: estado || null 
+  });
+
+  const data = liquidaciones.map(l => ({
+    Periodo: l.periodo,
+    Empleado: l.empleado?.nombreCompleto || l.empleadoId,
+    RUT: l.empleado?.rut || '-',
+    'Sueldo Base': l.sueldoBase,
+    'Total Haberes': l.totalHaberes,
+    'Total Descuentos': l.totalDescuentos,
+    'Monto Líquido': l.montoLiquido,
+    Estado: l.estado
+  }));
+
+  await ExportService.toExcel(res, data, 'liquidaciones', `liquidaciones_${mesActual}_${anioActual}`);
+};
+
+export const exportarLiquidacionesPdf = async (req, res) => {
+  const { mes, anio, estado } = req.query;
+  const mesActual = mes ? parseInt(mes) : new Date().getMonth() + 1;
+  const anioActual = anio ? parseInt(anio) : new Date().getFullYear();
+
+  const liquidaciones = await listarLiquidaciones.ejecutar({ 
+    mes: mesActual,
+    anio: anioActual,
+    estado: estado || null 
+  });
+
+  const metrics = liquidaciones.reduce((acc, l) => {
+    acc.totalLiquid += l.montoLiquido;
+    acc.totalHaberes += l.totalHaberes;
+    acc.totalDescuentos += l.totalDescuentos;
+    return acc;
+  }, { totalLiquid: 0, totalHaberes: 0, totalDescuentos: 0 });
+
+  const resumen = {
+    total: liquidaciones.length,
+    borrador: liquidaciones.filter(l => l.estado === 'borrador').length,
+    emitida: liquidaciones.filter(l => l.estado === 'emitida').length,
+    pagada: liquidaciones.filter(l => l.estado === 'pagada').length,
+    totalLiquid: metrics.totalLiquid,
+    totalHaberes: metrics.totalHaberes,
+    totalDescuentos: metrics.totalDescuentos
+  };
+
+  const html = await new Promise((resolve, reject) => {
+    res.render('rrhh/liquidaciones/lista', {
+      title: 'Liquidaciones de Sueldo',
+      liquidaciones,
+      resumen,
+      filtros: { mes: mesActual, anio: anioActual, estado },
+      isPrint: true,
+      layout: false
+    }, (err, html) => {
+      if (err) reject(err);
+      else resolve(html);
+    });
+  });
+
+  await ExportService.toPdf(res, html, `liquidaciones_${mesActual}_${anioActual}`);
 };

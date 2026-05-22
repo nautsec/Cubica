@@ -21,10 +21,19 @@ const BREADCRUMB_BASE = [
 // ── Lista ─────────────────────────────────────────────────────────────────────
 export const lista = async (_req, res) => {
   const integraciones = await listarIntegraciones.ejecutar();
+  
+  const resumen = {
+    total: integraciones.length,
+    activas: integraciones.filter(i => i.activo).length,
+    revocadas: integraciones.filter(i => !i.activo).length,
+    totalPermisos: integraciones.reduce((sum, i) => sum + (i.permisos?.length || 0), 0)
+  };
+
   res.render('integraciones/lista', {
     title: 'Integraciones API',
     breadcrumb: BREADCRUMB_BASE,
     integraciones,
+    resumen,
     permisosDisponibles: PERMISOS_API,
     apiKeyGenerada: null,
     errores: [],

@@ -43,7 +43,11 @@
   const btnSincronizar = document.getElementById('btnSincronizar');
   btnSincronizar?.addEventListener('click', async () => {
     const plugin = btnSincronizar.dataset.plugin;
-    if (!confirm(`¿Desea sincronizar los gastos con ${plugin}?`)) return;
+    const ok = await CubicaUI.confirm(`¿Desea sincronizar los gastos con ${plugin}?`, {
+      title: 'Sincronización de Gastos',
+      confirmText: 'Sincronizar Ahora'
+    });
+    if (!ok) return;
 
     btnSincronizar.disabled = true;
     const originalContent = btnSincronizar.innerHTML;
@@ -57,17 +61,31 @@
       const result = await response.json();
 
       if (result.success) {
-        alert(result.message || 'Sincronización completada.');
-        window.location.reload();
+        CubicaUI.toast(result.message || 'Sincronización completada.', 'success');
+        setTimeout(() => window.location.reload(), 1500);
       } else {
-        alert(`Error: ${result.error}`);
+        CubicaUI.alert(`Error: ${result.error}`, 'Falla de Sincronización');
       }
     } catch (err) {
       console.error(err);
-      alert('Error de red al intentar sincronizar.');
+      CubicaUI.alert('Error de red al intentar sincronizar.', 'Error de Conexión');
     } finally {
       btnSincronizar.disabled = false;
       btnSincronizar.innerHTML = originalContent;
     }
+  });
+
+  // Eliminar gasto
+  document.querySelectorAll('.btn-eliminar').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const ok = await CubicaUI.confirm('¿Eliminar este gasto? Esta acción no se puede deshacer.', {
+        title: 'Eliminar Gasto',
+        confirmText: 'Eliminar',
+        isDanger: true
+      });
+      if (ok) {
+        btn.closest('form').submit();
+      }
+    });
   });
 })();

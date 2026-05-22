@@ -1,9 +1,13 @@
 <%- include('../../partials/head') %>
 
-<body class="app">
-    <%- include('../../partials/sidebar') %>
+<body class="app <%= locals.isPrint ? 'app--print' : '' %>">
+    <% if (!locals.isPrint) { %>
+        <%- include('../../partials/sidebar') %>
+    <% } %>
     <div class="app__main">
-        <%- include('../../partials/topbar') %>
+        <% if (!locals.isPrint) { %>
+            <%- include('../../partials/topbar') %>
+        <% } %>
         <main class="app__content">
 
                         <div class="page-header">
@@ -15,13 +19,31 @@
                                     <span class="page-header__subtitle">Gestión de nóminas y pagos mensuales</span>
                                 <% } %>
                             </div>
-                            <% if (locals.empleado && locals.usuario?.permisos?.includes('rrhh:liquidaciones')) { %>
-                                <a href="/rrhh/<%= empleado.id %>/liquidaciones/generar" class="btn btn--primary">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-                                        <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
-                                    </svg>
-                                    Generar liquidación
-                                </a>
+                            <% if (!locals.isPrint) { %>
+                            <div class="page-header__actions">
+                                <% if (!locals.empleado) { %>
+                                <div class="dropdown">
+                                    <button class="btn btn--ghost dropdown-toggle">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                                        </svg>
+                                        Exportar
+                                    </button>
+                                    <div class="dropdown-menu">
+                                        <a href="/rrhh/liquidaciones/exportar/excel?<%= new URLSearchParams(filtros).toString() %>" class="dropdown-item">Excel (.xlsx)</a>
+                                        <a href="/rrhh/liquidaciones/exportar/pdf?<%= new URLSearchParams(filtros).toString() %>" class="dropdown-item" target="_blank">PDF (.pdf)</a>
+                                    </div>
+                                </div>
+                                <% } %>
+                                <% if (locals.empleado && locals.usuario?.permisos?.includes('rrhh:liquidaciones')) { %>
+                                    <a href="/rrhh/<%= empleado.id %>/liquidaciones/generar" class="btn btn--primary">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                                            <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+                                        </svg>
+                                        Generar liquidación
+                                    </a>
+                                <% } %>
+                            </div>
                             <% } %>
                         </div>
 

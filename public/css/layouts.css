@@ -8,6 +8,35 @@
     min-height: 100vh;
 }
 
+/* Estado colapsado del sistema */
+.app--sidebar-collapsed .sidebar {
+    width: 64px;
+}
+
+.app--sidebar-collapsed .app__main {
+    margin-left: 64px;
+}
+
+.app--sidebar-collapsed .sidebar__name,
+.app--sidebar-collapsed .sidebar__section-label,
+.app--sidebar-collapsed .sidebar__user-info,
+.app--sidebar-collapsed .sidebar__dropdown-icon,
+.app--sidebar-collapsed .sidebar__link span {
+    display: none;
+}
+
+.app--sidebar-collapsed .sidebar__link {
+    justify-content: center;
+    padding: var(--space-3) 0;
+    border-left-width: 4px;
+}
+
+.app--sidebar-collapsed .sidebar__icon {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+}
+
 /* ---- Sidebar ---- */
 .sidebar {
     width: var(--sidebar-width);
@@ -20,22 +49,25 @@
     top: 0;
     left: 0;
     bottom: 0;
-    z-index: 100;
+    z-index: 1000;
     overflow-y: auto;
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .sidebar__brand {
     display: flex;
     align-items: center;
     gap: var(--space-3);
-    padding: var(--space-5) var(--space-5);
+    padding: 0 var(--space-5);
     border-bottom: 1px solid rgba(255, 255, 255, .07);
     min-height: var(--topbar-height);
+    overflow: hidden;
 }
 
 .sidebar__logo {
     font-size: 1.3rem;
     color: var(--color-accent);
+    flex-shrink: 0;
 }
 
 .sidebar__name {
@@ -211,10 +243,32 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 var(--space-6);
+    padding: 0 var(--space-5);
     position: sticky;
     top: 0;
-    z-index: 50;
+    z-index: 500;
+}
+
+.topbar__left {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+}
+
+.sidebar-toggle {
+    cursor: pointer;
+    padding: var(--space-2);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s;
+}
+
+.sidebar-toggle:hover {
+    background-color: var(--color-border-light);
+    color: var(--color-primary);
 }
 
 .topbar__breadcrumb {
