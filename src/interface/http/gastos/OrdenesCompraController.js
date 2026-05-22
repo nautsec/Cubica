@@ -41,19 +41,39 @@ const EXTRA_CSS = ['/css/gastos.css'];
 
 // ── Lista ──────────────────────────────────────────────────────────────────────
 export const lista = async (req, res) => {
-  const { estado, proveedorId, proyectoId } = req.query;
+  const { estado, proveedorId, proyectoId, mes, anio } = req.query;
+
+  const mesActual = mes ? parseInt(mes) : new Date().getMonth() + 1;
+  const anioActual = anio ? parseInt(anio) : new Date().getFullYear();
+
   const ordenes = await listarOrdenes.ejecutar({
     estado: estado || undefined,
     proveedorId: proveedorId ? Number(proveedorId) : undefined,
     proyectoId: proyectoId ? Number(proyectoId) : undefined,
+    mes: mesActual,
+    anio: anioActual
   });
+
+  const resumen = {
+    total: ordenes.length,
+    enviadas: ordenes.filter(o => o.estado === 'enviada').length,
+    recibidas: ordenes.filter(o => o.estado === 'recibida').length,
+    totalMonto: ordenes.filter(o => o.estado !== 'anulada').reduce((sum, o) => sum + o.montoTotal, 0)
+  };
 
   res.render('gastos/ordenes-compra/lista', {
     title: 'Órdenes de Compra',
     breadcrumb: [...BREADCRUMB_BASE, { label: 'Listado', href: '/ordenes-compra' }],
     extraCss: EXTRA_CSS,
     ordenes,
-    filtros: { estado, proveedorId, proyectoId },
+    resumen,
+    filtros: { 
+      estado: estado || '', 
+      proveedorId, 
+      proyectoId,
+      mes: mesActual,
+      anio: anioActual
+    },
   });
 };
 

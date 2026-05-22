@@ -36,7 +36,19 @@ export class SequelizeGastoRepository extends IGastoRepository {
     if (filtros.origen) where.origen = filtros.origen;
     if (filtros.estadoRcv) where.estadoRcv = filtros.estadoRcv;
 
-    const rows = await GastoModel.findAll({ where, order: [['fechaEmision', 'DESC']] });
+    // Filtro por Mes y Año (basado en fechaEmision)
+    if (filtros.mes && filtros.anio) {
+      const mes = parseInt(filtros.mes);
+      const anio = parseInt(filtros.anio);
+      const startDate = new Date(anio, mes - 1, 1);
+      const endDate = new Date(anio, mes, 0, 23, 59, 59);
+      where.fechaEmision = { [Op.between]: [startDate, endDate] };
+    }
+
+    const rows = await GastoModel.findAll({ 
+      where, 
+      order: [['fecha_emision', 'DESC'], ['id', 'DESC']] 
+    });
     return rows.map((r) => this.#toEntity(r));
   }
 

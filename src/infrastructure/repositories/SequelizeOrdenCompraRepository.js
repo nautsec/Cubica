@@ -87,13 +87,23 @@ export class SequelizeOrdenCompraRepository extends IOrdenCompraRepository {
     if (filtros.proveedorId) where.proveedorId = filtros.proveedorId;
     if (filtros.proyectoId) where.proyectoId = filtros.proyectoId;
 
+    // Filtro por Mes y Año (basado en fechaEmision)
+    if (filtros.mes && filtros.anio) {
+      const { Op } = (await import('sequelize')).default;
+      const mes = parseInt(filtros.mes);
+      const anio = parseInt(filtros.anio);
+      const startDate = new Date(anio, mes - 1, 1);
+      const endDate = new Date(anio, mes, 0, 23, 59, 59);
+      where.fechaEmision = { [Op.between]: [startDate, endDate] };
+    }
+
     const rows = await OrdenCompraModel.findAll({
       where,
       include: [
         { model: LineaOrdenCompraModel, as: 'lineas' },
         { model: ProveedorModel, as: 'proveedor' },
       ],
-      order: [['createdAt', 'DESC']],
+      order: [['fecha_emision', 'DESC'], ['id', 'DESC']],
     });
     return rows.map((r) => this.#toEntity(r));
   }

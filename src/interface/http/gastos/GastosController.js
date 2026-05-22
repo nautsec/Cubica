@@ -48,8 +48,19 @@ const EXTRA_CSS = ['/css/gastos.css'];
 // ── Lista ──────────────────────────────────────────────────────────────────────
 
 export const lista = async (req, res) => {
-  const { periodo, rutProveedor, categoria, tipoDte, origen } = req.query;
-  const gastos = await listarGastos.ejecutar({ periodo, rutProveedor, categoria, tipoDte: tipoDte ? Number(tipoDte) : undefined, origen });
+  const { mes, anio, rutProveedor, categoria, tipoDte, origen } = req.query;
+  
+  const mesActual = mes ? parseInt(mes) : new Date().getMonth() + 1;
+  const anioActual = anio ? parseInt(anio) : new Date().getFullYear();
+
+  const gastos = await listarGastos.ejecutar({ 
+    mes: mesActual, 
+    anio: anioActual, 
+    rutProveedor, 
+    categoria, 
+    tipoDte: tipoDte ? Number(tipoDte) : undefined, 
+    origen 
+  });
 
   const totales = gastos.reduce(
     (acc, g) => {
@@ -65,7 +76,10 @@ export const lista = async (req, res) => {
     total: gastos.length,
     facturas: gastos.filter(g => g.tipoDte === 33).length,
     boletas: gastos.filter(g => g.tipoDte === 39).length,
-    otros: gastos.filter(g => ![33, 39].includes(g.tipoDte)).length
+    otros: gastos.filter(g => ![33, 39].includes(g.tipoDte)).length,
+    totalNeto: totales.neto,
+    totalIva: totales.iva,
+    totalCompra: totales.total
   };
 
   const plugin = await PluginRegistry.getPlugin(configRepo);
@@ -77,7 +91,14 @@ export const lista = async (req, res) => {
     gastos,
     totales,
     resumen,
-    filtros: { periodo, rutProveedor, categoria, tipoDte, origen },
+    filtros: { 
+      mes: mesActual, 
+      anio: anioActual, 
+      rutProveedor, 
+      categoria, 
+      tipoDte, 
+      origen 
+    },
     filtroTipoDte: tipoDte ?? '',
     pluginActivo: !!plugin,
     pluginNombre: plugin?.getNombre() ?? null,

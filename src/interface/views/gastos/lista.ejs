@@ -20,72 +20,87 @@
                                         Sincronizar con SII
                                     </button>
                                 <% } %>
-                                <a href="/gastos/importar" class="btn btn--ghost">↑ Importar CSV SII</a>
-                                <a href="/gastos/nuevo" class="btn btn--primary">+ Registrar gasto</a>
+                                <a href="/gastos/importar" class="btn btn--ghost">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                                    </svg>
+                                    Importar CSV SII
+                                </a>
+                                <% if (locals.usuario?.permisos?.includes('compras:gestionar')) { %>
+                                <a href="/gastos/nuevo" class="btn btn--primary">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                                        <line x1="12" y1="5" x2="12" y2="19" />
+                                        <line x1="5" y1="12" x2="19" y2="12" />
+                                    </svg>
+                                    Registrar gasto
+                                </a>
+                                <% } %>
                             </div>
                         </div>
 
-                        <!-- Resumen de estados -->
-                        <div class="status-bar">
-                            <a href="/gastos"
-                                class="status-bar__item <%= filtroTipoDte === '' ? 'status-bar__item--active' : '' %>">
-                                Todos <span class="badge">
-                                    <%= resumen.total %>
-                                </span>
-                            </a>
-                            <a href="/gastos?tipoDte=33"
-                                class="status-bar__item <%= filtroTipoDte === '33' ? 'status-bar__item--active' : '' %>">
-                                Facturas (33) <span class="badge badge--blue">
-                                    <%= resumen.facturas %>
-                                </span>
-                            </a>
-                            <a href="/gastos?tipoDte=39"
-                                class="status-bar__item <%= filtroTipoDte === '39' ? 'status-bar__item--active' : '' %>">
-                                Boletas (39) <span class="badge badge--green">
-                                    <%= resumen.boletas %>
-                                </span>
-                            </a>
-                            <a href="/gastos?tipoDte=otros"
-                                class="status-bar__item <%= filtroTipoDte === 'otros' ? 'status-bar__item--active' : '' %>">
-                                Otros <span class="badge">
-                                    <%= resumen.otros %>
-                                </span>
-                            </a>
-                        </div>
-
-                        <!-- Totales del período -->
-                        <div class="metrics-grid">
-                            <div class="metric-card">
-                                <div>
-                                    <p class="metric-card__label">Neto total</p>
-                                    <p class="metric-card__value">$<%= totales.neto.toLocaleString('es-CL', { minimumFractionDigits: 0 }) %></p>
+                        <!-- Métricas del Periodo -->
+                        <div class="metrics-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); margin-bottom: var(--space-5);">
+                            <div class="metric-card metric-card--blue">
+                                <div class="metric-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+                                </div>
+                                <div class="metric-card__info">
+                                    <p class="metric-card__label">Neto Total (<%= filtros.mes %>/<%= filtros.anio %>)</p>
+                                    <p class="metric-card__value"><%= formatCurrency(resumen.totalNeto) %></p>
                                 </div>
                             </div>
-                            <div class="metric-card">
-                                <div>
-                                    <p class="metric-card__label">IVA total (19%)</p>
-                                    <p class="metric-card__value">$<%= totales.iva.toLocaleString('es-CL', { minimumFractionDigits: 0 }) %></p>
+                            <div class="metric-card metric-card--yellow">
+                                <div class="metric-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+                                </div>
+                                <div class="metric-card__info">
+                                    <p class="metric-card__label">IVA Recuperable</p>
+                                    <p class="metric-card__value"><%= formatCurrency(resumen.totalIva) %></p>
                                 </div>
                             </div>
                             <div class="metric-card metric-card--green">
                                 <div class="metric-card__icon">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <line x1="12" y1="1" x2="12" y2="23"></line>
-                                        <path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"></path>
-                                    </svg>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>
                                 </div>
-                                <div>
-                                    <p class="metric-card__label">Total compra</p>
-                                    <p class="metric-card__value">$<%= totales.total.toLocaleString('es-CL', { minimumFractionDigits: 0 }) %></p>
+                                <div class="metric-card__info">
+                                    <p class="metric-card__label">Total Compra</p>
+                                    <p class="metric-card__value"><%= formatCurrency(resumen.totalCompra) %></p>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Tabla de gastos -->
-                        <div class="table-card">
-                            <div class="table-card__toolbar">
-                                <input type="search" id="buscador" class="input input--search"
-                                    placeholder="Buscar por proveedor, RUT, folio…" />
+                        <!-- Barra de filtros -->
+                        <div class="table-card" style="margin-top: 0;">
+                            <div class="table-card__toolbar" style="background: #f8f9fb;">
+                                <form action="/gastos" method="GET" id="formFiltros" style="display: flex; gap: var(--space-3); flex: 1; align-items: center;">
+                                    <div class="form-group" style="margin: 0; min-width: 120px;">
+                                        <select name="mes" class="input input--sm" onchange="this.form.submit()">
+                                            <% ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'].forEach((m, i) => { %>
+                                                <option value="<%= i+1 %>" <%= filtros.mes == (i+1) ? 'selected' : '' %>><%= m %></option>
+                                            <% }) %>
+                                        </select>
+                                    </div>
+                                    <div class="form-group" style="margin: 0; min-width: 100px;">
+                                        <select name="anio" class="input input--sm" onchange="this.form.submit()">
+                                            <% const currentYear = new Date().getFullYear(); for(let y = currentYear; y >= currentYear - 5; y--) { %>
+                                                <option value="<%= y %>" <%= filtros.anio == y ? 'selected' : '' %>><%= y %></option>
+                                            <% } %>
+                                        </select>
+                                    </div>
+                                    <div class="form-group" style="margin: 0; min-width: 140px;">
+                                        <select name="tipoDte" class="input input--sm" onchange="this.form.submit()">
+                                            <option value="" <%= filtros.tipoDte === '' ? 'selected' : '' %>>Todos los tipos</option>
+                                            <option value="33" <%= filtros.tipoDte == '33' ? 'selected' : '' %>>Factura (33)</option>
+                                            <option value="39" <%= filtros.tipoDte == '39' ? 'selected' : '' %>>Boleta (39)</option>
+                                            <option value="61" <%= filtros.tipoDte == '61' ? 'selected' : '' %>>Nota Crédito (61)</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div style="flex: 1;">
+                                        <input type="search" id="buscador" class="input input--sm input--search"
+                                            placeholder="Búsqueda rápida (proveedor, RUT o folio)…" />
+                                    </div>
+                                </form>
                                 <span class="table-card__count">
                                     <%= gastos.length %> registros
                                 </span>
@@ -102,15 +117,14 @@
                                             <th class="data-table__th data-table__th--right">Neto</th>
                                             <th class="data-table__th data-table__th--right">IVA</th>
                                             <th class="data-table__th data-table__th--right">Total</th>
-                                            <th class="data-table__th">Estado</th>
+                                            <th class="data-table__th">Estado RCV</th>
                                             <th class="data-table__th data-table__th--actions">Acciones</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <% if (gastos.length===0) { %>
                                             <tr>
-                                                <td colspan="9" class="data-table__empty">No hay gastos registrados.
-                                                </td>
+                                                <td colspan="9" class="data-table__empty">No se encontraron gastos en este periodo.</td>
                                             </tr>
                                             <% } %>
                                                 <% gastos.forEach(g=> { %>
@@ -119,7 +133,7 @@
                                                             <div class="data-table__main-text"><%= g.nombreProveedor %></div>
                                                             <% if (g.categoria) { %>
                                                                 <div class="data-table__sub-text"><%= g.categoria %></div>
-                                                                <% } %>
+                                                            <% } %>
                                                         </td>
                                                         <td class="data-table__td data-table__td--mono">
                                                             <%= g.rutProveedor %>
@@ -129,20 +143,16 @@
                                                             <div class="data-table__sub-text">DTE <%= g.tipoDte %></div>
                                                         </td>
                                                         <td class="data-table__td">
-                                                            <%= g.fechaEmision ? new Date(g.fechaEmision + 'T00:00:00'
-                                                                ).toLocaleDateString('es-CL') : '—' %>
+                                                            <%= formatDate(g.fechaEmision) %>
                                                         </td>
                                                         <td class="data-table__td data-table__td--right data-table__td--mono">
-                                                            $<%= g.montoNeto.toLocaleString('es-CL', {
-                                                                minimumFractionDigits: 0 }) %>
+                                                            <%= formatCurrency(g.montoNeto) %>
                                                         </td>
                                                         <td class="data-table__td data-table__td--right data-table__td--mono">
-                                                            $<%= g.montoIva.toLocaleString('es-CL', {
-                                                                minimumFractionDigits: 0 }) %>
+                                                            <%= formatCurrency(g.montoIva) %>
                                                         </td>
                                                         <td class="data-table__td data-table__td--right data-table__td--mono">
-                                                            <strong>$<%= g.montoTotal.toLocaleString('es-CL', {
-                                                                    minimumFractionDigits: 0 }) %></strong>
+                                                            <strong><%= formatCurrency(g.montoTotal) %></strong>
                                                         </td>
                                                         <td class="data-table__td">
                                                             <span class="status-badge status-badge--<%= g.estadoRcv === 'REGISTRO' ? 'pagado' : 'pendiente' %>">
@@ -150,14 +160,16 @@
                                                             </span>
                                                         </td>
                                                         <td class="data-table__td data-table__td--actions">
+                                                            <% if (locals.usuario?.permisos?.includes('compras:gestionar')) { %>
                                                             <form action="/gastos/<%= g.id %>/eliminar" method="POST"
                                                                 class="form-inline">
                                                                 <button type="button"
-                                                                    class="btn btn--ghost btn--sm btn-eliminar"
+                                                                    class="btn-icon btn-eliminar"
                                                                     title="Eliminar">
-                                                                    Eliminar
+                                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                                                                 </button>
                                                             </form>
+                                                            <% } %>
                                                         </td>
                                                     </tr>
                                                     <% }) %>
