@@ -41,6 +41,26 @@ export function requireRol(...roles) {
   };
 }
 
+/**
+ * Middleware de autorización por permiso dinámico (RBAC).
+ * Si el usuario es superAdmin, tiene acceso total.
+ */
+export function requirePermission(permissionCode) {
+  return (req, res, next) => {
+    const usuario = res.locals.usuario;
+    if (!usuario) return res.redirect('/login');
+    if (usuario.esSuperAdmin) return next();
+    if (usuario.permisos && usuario.permisos.includes(permissionCode)) {
+      return next();
+    }
+    return res.status(403).render('403', {
+      title: 'Acceso denegado',
+      breadcrumb: [{ label: 'Error', href: '#' }],
+      usuario: res.locals.usuario,
+    });
+  };
+}
+
 function extractBearer(header) {
   if (!header?.startsWith('Bearer ')) return null;
   return header.slice(7);

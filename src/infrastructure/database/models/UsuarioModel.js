@@ -15,6 +15,7 @@ const UsuarioModel = sequelize.define('Usuario', {
     allowNull: false,
     defaultValue: 'operaciones',
   },
+  esSuperAdmin: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false, field: 'es_super_admin' },
   activo: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
   ultimoAcceso: { type: DataTypes.DATE, allowNull: true, field: 'ultimo_acceso' },
 }, {
