@@ -13,17 +13,23 @@ import { SequelizeDocumentoRepository } from '../../../infrastructure/repositori
 import { ListarClientes } from '../../../application/clientes/ListarClientes.js';
 import { DteValidationError } from '../../../domain/facturacion/errors/DteValidationError.js';
 import { PdfGenerator } from '../../../infrastructure/services/PdfGenerator.js';
+import { SincronizarVentas } from '../../../application/facturacion/SincronizarVentas.js';
+import { SequelizeConfiguracionRepository } from '../../../infrastructure/repositories/SequelizeConfiguracionRepository.js';
+import PluginRegistry from '../../../infrastructure/plugins/PluginRegistry.js';
 
 const repo = new SequelizeBoletaRepository();
 const clienteRepo = new SequelizeClienteRepository();
 const plantillaRepo = new SequelizePlantillaRepository();
 const empresaRepo = new SequelizeEmpresaRepository();
+const configRepo = new SequelizeConfiguracionRepository();
+
 const obtenerEmpresa = new ObtenerEmpresa(empresaRepo);
 const guardarDocumento = new GuardarDocumento(new SequelizeDocumentoRepository());
 const listarBoletas = new ListarBoletas(repo);
 const crearBoleta = new CrearBoleta(repo, empresaRepo, clienteRepo);
 const obtenerBoleta = new ObtenerBoleta(repo);
 const listarClientes = new ListarClientes(clienteRepo);
+const sincronizarVentas = new SincronizarVentas(repo);
 
 const BREADCRUMB_BASE = [
   { label: 'Dashboard', href: '/dashboard' },
@@ -81,7 +87,7 @@ export const lista = async (req, res) => {
     });
   } catch (err) {
     console.error('[boletas/lista]', err.message);
-    res.status(500).render('error', { title: 'Error', mensaje: err.message });
+    res.status(500).render('errors/500', { title: 'Error', mensaje: err.message });
   }
 };
 
@@ -325,4 +331,76 @@ export const emitirDte = async (req, res) => {
     console.error('[boletas/emitirDte]', err.message);
     res.status(500).json({ success: false, error: err.message });
   }
+};
+
+// ── Exportación ─────────────────────────────────────────────────────────────
+
+export const exportarExcel = async (req, res) => {
+  const { estado, mes, anio } = req.query;
+  const mesActual = mes ? parseInt(mes) : new Date().getMonth() + 1;
+  const anioActual = anio ? parseInt(anio) : new Date().getFullYear();
+
+  const boletas = await listarBoletas.ejecutar({ estado, mes: mesActual, anio: anioActual });
+  const empresa = await obtenerEmpresa.ejecutar();
+
+  const data = {
+    empresa,
+    periodo: `${mesActual}/${anioActual}`,
+    boletas: boletas.map(b => ({
+      numero: b.numero,
+      cliente: b.clienteNombre,
+      emision: b.fechaEmision,
+      total: b.calcularTotal(),
+      estado: b.estado,
+      folioDte: b.folioDte
+    }))
+  };
+
+  await ExportService.toExcel(res, data, 'boletas', `boletas_${mesActual}_${anioActual}`);
+};
+
+export const exportarPdf = async (req, res) => {
+  const { estado, mes, anio } = req.query;
+  const mesActual = mes ? parseInt(mes) : new Date().getMonth() + 1;
+  const anioActual = anio ? parseInt(anio) : new Date().getFullYear();
+
+  const boletas = await listarBoletas.ejecutar({ estado, mes: mesActual, anio: anioActual });
+  const empresa = await obtenerEmpresa.ejecutar();
+
+  const totalFacturado = boletas
+    .filter(b => b.estado !== 'anulado')
+    .reduce((sum, b) => sum + b.calcularTotal(), 0);
+
+  const resumen = {
+    total: boletas.length,
+    emitidas: boletas.filter((b) => b.estado === 'pagado').length,
+    anuladas: boletas.filter((b) => b.estado === 'anulado').length,
+    totalFacturado
+  };
+
+  const boletasVm = boletas.map((b) => ({
+    ...b,
+    totalFormateado: b.calcularTotal().toLocaleString('es-CL', { minimumFractionDigits: 0 }),
+    esLegal: !!b.folioDte
+  }));
+
+  const html = await new Promise((resolve, reject) => {
+    res.render('boletas/lista', {
+      title: 'Boletas Electrónicas',
+      boletas: boletasVm,
+      resumen,
+      filtros: { estado, mes: mesActual, anio: anioActual },
+      empresa,
+      isPrint: true,
+      layout: false,
+      pluginActivo: false,
+      pluginNombre: null,
+      queryStr: ''
+    }, (err, html) => {
+      if (err) reject(err);
+      else resolve(html);
+    });
+  });
+
+  await ExportService.toPdf(res, html, `boletas_${mesActual}_${anioActual}`);
 };

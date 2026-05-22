@@ -84,7 +84,7 @@ export const lista = async (req, res) => {
       filtroBusqueda: q ?? '',
     });
   } catch (err) {
-    res.status(500).render('error', { title: 'Error', mensaje: err.message, breadcrumb: BREADCRUMB_BASE });
+    res.status(500).render('errors/500', { title: 'Error', mensaje: err.message, breadcrumb: BREADCRUMB_BASE });
   }
 };
 
@@ -156,7 +156,7 @@ export const detalle = async (req, res) => {
       cotizaciones,
     });
   } catch (err) {
-    res.status(500).render('error', { title: 'Error', mensaje: err.message, breadcrumb: BREADCRUMB_BASE });
+    res.status(500).render('errors/500', { title: 'Error', mensaje: err.message, breadcrumb: BREADCRUMB_BASE });
   }
 };
 
@@ -180,7 +180,7 @@ export const formularioEditar = async (req, res) => {
       errores: [],
     });
   } catch (err) {
-    res.status(500).render('error', { title: 'Error', mensaje: err.message, breadcrumb: BREADCRUMB_BASE });
+    res.status(500).render('errors/500', { title: 'Error', mensaje: err.message, breadcrumb: BREADCRUMB_BASE });
   }
 };
 
@@ -241,7 +241,7 @@ export const listaOportunidades = async (req, res) => {
       filtroEtapa: etapa ?? '',
     });
   } catch (err) {
-    res.status(500).render('error', { title: 'Error', mensaje: err.message, breadcrumb: BREADCRUMB_BASE });
+    res.status(500).render('errors/500', { title: 'Error', mensaje: err.message, breadcrumb: BREADCRUMB_BASE });
   }
 };
 
@@ -256,7 +256,7 @@ export const formularioCrearOportunidad = async (req, res) => {
       errores: [],
     });
   } catch (err) {
-    res.status(500).render('error', { title: 'Error', mensaje: err.message, breadcrumb: BREADCRUMB_BASE });
+    res.status(500).render('errors/500', { title: 'Error', mensaje: err.message, breadcrumb: BREADCRUMB_BASE });
   }
 };
 
@@ -313,7 +313,7 @@ export const listaCotizaciones = async (req, res) => {
       filtroEstado: estado ?? '',
     });
   } catch (err) {
-    res.status(500).render('error', { title: 'Error', mensaje: err.message, breadcrumb: BREADCRUMB_BASE });
+    res.status(500).render('errors/500', { title: 'Error', mensaje: err.message, breadcrumb: BREADCRUMB_BASE });
   }
 };
 
@@ -330,7 +330,7 @@ export const formularioCrearCotizacion = async (req, res) => {
       errores: [],
     });
   } catch (err) {
-    res.status(500).render('error', { title: 'Error', mensaje: err.message, breadcrumb: BREADCRUMB_BASE });
+    res.status(500).render('errors/500', { title: 'Error', mensaje: err.message, breadcrumb: BREADCRUMB_BASE });
   }
 };
 
@@ -385,7 +385,7 @@ export const detalleCotizacion = async (req, res) => {
       cliente,
     });
   } catch (err) {
-    res.status(500).render('error', { title: 'Error', mensaje: err.message, breadcrumb: BREADCRUMB_BASE });
+    res.status(500).render('errors/500', { title: 'Error', mensaje: err.message, breadcrumb: BREADCRUMB_BASE });
   }
 };
 

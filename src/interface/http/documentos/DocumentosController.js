@@ -79,7 +79,7 @@ export const lista = async (req, res) => {
     });
   } catch (err) {
     console.error('[documentos/lista]', err.message);
-    res.status(500).render('error', { title: 'Error', mensaje: err.message });
+    res.status(500).render('errors/500', { title: 'Error', mensaje: err.message });
   }
 };
 

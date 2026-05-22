@@ -1,0 +1,21 @@
+<%- include('../partials/head') %>
+
+    <body class="app">
+        <%- include('../partials/sidebar') %>
+            <div class="app__main">
+                <%- include('../partials/topbar') %>
+                    <main class="app__content">
+                        <div class="error-page">
+                            <p class="error-page__code">500</p>
+                            <p class="error-page__message"><%= title || 'Error interno del servidor' %></p>
+                            <p class="error-page__hint"><%= mensaje || 'Ha ocurrido un error inesperado. Por favor, inténtelo de nuevo más tarde.' %></p>
+                            <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+                                <a href="javascript:history.back()" class="btn btn--ghost">Regresar</a>
+                                <a href="/dashboard" class="btn btn--primary">Volver al Dashboard</a>
+                            </div>
+                        </div>
+                    </main>
+            </div>
+    </body>
+
+    </html>

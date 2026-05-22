@@ -306,7 +306,7 @@ export const listaLiquidacionesGlobal = async (req, res) => {
     });
   } catch (err) {
     console.error('[rrhh/liquidaciones/lista]', err.message);
-    res.status(500).render('error', { title: 'Error', mensaje: err.message });
+    res.status(500).render('errors/500', { title: 'Error', mensaje: err.message });
   }
 };
 

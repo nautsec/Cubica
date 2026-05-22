@@ -1,3 +1,4 @@
+import { Op } from 'sequelize';
 import sequelize from '../database/connection.js';
 import { IOrdenCompraRepository } from '../../domain/gastos/IOrdenCompraRepository.js';
 import { OrdenCompra } from '../../domain/gastos/OrdenCompra.js';
@@ -89,7 +90,6 @@ export class SequelizeOrdenCompraRepository extends IOrdenCompraRepository {
 
     // Filtro por Mes y Año (basado en fechaEmision)
     if (filtros.mes && filtros.anio) {
-      const { Op } = (await import('sequelize')).default;
       const mes = parseInt(filtros.mes);
       const anio = parseInt(filtros.anio);
       const startDate = new Date(anio, mes - 1, 1);

@@ -1,3 +1,4 @@
+import { Op } from 'sequelize';
 import { IBoletaRepository } from '../../domain/boletas/IBoletaRepository.js';
 import { Boleta } from '../../domain/boletas/Boleta.js';
 import FacturaModel from '../database/models/FacturaModel.js';
