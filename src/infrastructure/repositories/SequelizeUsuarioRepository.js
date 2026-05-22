@@ -1,6 +1,8 @@
 import { IUsuarioRepository } from '../../domain/auth/IUsuarioRepository.js';
 import { Usuario } from '../../domain/auth/Usuario.js';
 import UsuarioModel from '../database/models/UsuarioModel.js';
+import RolModel from '../database/models/RolModel.js';
+import PermisoModel from '../database/models/PermisoModel.js';
 
 const toEntity = (m) => new Usuario({
   id: m.id,
@@ -11,6 +13,8 @@ const toEntity = (m) => new Usuario({
   activo: m.activo,
   ultimoAcceso: m.ultimoAcceso,
   creadoEn: m.creado_en,
+  esSuperAdmin: m.esSuperAdmin,
+  permisosRbac: m.permisosRbac || [],
 });
 
 export class SequelizeUsuarioRepository extends IUsuarioRepository {
@@ -43,8 +47,29 @@ export class SequelizeUsuarioRepository extends IUsuarioRepository {
   }
 
   async buscarPorEmail(email) {
-    const m = await UsuarioModel.findOne({ where: { email: email.toLowerCase().trim() } });
-    return m ? toEntity(m) : null;
+    const model = await UsuarioModel.findOne({
+      where: { email: email.toLowerCase().trim() },
+      include: [{
+        model: RolModel,
+        as: 'rolesRbac',
+        include: [{ model: PermisoModel, as: 'permisos' }],
+      }],
+    });
+
+    if (!model) return null;
+
+    // Aplanar permisos
+    const permisosSet = new Set();
+    if (model.rolesRbac) {
+      model.rolesRbac.forEach((rol) => {
+        if (rol.permisos) {
+          rol.permisos.forEach((p) => permisosSet.add(p.codigo));
+        }
+      });
+    }
+
+    model.permisosRbac = Array.from(permisosSet);
+    return toEntity(model);
   }
 
   async listar() {
