@@ -23,6 +23,7 @@
       const asc = th.dataset.order !== 'asc';
       th.dataset.order = asc ? 'asc' : 'desc';
 
+      // Resetear otros encabezados
       tabla.querySelectorAll('.data-table__th--sortable').forEach((h) => {
         if (h !== th) delete h.dataset.order;
       });
