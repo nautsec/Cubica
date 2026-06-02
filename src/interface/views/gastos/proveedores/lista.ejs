@@ -15,30 +15,18 @@
 
                         <!-- Filtros -->
                         <div class="table-card">
-                            <form method="get" action="/proveedores" class="table-card__toolbar">
-                                <div class="filtros-grid">
-                                    <div class="form-group">
-                                        <input type="text" name="busqueda" class="input input--search"
-                                            placeholder="RUT, razón social o nombre fantasía"
-                                            value="<%= filtros.busqueda ?? '' %>">
-                                    </div>
-                                    <div class="form-group">
-                                        <select name="activo" class="input input--select">
-                                            <option value="">Estado</option>
-                                            <option value="true" <%=filtros.activo==='true' ? 'selected' : '' %>>Activos</option>
-                                            <option value="false" <%=filtros.activo==='false' ? 'selected' : '' %>>Inactivos</option>
-                                        </select>
-                                    </div>
-                                    <button type="submit" class="btn btn--ghost">Filtrar</button>
+                            <div class="table-card__toolbar" style="background: #f8f9fb;">
+                                <div style="flex: 1;">
+                                    <input type="search" id="buscador" class="input input--sm input--search"
+                                        placeholder="Búsqueda rápida (RUT, razón social o nombre fantasía)…" />
                                 </div>
-
                                 <div class="toolbar__actions">
                                     <a href="/proveedores/nuevo" class="btn btn--primary">+ Nuevo Proveedor</a>
                                 </div>
-                            </form>
+                            </div>
 
                             <div class="table-wrapper">
-                                <table class="data-table">
+                                <table class="data-table" id="tablaProveedores">
                                     <thead>
                                         <tr>
                                             <th class="data-table__th">RUT</th>
@@ -58,7 +46,7 @@
                                             </tr>
                                             <% } else { %>
                                                 <% proveedores.forEach(p=> { %>
-                                                    <tr class="data-table__row">
+                                                    <tr class="data-table__row" data-search="<%= p.rut.toLowerCase() %> <%= p.razonSocial.toLowerCase() %> <%= (p.nombreFantasia || '').toLowerCase() %>">
                                                         <td class="data-table__td data-table__td--mono"><%= p.rut %></td>
                                                         <td class="data-table__td">
                                                             <div class="data-table__main-text"><%= p.razonSocial %></div>
@@ -100,6 +88,7 @@
 
                     </main>
             </div>
+            <script type="module" src="/js/gastos/proveedores.js" defer></script>
     </body>
 
     </html>
