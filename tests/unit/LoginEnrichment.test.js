@@ -42,6 +42,7 @@ async function testLoginJWTEnrichment() {
   assert(typeof result.token === 'string', 'Should return a string token');
   
   const decoded = jwt.verify(result.token, secret);
+  assert(decoded.nombre === 'Test User', 'JWT should contain nombre: "Test User"');
   assert(decoded.esSuperAdmin === true, 'JWT should contain esSuperAdmin: true');
   assert(Array.isArray(decoded.permisos), 'JWT should contain permisos array');
   assert(decoded.permisos.includes('users.create'), 'JWT should include users.create permission');

@@ -41,6 +41,7 @@ export class Login {
     const token = jwt.sign(
       {
         id: usuario.id,
+        nombre: usuario.nombre,
         email: usuario.email,
         rol: usuario.rol,
         esSuperAdmin: usuario.esSuperAdmin,
