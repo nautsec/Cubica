@@ -89,10 +89,8 @@
                                         </select>
                                     </div>
                                     
-                                    <div style="flex: 1;">
-                                        <input type="search" id="buscador" class="input input--sm input--search"
-                                            placeholder="Buscar OC por número o proveedor…" />
-                                    </div>
+                                    <input type="search" id="buscador" class="input input--sm input--search"
+                                        placeholder="Buscar OC por número o proveedor…" />
                                 </form>
                                 <span class="table-card__count">
                                     <%= ordenes.length %> registros
@@ -126,11 +124,11 @@
                                             <table class="data-table" id="tablaOC">
                                                 <thead>
                                                     <tr>
-                                                        <th class="data-table__th">N° OC</th>
-                                                        <th class="data-table__th">Proveedor</th>
-                                                        <th class="data-table__th">Emisión</th>
-                                                        <th class="data-table__th">Entrega</th>
-                                                        <th class="data-table__th data-table__th--right">Total</th>
+                                                        <th class="data-table__th data-table__th--sortable">N° OC</th>
+                                                        <th class="data-table__th data-table__th--sortable">Proveedor</th>
+                                                        <th class="data-table__th data-table__th--sortable">Emisión</th>
+                                                        <th class="data-table__th data-table__th--sortable">Entrega</th>
+                                                        <th class="data-table__th data-table__th--right data-table__th--sortable">Total</th>
                                                         <th class="data-table__th">Estado</th>
                                                         <th class="data-table__th data-table__th--actions">Acciones</th>
                                                     </tr>
