@@ -6,6 +6,20 @@
                 <%- include('./partials/topbar') %>
                     <main class="app__content">
 
+                        <% if (locals.folioAlerts && locals.folioAlerts.length > 0) { %>
+                            <div class="alert alert--warning" style="margin-bottom: var(--space-5);">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                    <strong>Atención: Folios Críticos</strong>
+                                </div>
+                                <ul style="margin: 5px 0 0 30px; font-size: 0.9rem;">
+                                    <% folioAlerts.forEach(a => { %>
+                                        <li>Quedan <strong><%= a.restantes %></strong> folios para <strong><%= a.tipo %></strong> (Vence: <%= a.vencimiento || 'N/A' %>)</li>
+                                    <% }) %>
+                                </ul>
+                            </div>
+                        <% } %>
+
                         <div class="page-header">
                             <div>
                                 <h1 class="page-header__title">Resumen Ejecutivo</h1>

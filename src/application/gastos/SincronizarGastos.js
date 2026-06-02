@@ -45,6 +45,7 @@ export class SincronizarGastos {
         periodoRcv: periodo.replace('-', ''), // Formato AAAAMM
         estadoRcv: 'REGISTRO',
         descripcion: `Sincronizado desde ${plugin.getNombre()}`,
+        documentoId: doc.document_id,
       });
     });
 

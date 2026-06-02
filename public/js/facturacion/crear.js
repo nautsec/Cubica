@@ -47,16 +47,43 @@
     const tr = document.createElement('tr');
     tr.className = 'data-table__row';
 
-    // Columna: Descripción
+    // Columna: Descripción (con datalist de productos)
     const tdDesc = document.createElement('td');
     tdDesc.className = 'data-table__td';
+    
     const inputDesc = document.createElement('input');
     inputDesc.className = 'input input--sm';
     inputDesc.type = 'text';
     inputDesc.name = `items[${i}][descripcion]`;
-    inputDesc.placeholder = 'Descripción del servicio o producto';
+    inputDesc.placeholder = 'Seleccione o escriba concepto…';
     inputDesc.required = true;
+    inputDesc.setAttribute('list', 'listaProductos');
+    
+    const inputId = document.createElement('input');
+    inputId.type = 'hidden';
+    inputId.name = `items[${i}][productoId]`;
+    inputId.value = '';
+
+    // Lógica de autocompletado
+    inputDesc.addEventListener('change', () => {
+      const val = inputDesc.value;
+      const prod = window.CUBICA_PRODUCTOS?.find(p => p.nombre === val || `${p.codigo} - ${p.nombre}` === val);
+      
+      if (prod) {
+        inputDesc.value = prod.nombre;
+        inputId.value = prod.id;
+        const priceInput = tr.querySelector('[data-field="precio"]');
+        if (priceInput) {
+          priceInput.value = prod.precioVenta;
+          recalcular();
+        }
+      } else {
+        inputId.value = '';
+      }
+    });
+
     tdDesc.appendChild(inputDesc);
+    tdDesc.appendChild(inputId);
 
     // Columna: Cantidad
     const tdQty = document.createElement('td');
@@ -152,6 +179,20 @@
     recalcular();
   };
 
+  // Inicializar Datalist
+  const initDatalist = () => {
+    if (document.getElementById('listaProductos')) return;
+    const dl = document.createElement('datalist');
+    dl.id = 'listaProductos';
+    window.CUBICA_PRODUCTOS?.forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = `${p.codigo} - ${p.nombre}`;
+      dl.appendChild(opt);
+    });
+    document.body.appendChild(dl);
+  };
+
+  initDatalist();
   btnAgregar?.addEventListener('click', crearFila);
 
   // Crear primera fila al cargar

@@ -35,6 +35,7 @@ export class Gasto {
     fechaRecepcion,
     tipoCompra,
     ivaNoRecuperable,
+    documentoId,
   }) {
     this.id = id ?? null;
     this.rutProveedor = rutProveedor;
@@ -57,6 +58,7 @@ export class Gasto {
     this.fechaRecepcion = fechaRecepcion ?? null;
     this.tipoCompra = tipoCompra ?? null;
     this.ivaNoRecuperable = Math.round(Number(ivaNoRecuperable ?? 0));
+    this.documentoId = documentoId ?? null;
   }
 
   /**

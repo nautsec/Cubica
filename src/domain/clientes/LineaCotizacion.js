@@ -6,6 +6,7 @@ export class LineaCotizacion {
   constructor({
     id,
     cotizacionId,
+    productoId,
     descripcion,
     cantidad,
     precioUnitario,
@@ -14,6 +15,7 @@ export class LineaCotizacion {
   }) {
     this.id = id ?? null;
     this.cotizacionId = cotizacionId ?? null;
+    this.productoId = productoId ?? null;
     this.descripcion = descripcion;
     this.cantidad = Number(cantidad);
     this.precioUnitario = Math.round(Number(precioUnitario)); // CLP entero

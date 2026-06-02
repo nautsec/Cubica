@@ -75,6 +75,51 @@
     }
   });
 
+  // Acuse de Recibo (Aceptar/Rechazar)
+  document.querySelectorAll('.btn-acuse').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const { id, status } = btn.dataset;
+      const isAccept = status === 'ACD';
+      
+      const title = isAccept ? 'Aceptar Factura' : 'Rechazar Factura';
+      const message = isAccept 
+        ? '¿Confirmar la aceptación de contenido de esta factura ante el SII?'
+        : 'Indique el motivo del rechazo para informar al emisor y al SII:';
+
+      let description = '';
+      if (!isAccept) {
+        description = await CubicaUI.prompt(message, { title, placeholder: 'Ej: Los precios no corresponden a lo pactado...' });
+        if (description === null) return; // Cancelado
+        if (!description.trim()) return CubicaUI.toast('Debe indicar un motivo para rechazar.', 'error');
+      } else {
+        const ok = await CubicaUI.confirm(message, { title, confirmText: 'Aceptar Factura' });
+        if (!ok) return;
+      }
+
+      btn.disabled = true;
+      try {
+        const response = await fetch(`/gastos/${id}/acuse`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status, description })
+        });
+        const result = await response.json();
+
+        if (result.success) {
+          CubicaUI.toast(result.message, 'success');
+          setTimeout(() => window.location.reload(), 1000);
+        } else {
+          CubicaUI.alert(result.error, 'Error de Acuse');
+        }
+      } catch (err) {
+        console.error(err);
+        CubicaUI.alert('Error de red al intentar enviar el acuse.', 'Error de Conexión');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  });
+
   // Eliminar gasto
   document.querySelectorAll('.btn-eliminar').forEach((btn) => {
     btn.addEventListener('click', async () => {

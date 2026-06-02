@@ -38,16 +38,39 @@
     tr.className = 'data-table__row cotizacion-lineas__fila';
     tr.dataset.subtotalLinea = '0';
 
-    // Descripción
+    // Descripción (con selector de productos)
     const tdDesc = document.createElement('td');
     tdDesc.className = 'data-table__td';
+    
     const inputDesc = document.createElement('input');
     inputDesc.type = 'text';
     inputDesc.className = 'input input--sm';
     inputDesc.name = 'lineas[descripcion]';
-    inputDesc.placeholder = 'Descripción del ítem';
+    inputDesc.placeholder = 'Seleccione o escriba concepto…';
     inputDesc.required = true;
+    inputDesc.setAttribute('list', 'listaProductos');
+    
+    const inputId = document.createElement('input');
+    inputId.type = 'hidden';
+    inputId.name = 'lineas[productoId]';
+    inputId.value = '';
+
+    inputDesc.addEventListener('change', () => {
+      const val = inputDesc.value;
+      const prod = window.CUBICA_PRODUCTOS?.find(p => p.nombre === val || `${p.codigo} - ${p.nombre}` === val);
+      
+      if (prod) {
+        inputDesc.value = prod.nombre;
+        inputId.value = prod.id;
+        inputPrecio.value = prod.precioVenta;
+        recalcularLinea();
+      } else {
+        inputId.value = '';
+      }
+    });
+
     tdDesc.appendChild(inputDesc);
+    tdDesc.appendChild(inputId);
 
     // Cantidad
     const tdCant = document.createElement('td');
@@ -114,7 +137,7 @@
     tr.appendChild(tdElim);
 
     /** Recalcular subtotal de la línea al cambiar cualquier campo numérico */
-    const recalcularLinea = () => {
+    function recalcularLinea() {
       const cant = Math.max(0, Number(inputCant.value) || 0);
       const precio = Math.max(0, Math.round(Number(inputPrecio.value) || 0));
       const desc = Math.min(100, Math.max(0, Number(inputDesc2.value) || 0));
@@ -122,13 +145,27 @@
       spanSub.textContent = fmt.format(sub);
       tr.dataset.subtotalLinea = String(sub);
       recalcularTotales();
-    };
+    }
 
     [inputCant, inputPrecio, inputDesc2].forEach((el) => el.addEventListener('input', recalcularLinea));
 
     return tr;
   };
 
+  // Inicializar Datalist
+  const initDatalist = () => {
+    if (document.getElementById('listaProductos')) return;
+    const dl = document.createElement('datalist');
+    dl.id = 'listaProductos';
+    window.CUBICA_PRODUCTOS?.forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = `${p.codigo} - ${p.nombre}`;
+      dl.appendChild(opt);
+    });
+    document.body.appendChild(dl);
+  };
+
+  initDatalist();
   btnAgregar?.addEventListener('click', () => {
     cuerpoLineas?.appendChild(crearFila());
   });

@@ -1,16 +1,6 @@
-/**
- * Caso de uso: ObtenerDeclaracionIVA
- * Calcula el Formulario 29 (IVA mensual) para un periodo YYYY-MM:
- *   Débito fiscal  = suma IVA de facturas emitidas del periodo
- *   Crédito fiscal = suma IVA de gastos/compras del periodo
- *   IVA a pagar    = débito - crédito  (si > 0)
- *   Remanente CF   = crédito - débito  (si crédito > débito)
- *
- * Tasa IVA: 19% (SII Chile)
- */
-export class ObtenerDeclaracionIVA {
-  static TASA_IVA = 0.19;
+import { TASA_IVA } from '../../domain/shared/Constantes.js';
 
+export class ObtenerDeclaracionIVA {
   /**
    * @param {import('../../domain/facturacion/IFacturaRepository.js').IFacturaRepository} facturaRepo
    * @param {import('../../domain/gastos/IGastoRepository.js').IGastoRepository} gastoRepo
@@ -21,66 +11,45 @@ export class ObtenerDeclaracionIVA {
   }
 
   /**
-   * @param {{ periodo: string }} params  formato YYYY-MM
-   * @returns {Promise<{
-   *   periodo: string,
-   *   ventas:  object[],
-   *   compras: object[],
-   *   debitoFiscal:    number,
-   *   creditoFiscal:   number,
-   *   ivaPagar:        number,
-   *   remanenteCredito: number,
-   *   totalVentasNeto: number,
-   *   totalComprasNeto: number,
-   * }>}
+   * @param {{ periodo: string }} params - Formato "YYYY-MM"
    */
   async ejecutar({ periodo }) {
-    if (!periodo || !/^\d{4}-\d{2}$/.test(periodo)) {
-      throw new Error('Debe indicar un periodo válido en formato YYYY-MM.');
-    }
-
     const [anio, mes] = periodo.split('-').map(Number);
-    const inicioMes = new Date(anio, mes - 1, 1);
-    const finMes = new Date(anio, mes, 0);   // último día del mes
 
-    const ventas = await this.facturaRepo.listar({
-      fechaInicio: inicioMes,
-      fechaFin: finMes,
-      estadoNot: 'anulado'
-    });
+    const [facturas, gastos] = await Promise.all([
+      this.facturaRepo.listar({ mes, anio, estadoNot: 'anulado' }),
+      this.gastoRepo.listar({ mes, anio, estadoRcv: 'REGISTRO' })
+    ]);
 
-    const compras = await this.gastoRepo.listar({ periodo });
+    // 1. Débito Fiscal (Ventas)
+    const totalVentasNeto = facturas.reduce((sum, f) => sum + f.calcularSubtotal(), 0);
+    const debitoFiscal = facturas.reduce((sum, f) => sum + f.calcularIva(), 0);
 
-    const calcIvaVenta = (f) => {
-      const total = typeof f.calcularTotal === 'function' ? f.calcularTotal() : 0;
-      const neto = Math.round(total / (1 + ObtenerDeclaracionIVA.TASA_IVA));
-      return { neto, iva: total - neto };
-    };
+    // 2. Crédito Fiscal (Compras)
+    const totalComprasNeto = gastos.reduce((sum, g) => sum + g.montoNeto, 0);
+    const creditoFiscal = gastos.reduce((sum, g) => sum + g.montoIva, 0);
 
-    const ventasConDetalle = ventas.map((f) => ({ ...f, ...calcIvaVenta(f) }));
-    const totalVentasNeto = ventasConDetalle.reduce((s, f) => s + f.neto, 0);
-    const debitoFiscal = ventasConDetalle.reduce((s, f) => s + f.iva, 0);
-
-    const totalComprasNeto = compras.reduce((s, g) => s + (g.montoNeto ?? 0), 0);
-    const creditoFiscal = compras.reduce((s, g) => {
-      const ivaRecuperable = Math.max(0, (g.montoIva ?? 0) - (g.ivaNoRecuperable ?? 0));
-      return s + ivaRecuperable;
-    }, 0);
-
-    const diferencia = debitoFiscal - creditoFiscal;
-    const ivaPagar = diferencia > 0 ? diferencia : 0;
-    const remanenteCredito = diferencia < 0 ? Math.abs(diferencia) : 0;
+    // 3. Resultado Estimado
+    const ivaPagar = Math.max(0, debitoFiscal - creditoFiscal);
+    const remanenteCredito = Math.max(0, creditoFiscal - debitoFiscal);
 
     return {
       periodo,
-      ventas: ventasConDetalle,
-      compras,
+      totalVentasNeto,
       debitoFiscal,
+      totalComprasNeto,
       creditoFiscal,
       ivaPagar,
       remanenteCredito,
-      totalVentasNeto,
-      totalComprasNeto,
+      ventas: facturas.map(f => ({
+        numero: f.numero,
+        clienteNombre: f.clienteNombre,
+        fechaEmision: f.fechaEmision,
+        neto: f.calcularSubtotal(),
+        iva: f.calcularIva(),
+        total: f.calcularTotal()
+      })),
+      compras: gastos
     };
   }
 }

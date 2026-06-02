@@ -63,13 +63,24 @@ export class CrearFactura {
     const rutReceptor = rutLimpio.slice(0, -1);
     const dvReceptor = rutLimpio.slice(-1);
 
+    const itemsNormalizados = dto.items.map((i) => ({
+      productoId: i.productoId ? Number(i.productoId) : null,
+      descripcion: String(i.descripcion).trim(),
+      cantidad: Number(i.cantidad),
+      precioUnitario: Number(i.precioUnitario),
+    }));
+
     const factura = new Factura({
       clienteId: dto.clienteId,
       clienteNombre: dto.clienteNombre,
-      items: dto.items,
+      items: itemsNormalizados,
       fechaVencimiento: dto.fechaVencimiento,
       rutReceptor,
       dvReceptor,
+      clienteDireccion: cliente.direccion,
+      clienteComuna: cliente.comuna,
+      clienteCiudad: cliente.region, // Usamos region como ciudad si no hay campo ciudad específico
+      clienteGiro: cliente.giro,
     });
     
     // Validar reglas DTE del SII

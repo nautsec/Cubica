@@ -18,6 +18,7 @@ export class CrearCotizacion {
     const numero = await this.repo.siguienteNumero();
 
     const lineas = (dto.lineas || []).map((l) => new LineaCotizacion({
+      productoId: l.productoId || null,
       descripcion: l.descripcion,
       cantidad: l.cantidad,
       precioUnitario: l.precioUnitario,

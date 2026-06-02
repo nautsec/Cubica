@@ -76,4 +76,42 @@
       btnSincronizar.innerHTML = originalContent;
     }
   });
+
+  // Sincronización de Pagos
+  const btnSincronizarPagos = document.getElementById('btnSincronizarPagos');
+  btnSincronizarPagos?.addEventListener('click', async () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const mes = urlParams.get('mes') || (new Date().getMonth() + 1);
+    const anio = urlParams.get('anio') || new Date().getFullYear();
+
+    const ok = await CubicaUI.confirm(`¿Desea actualizar el estado de pago de las facturas de ${mes}/${anio}?`, {
+      title: 'Sincronizar Pagos',
+      confirmText: 'Actualizar Ahora'
+    });
+    if (!ok) return;
+
+    btnSincronizarPagos.disabled = true;
+    const originalContent = btnSincronizarPagos.innerHTML;
+    btnSincronizarPagos.innerHTML = '<span>Verificando pagos...</span>';
+
+    try {
+      const response = await fetch(`/facturacion/sincronizar-pagos?mes=${mes}&anio=${anio}`, {
+        method: 'POST'
+      });
+      const result = await response.json();
+
+      if (result.success) {
+        CubicaUI.toast(result.message, 'success');
+        setTimeout(() => window.location.reload(), 1500);
+      } else {
+        CubicaUI.alert(`Error: ${result.error}`, 'Falla de Sincronización');
+      }
+    } catch (err) {
+      console.error(err);
+      CubicaUI.alert('Error de red al intentar sincronizar pagos.', 'Error de Conexión');
+    } finally {
+      btnSincronizarPagos.disabled = false;
+      btnSincronizarPagos.innerHTML = originalContent;
+    }
+  });
 })();

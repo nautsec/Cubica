@@ -27,4 +27,44 @@ export const initializeInventorySubscribers = () => {
        }
     }
   });
+
+  // Suscribirse a emisión de Facturas para rebajar stock
+  eventBus.subscribe('FACTURA_EMITIDA', async (factura) => {
+    console.log(`[Inventario] Procesando salida por Factura #${factura.numero}`);
+    const itemsConProducto = factura.items.filter(item => item.productoId != null);
+
+    for (const item of itemsConProducto) {
+      try {
+        await registrarMovimiento.ejecutar({
+          productoId: item.productoId,
+          tipo: 'salida',
+          cantidad: item.cantidad,
+          motivo: 'venta_factura',
+          referencia: `Factura ${factura.numero}`,
+        });
+      } catch (err) {
+        console.error(`[Inventario] Error rebajando stock por factura ${factura.numero}: ${err.message}`);
+      }
+    }
+  });
+
+  // Suscribirse a emisión de Boletas para rebajar stock
+  eventBus.subscribe('BOLETA_EMITIDA', async (boleta) => {
+    console.log(`[Inventario] Procesando salida por Boleta #${boleta.numero}`);
+    const itemsConProducto = boleta.items.filter(item => item.productoId != null);
+
+    for (const item of itemsConProducto) {
+      try {
+        await registrarMovimiento.ejecutar({
+          productoId: item.productoId,
+          tipo: 'salida',
+          cantidad: item.cantidad,
+          motivo: 'venta_boleta',
+          referencia: `Boleta ${boleta.numero}`,
+        });
+      } catch (err) {
+        console.error(`[Inventario] Error rebajando stock por boleta ${boleta.numero}: ${err.message}`);
+      }
+    }
+  });
 };

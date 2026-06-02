@@ -291,6 +291,115 @@ export class FactoPlugin extends IBillingPlugin {
   }
 
   /**
+   * Synchronizes contacts (Clients/Suppliers) from Facto.
+   * @returns {Promise<Object>} Synchronization results.
+   */
+  async sincronizarContactos() {
+    try {
+      // In Koywe V1, contacts are retrieved via the /contacts endpoint
+      const result = await this.#request('/contacts?per_page=200');
+      
+      const contactsList = result.contacts || result._embedded?.contacts || [];
+
+      return {
+        success: true,
+        count: result.total_items || contactsList.length,
+        contacts: contactsList,
+        raw: result
+      };
+    } catch (error) {
+      console.error('FactoPlugin sincronizarContactos error:', error);
+      return { success: false, error: error.message };
+    }
+  }
+
+  /**
+   * Sends an acknowledgment of receipt (Acceptance/Rejection) for an incoming invoice.
+   * @param {string|number} documentId - The internal Facto document ID from the inbox.
+   * @param {'ACD'|'ERM'|'RCD'|'RFT'|'RFP'} status - The status code (ACD=Acceptance, RCD=Rejection).
+   * @param {string} [description] - Optional reason for rejection or comment.
+   * @returns {Promise<Object>} The result of the operation.
+   */
+  async enviarAcuseRecibo(documentId, status, description = '') {
+    try {
+      const result = await this.#request(`/inbox/${documentId}/status`, {
+        method: 'POST',
+        body: JSON.stringify({
+          status,
+          description
+        }),
+      });
+
+      return {
+        success: true,
+        raw: result
+      };
+    } catch (error) {
+      console.error('FactoPlugin enviarAcuseRecibo error:', error);
+      return { success: false, error: error.message };
+    }
+  }
+
+  /**
+   * Retrieves payment status for a document.
+   * @param {string|number} documentId - Internal Facto ID.
+   * @returns {Promise<Object>} Payment status data.
+   */
+  async consultarPagos(documentId) {
+    try {
+      // Endpoint typically follows the pattern /documents/{id}/payments or returns info in the main object
+      const result = await this.#request(`/documents/${documentId}`);
+      
+      // Map Facto payment status to Cubica
+      // If it's a list of payments, we check if total paid equals total amount
+      const totalAmount = result.totals?.total_amount || 0;
+      const paidAmount = result.totals?.paid_amount || 0;
+      const balance = totalAmount - paidAmount;
+
+      return {
+        success: true,
+        isPaid: balance <= 0 && totalAmount > 0,
+        paidAmount,
+        balance,
+        raw: result
+      };
+    } catch (error) {
+      console.error('FactoPlugin consultarPagos error:', error);
+      return { success: false, error: error.message };
+    }
+  }
+
+  /**
+   * Retrieves the number of available folios for each DTE type.
+   * @returns {Promise<Object>} Folio usage data.
+   */
+  async consultarFoliosDisponibles() {
+    try {
+      const results = await this.#request('/document_authorizations');
+      const authorizations = Array.isArray(results) ? results : (results.authorizations || []);
+
+      const summary = authorizations
+        .filter(auth => auth.is_active)
+        .map(auth => {
+          const remaining = (auth.end_folio || 0) - (auth.last_folio_used || 0);
+          return {
+            dteType: auth.document_type_id, // Note: these are Facto internal IDs
+            remaining,
+            expirationDate: auth.expiration_date
+          };
+        });
+
+      return {
+        success: true,
+        summary
+      };
+    } catch (error) {
+      console.error('FactoPlugin consultarFoliosDisponibles error:', error);
+      return { success: false, error: error.message };
+    }
+  }
+
+  /**
    * Emits a Guía de Despacho (DTE 52).
    * @param {Object} guia - The guide data to emit.
    * @returns {Promise<Object>} The emission result.

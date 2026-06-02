@@ -25,6 +25,11 @@ export class Factura {
     folioDte,
     rutReceptor,
     dvReceptor,
+    clienteDireccion,
+    clienteComuna,
+    clienteCiudad,
+    clienteGiro,
+    documentoId,
     notas,
   }) {
     this.id = id ?? null;
@@ -42,6 +47,11 @@ export class Factura {
     this.folioDte = folioDte ?? null;            // Folio asignado por el SII
     this.rutReceptor = rutReceptor ?? null;      // RUT del receptor (sin DV)
     this.dvReceptor = dvReceptor ?? null;        // DV del RUT receptor
+    this.clienteDireccion = clienteDireccion ?? null;
+    this.clienteComuna = clienteComuna ?? null;
+    this.clienteCiudad = clienteCiudad ?? null;
+    this.clienteGiro = clienteGiro ?? null;
+    this.documentoId = documentoId ?? null;
   }
 
   /** @returns {number} */

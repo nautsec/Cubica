@@ -8,6 +8,7 @@ import { ListarGastos } from '../../../application/gastos/ListarGastos.js';
 import { CrearGasto } from '../../../application/gastos/CrearGasto.js';
 import { ImportarComprasCSV } from '../../../application/gastos/ImportarComprasCSV.js';
 import { SincronizarGastos } from '../../../application/gastos/SincronizarGastos.js';
+import { AcuseRecibo } from '../../../application/gastos/AcuseRecibo.js';
 import { ListarProyectos } from '../../../application/proyectos/ListarProyectos.js';
 import { ListarCuentas } from '../../../application/contabilidad/ListarCuentas.js';
 import { SequelizeConfiguracionRepository } from '../../../infrastructure/repositories/SequelizeConfiguracionRepository.js';
@@ -24,6 +25,7 @@ const listarGastos = new ListarGastos(gastoRepo);
 const crearGasto = new CrearGasto(gastoRepo, proyectoRepo);
 const importarCsv = new ImportarComprasCSV(gastoRepo);
 const sincronizarGastos = new SincronizarGastos(gastoRepo);
+const acuseRecibo = new AcuseRecibo(gastoRepo);
 const listarProyectos = new ListarProyectos(proyectoRepo);
 const listarCuentas = new ListarCuentas(cuentaRepo);
 
@@ -236,6 +238,33 @@ export const sincronizar = async (req, res) => {
     });
   } catch (err) {
     console.error('[sincronizar gastos]', err.message);
+    res.status(500).json({ success: false, error: err.message });
+  }
+};
+
+export const acuseReciboAction = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status, description } = req.body;
+
+    const plugin = await PluginRegistry.getPlugin(configRepo);
+    if (!plugin) {
+      return res.status(400).json({ success: false, error: 'No hay ningún plugin de facturación activo.' });
+    }
+
+    const resultado = await acuseRecibo.ejecutar({ 
+      gastoId: Number(id), 
+      status, 
+      description, 
+      plugin 
+    });
+
+    res.json({ 
+      success: true, 
+      message: status === 'ACD' ? 'Factura aceptada exitosamente.' : 'Factura reclamada/rechazada.' 
+    });
+  } catch (err) {
+    console.error('[acuseReciboAction]', err.message);
     res.status(500).json({ success: false, error: err.message });
   }
 };

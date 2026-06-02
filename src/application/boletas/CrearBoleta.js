@@ -43,6 +43,7 @@ export class CrearBoleta {
     }
 
     const itemsNormalizados = dto.items.map((i) => ({
+      productoId: i.productoId ? Number(i.productoId) : null,
       descripcion: String(i.descripcion).trim(),
       cantidad: Number(i.cantidad),
       precioUnitario: Number(i.precioUnitario),

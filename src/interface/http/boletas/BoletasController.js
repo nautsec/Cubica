@@ -7,6 +7,7 @@ import { SequelizeBoletaRepository } from '../../../infrastructure/repositories/
 import { SequelizeClienteRepository } from '../../../infrastructure/repositories/SequelizeClienteRepository.js';
 import { SequelizePlantillaRepository } from '../../../infrastructure/repositories/SequelizePlantillaRepository.js';
 import { SequelizeEmpresaRepository } from '../../../infrastructure/repositories/SequelizeEmpresaRepository.js';
+import { SequelizeProductoRepository } from '../../../infrastructure/repositories/SequelizeProductoRepository.js';
 import { ObtenerEmpresa } from '../../../application/admin/ObtenerEmpresa.js';
 import { GuardarDocumento } from '../../../application/documentos/GuardarDocumento.js';
 import { SequelizeDocumentoRepository } from '../../../infrastructure/repositories/SequelizeDocumentoRepository.js';
@@ -21,6 +22,7 @@ const repo = new SequelizeBoletaRepository();
 const clienteRepo = new SequelizeClienteRepository();
 const plantillaRepo = new SequelizePlantillaRepository();
 const empresaRepo = new SequelizeEmpresaRepository();
+const productoRepo = new SequelizeProductoRepository();
 const configRepo = new SequelizeConfiguracionRepository();
 
 const obtenerEmpresa = new ObtenerEmpresa(empresaRepo);
@@ -96,10 +98,12 @@ export const lista = async (req, res) => {
 export const formularioCrear = async (_req, res) => {
   try {
     const clientes = await listarClientes.ejecutar({ estado: 'activo' });
+    const productos = await productoRepo.listar();
     res.render('boletas/crear', {
       title: 'Nueva Boleta',
       breadcrumb: [...BREADCRUMB_BASE, { label: 'Nueva Boleta', href: '/boletas/nueva' }],
       clientes,
+      productos,
       errores: [],
     });
   } catch (err) {
@@ -117,6 +121,7 @@ export const crear = async (req, res) => {
   const itemsArray = Array.isArray(items)
     ? items
     : Object.values(items ?? {}).map((i) => ({
+      productoId: i.productoId ? Number(i.productoId) : null,
       descripcion: i.descripcion,
       cantidad: Number(i.cantidad),
       precioUnitario: Number(i.precioUnitario),
@@ -124,10 +129,12 @@ export const crear = async (req, res) => {
 
   const _renderForm = async (errores) => {
     const clientes = await listarClientes.ejecutar({ estado: 'activo' });
+    const productos = await productoRepo.listar();
     return res.status(400).render('boletas/crear', {
       title: 'Nueva Boleta',
       breadcrumb: [...BREADCRUMB_BASE, { label: 'Nueva Boleta', href: '/boletas/nueva' }],
       clientes,
+      productos,
       errores,
     });
   };

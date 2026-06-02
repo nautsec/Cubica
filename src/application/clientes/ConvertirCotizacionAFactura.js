@@ -30,6 +30,7 @@ export class ConvertirCotizacionAFactura {
 
     // Mapear líneas de cotización al formato JSONB de FacturaModel
     const items = cotizacion.lineas.map((l) => ({
+      productoId: l.productoId || null,
       descripcion: l.descripcion,
       cantidad: l.cantidad,
       precioUnitario: l.precioUnitario,

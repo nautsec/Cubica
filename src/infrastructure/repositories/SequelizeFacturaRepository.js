@@ -36,6 +36,11 @@ export class SequelizeFacturaRepository extends IFacturaRepository {
         folioDte: factura.folioDte,
         rutReceptor: factura.rutReceptor,
         dvReceptor: factura.dvReceptor,
+        clienteDireccion: factura.clienteDireccion,
+        clienteComuna: factura.clienteComuna,
+        clienteCiudad: factura.clienteCiudad,
+        clienteGiro: factura.clienteGiro,
+        documentoId: factura.documentoId,
       };
       const [, [updated]] = await FacturaModel.update(campos, {
         where: { id: factura.id },

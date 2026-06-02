@@ -22,6 +22,7 @@ import bancoRouter from './banco/bancoRouter.js';
 import integracionesRouter from './integraciones/integracionesRouter.js';
 import documentosRouter from './documentos/documentosRouter.js';
 import dashboardRouter from './dashboardRouter.js';
+import apiRouter from './api/v1/apiRouter.js';
 
 // Middleware / Utils
 import { requireAuth } from './middleware/authMiddleware.js';
@@ -151,6 +152,7 @@ app.use(async (req, res, next) => {
 app.use(authRouter);
 app.get('/', (_req, res) => res.redirect('/dashboard'));
 app.use(dashboardRouter);
+app.use('/api/v1', apiRouter);
 
 // Rutas protegidas
 app.use('/facturacion', requireAuth, facturacionRouter);

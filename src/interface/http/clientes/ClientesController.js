@@ -14,6 +14,7 @@ import { ListarCotizaciones } from '../../../application/clientes/ListarCotizaci
 import { ObtenerCotizacion } from '../../../application/clientes/ObtenerCotizacion.js';
 import { CambiarEstadoCotizacion } from '../../../application/clientes/CambiarEstadoCotizacion.js';
 import { ConvertirCotizacionAFactura } from '../../../application/clientes/ConvertirCotizacionAFactura.js';
+import { SincronizarClientes } from '../../../application/clientes/SincronizarClientes.js';
 import { SequelizeClienteRepository } from '../../../infrastructure/repositories/SequelizeClienteRepository.js';
 import { SequelizeFacturaRepository } from '../../../infrastructure/repositories/SequelizeFacturaRepository.js';
 import { SequelizeProyectoRepository } from '../../../infrastructure/repositories/SequelizeProyectoRepository.js';
@@ -21,10 +22,13 @@ import { SequelizeOportunidadRepository } from '../../../infrastructure/reposito
 import { SequelizeCotizacionRepository } from '../../../infrastructure/repositories/SequelizeCotizacionRepository.js';
 import { SequelizePlantillaRepository } from '../../../infrastructure/repositories/SequelizePlantillaRepository.js';
 import { SequelizeEmpresaRepository } from '../../../infrastructure/repositories/SequelizeEmpresaRepository.js';
+import { SequelizeProductoRepository } from '../../../infrastructure/repositories/SequelizeProductoRepository.js';
+import { SequelizeConfiguracionRepository } from '../../../infrastructure/repositories/SequelizeConfiguracionRepository.js';
 import { ObtenerEmpresa } from '../../../application/admin/ObtenerEmpresa.js';
 import { GuardarDocumento } from '../../../application/documentos/GuardarDocumento.js';
 import { SequelizeDocumentoRepository } from '../../../infrastructure/repositories/SequelizeDocumentoRepository.js';
 import { PdfGenerator } from '../../../infrastructure/services/PdfGenerator.js';
+import PluginRegistry from '../../../infrastructure/plugins/PluginRegistry.js';
 
 const repo = new SequelizeClienteRepository();
 const facturaRepo = new SequelizeFacturaRepository();
@@ -32,6 +36,8 @@ const proyectoRepo = new SequelizeProyectoRepository();
 const oportunidadRepo = new SequelizeOportunidadRepository();
 const cotizacionRepo = new SequelizeCotizacionRepository();
 const plantillaRepo = new SequelizePlantillaRepository();
+const productoRepo = new SequelizeProductoRepository();
+const configRepo = new SequelizeConfiguracionRepository();
 const obtenerEmpresa = new ObtenerEmpresa(new SequelizeEmpresaRepository());
 const guardarDocumento = new GuardarDocumento(new SequelizeDocumentoRepository());
 
@@ -40,6 +46,7 @@ const crearCliente = new CrearCliente(repo);
 const obtenerCliente = new ObtenerCliente(repo, facturaRepo, proyectoRepo);
 const actualizarCliente = new ActualizarCliente(repo);
 const eliminarCliente = new EliminarCliente(repo, facturaRepo, proyectoRepo);
+const sincronizarClientes = new SincronizarClientes(repo);
 
 const crearOportunidad = new CrearOportunidad(oportunidadRepo, repo);
 const actualizarOportunidad = new ActualizarOportunidad(oportunidadRepo);
@@ -73,6 +80,8 @@ export const lista = async (req, res) => {
       personasJuridicas: clientes.filter((c) => c.tipo === 'persona_juridica').length,
     };
 
+    const plugin = await PluginRegistry.getPlugin(configRepo);
+
     res.render('clientes/lista', {
       title: 'Clientes',
       extraCss: EXTRA_CSS,
@@ -82,9 +91,24 @@ export const lista = async (req, res) => {
       filtroEstado: estado ?? '',
       filtroTipo: tipo ?? '',
       filtroBusqueda: q ?? '',
+      pluginActivo: !!plugin,
+      pluginNombre: plugin?.getNombre() ?? null,
     });
   } catch (err) {
     res.status(500).render('errors/500', { title: 'Error', mensaje: err.message, breadcrumb: BREADCRUMB_BASE });
+  }
+};
+
+export const sincronizar = async (req, res) => {
+  try {
+    const plugin = await PluginRegistry.getPlugin(configRepo);
+    if (!plugin) throw new Error('No hay un plugin de facturación activo.');
+
+    const resultado = await sincronizarClientes.ejecutar({ plugin });
+    res.redirect(`/clientes?ok=sincronizados&t=${resultado.total}&i=${resultado.insertados}&a=${resultado.actualizados}`);
+  } catch (err) {
+    console.error('[clientes/sincronizar]', err.message);
+    res.redirect(`/clientes?error=${encodeURIComponent(err.message)}`);
   }
 };
 
@@ -321,12 +345,14 @@ export const formularioCrearCotizacion = async (req, res) => {
   try {
     const clientes = await listarClientes.ejecutar({ estado: 'activo' });
     const oportunidades = await listarOportunidades.ejecutar({});
+    const productos = await productoRepo.listar();
     res.render('clientes/crear-cotizacion', {
       title: 'Nueva Cotización',
       extraCss: EXTRA_CSS,
       breadcrumb: [...BREADCRUMB_BASE, { label: 'Cotizaciones', href: '/clientes/cotizaciones' }, { label: 'Nueva', href: '/clientes/cotizaciones/crear' }],
       clientes,
       oportunidades,
+      productos,
       errores: [],
     });
   } catch (err) {
@@ -342,8 +368,10 @@ export const crearCotizacionHandler = async (req, res) => {
     const cantidades = [].concat(req.body['lineas[cantidad]'] || []);
     const precios = [].concat(req.body['lineas[precioUnitario]'] || []);
     const descuentos = [].concat(req.body['lineas[descuento]'] || []);
+    const productoIds = [].concat(req.body['lineas[productoId]'] || []);
 
     const lineas = descripciones.map((desc, i) => ({
+      productoId: productoIds[i] ? Number(productoIds[i]) : null,
       descripcion: desc,
       cantidad: Number(cantidades[i] || 1),
       precioUnitario: Number(precios[i] || 0),
@@ -355,12 +383,14 @@ export const crearCotizacionHandler = async (req, res) => {
   } catch (err) {
     const clientes = await listarClientes.ejecutar({ estado: 'activo' }).catch(() => []);
     const oportunidades = await listarOportunidades.ejecutar({}).catch(() => []);
+    const productos = await productoRepo.listar().catch(() => []);
     res.status(422).render('clientes/crear-cotizacion', {
       title: 'Nueva Cotización',
       extraCss: EXTRA_CSS,
       breadcrumb: BREADCRUMB_BASE,
       clientes,
       oportunidades,
+      productos,
       errores: [err.message],
     });
   }

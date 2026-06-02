@@ -9,12 +9,14 @@ import { ObtenerFactura } from '../../../application/facturacion/ObtenerFactura.
 import { CambiarEstadoFactura } from '../../../application/facturacion/CambiarEstadoFactura.js';
 import { ActualizarFactura } from '../../../application/facturacion/ActualizarFactura.js';
 import { SincronizarVentas } from '../../../application/facturacion/SincronizarVentas.js';
+import { SincronizarPagosFacturas } from '../../../application/facturacion/SincronizarPagosFacturas.js';
 import { SequelizeFacturaRepository } from '../../../infrastructure/repositories/SequelizeFacturaRepository.js';
 import { SequelizeClienteRepository } from '../../../infrastructure/repositories/SequelizeClienteRepository.js';
 import { SequelizeCuentaRepository } from '../../../infrastructure/repositories/SequelizeCuentaRepository.js';
 import { SequelizeAsientoRepository } from '../../../infrastructure/repositories/SequelizeAsientoRepository.js';
 import { SequelizePlantillaRepository } from '../../../infrastructure/repositories/SequelizePlantillaRepository.js';
 import { SequelizeEmpresaRepository } from '../../../infrastructure/repositories/SequelizeEmpresaRepository.js';
+import { SequelizeProductoRepository } from '../../../infrastructure/repositories/SequelizeProductoRepository.js';
 import { ObtenerEmpresa } from '../../../application/admin/ObtenerEmpresa.js';
 import { ListarClientes } from '../../../application/clientes/ListarClientes.js';
 import { GuardarDocumento } from '../../../application/documentos/GuardarDocumento.js';
@@ -29,6 +31,7 @@ const repo = new SequelizeFacturaRepository();
 const clienteRepo = new SequelizeClienteRepository();
 const plantillaRepo = new SequelizePlantillaRepository();
 const empresaRepo = new SequelizeEmpresaRepository();
+const productoRepo = new SequelizeProductoRepository();
 const configRepo = new SequelizeConfiguracionRepository();
 const obtenerEmpresa = new ObtenerEmpresa(empresaRepo);
 const guardarDocumento = new GuardarDocumento(new SequelizeDocumentoRepository());
@@ -186,10 +189,12 @@ export const exportarPdf = async (req, res) => {
 
 export const formularioCrear = async (_req, res) => {
   const clientes = await listarClientes.ejecutar({ estado: 'activo' });
+  const productos = await productoRepo.listar();
   res.render('facturacion/crear', {
     title: 'Nueva Factura',
     breadcrumb: [...BREADCRUMB_BASE, { label: 'Nueva Factura', href: '/facturacion/nueva' }],
     clientes,
+    productos,
     errores: [],
   });
 };
@@ -200,10 +205,12 @@ export const crear = async (req, res) => {
   // Validar boundary
   if (!clienteId || !clienteNombre?.trim()) {
     const clientes = await listarClientes.ejecutar({ estado: 'activo' });
+    const productos = await productoRepo.listar();
     return res.status(400).render('facturacion/crear', {
       title: 'Nueva Factura',
       breadcrumb: [...BREADCRUMB_BASE, { label: 'Nueva Factura', href: '/facturacion/nueva' }],
       clientes,
+      productos,
       errores: ['El cliente es obligatorio.'],
     });
   }
@@ -212,6 +219,7 @@ export const crear = async (req, res) => {
   const itemsArray = Array.isArray(items)
     ? items
     : Object.values(items ?? {}).map((i) => ({
+      productoId: i.productoId ? Number(i.productoId) : null,
       descripcion: i.descripcion,
       cantidad: Number(i.cantidad),
       precioUnitario: Number(i.precioUnitario),
@@ -219,10 +227,12 @@ export const crear = async (req, res) => {
 
   if (!itemsArray.length) {
     const clientes = await listarClientes.ejecutar({ estado: 'activo' });
+    const productos = await productoRepo.listar();
     return res.status(400).render('facturacion/crear', {
       title: 'Nueva Factura',
       breadcrumb: [...BREADCRUMB_BASE, { label: 'Nueva Factura', href: '/facturacion/nueva' }],
       clientes,
+      productos,
       errores: ['Debe agregar al menos un concepto.'],
     });
   }
@@ -239,6 +249,7 @@ export const crear = async (req, res) => {
   } catch (err) {
     console.error('[crear]', err.message);
     const clientes = await listarClientes.ejecutar({ estado: 'activo' });
+    const productos = await productoRepo.listar();
     
     let errores = [err.message];
     if (err instanceof DteValidationError) {
@@ -249,6 +260,7 @@ export const crear = async (req, res) => {
       title: 'Nueva Factura',
       breadcrumb: [...BREADCRUMB_BASE, { label: 'Nueva Factura', href: '/facturacion/nueva' }],
       clientes,
+      productos,
       errores,
     });
   }
@@ -500,6 +512,34 @@ export const sincronizar = async (req, res) => {
     });
   } catch (err) {
     console.error('[sincronizar]', err.message);
+    res.status(500).json({ success: false, error: err.message });
+  }
+};
+
+export const sincronizarPagosAction = async (req, res) => {
+  try {
+    const plugin = await PluginRegistry.getPlugin(configRepo);
+    if (!plugin) {
+      return res.status(400).json({ success: false, error: 'No hay ningún plugin de facturación activo.' });
+    }
+
+    const { mes, anio } = req.query;
+    const mesActual = mes ? parseInt(mes) : new Date().getMonth() + 1;
+    const anioActual = anio ? parseInt(anio) : new Date().getFullYear();
+
+    const resultado = await sincronizarPagos.ejecutar({ 
+      mes: mesActual, 
+      anio: anioActual, 
+      plugin 
+    });
+
+    res.json({ 
+      success: true, 
+      message: `Sincronización de pagos: ${resultado.actualizadas} facturas marcadas como pagadas.`,
+      data: resultado 
+    });
+  } catch (err) {
+    console.error('[sincronizarPagosAction]', err.message);
     res.status(500).json({ success: false, error: err.message });
   }
 };

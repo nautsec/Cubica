@@ -9,7 +9,7 @@ const CotizacionModel = sequelize.define('Cotizacion', {
   fecha: { type: DataTypes.DATEONLY, allowNull: false, defaultValue: DataTypes.NOW },
   fechaVencimiento: { type: DataTypes.DATEONLY, allowNull: true },
   estado: {
-    type: DataTypes.ENUM('borrador', 'enviada', 'aceptada', 'rechazada'),
+    type: DataTypes.ENUM('borrador', 'enviada', 'aceptada', 'rechazada', 'convertida'),
     allowNull: false,
     defaultValue: 'borrador',
   },

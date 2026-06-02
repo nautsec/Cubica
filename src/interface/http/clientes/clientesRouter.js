@@ -3,6 +3,7 @@ import {
   lista,
   formularioCrear,
   crear,
+  sincronizar,
   detalle,
   formularioEditar,
   actualizar,
@@ -26,6 +27,7 @@ const router = Router();
 
 // ---- Clientes ----
 router.get('/', requirePermission('ventas:ver'), lista);
+router.get('/sincronizar', requirePermission('ventas:gestionar'), sincronizar);
 router.get('/nuevo', requirePermission('ventas:gestionar'), formularioCrear);
 router.post('/nuevo', requirePermission('ventas:gestionar'), crear);
 

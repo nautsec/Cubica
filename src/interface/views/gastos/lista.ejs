@@ -180,14 +180,24 @@
                                                         </td>
                                                         <td class="data-table__td data-table__td--actions">
                                                             <% if (locals.usuario?.permisos?.includes('compras:gestionar')) { %>
-                                                            <form action="/gastos/<%= g.id %>/eliminar" method="POST"
-                                                                class="form-inline">
-                                                                <button type="button"
-                                                                    class="btn-icon btn-eliminar"
-                                                                    title="Eliminar">
-                                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                                                                </button>
-                                                            </form>
+                                                            <div class="data-table__actions-group" style="display: flex; gap: 4px;">
+                                                                <% if (g.documentoId && !g.fechaAcuse && g.tipoDte === 33) { %>
+                                                                    <button type="button" class="btn btn--xs btn--success btn-acuse" data-id="<%= g.id %>" data-status="ACD" title="Aceptar Factura">
+                                                                        Aceptar
+                                                                    </button>
+                                                                    <button type="button" class="btn btn--xs btn--ghost-danger btn-acuse" data-id="<%= g.id %>" data-status="RCD" title="Rechazar Factura">
+                                                                        Rechazar
+                                                                    </button>
+                                                                <% } %>
+                                                                <form action="/gastos/<%= g.id %>/eliminar" method="POST"
+                                                                    class="form-inline">
+                                                                    <button type="button"
+                                                                        class="btn-icon btn-eliminar"
+                                                                        title="Eliminar">
+                                                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                                                    </button>
+                                                                </form>
+                                                            </div>
                                                             <% } %>
                                                         </td>
                                                     </tr>

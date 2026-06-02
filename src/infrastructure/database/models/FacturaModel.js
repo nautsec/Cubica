@@ -19,6 +19,11 @@ const FacturaModel = sequelize.define('Factura', {
   folioDte: { type: DataTypes.INTEGER, allowNull: true },
   rutReceptor: { type: DataTypes.STRING(8), allowNull: true },
   dvReceptor: { type: DataTypes.STRING(1), allowNull: true },
+  clienteDireccion: { type: DataTypes.TEXT, allowNull: true, field: 'cliente_direccion' },
+  clienteComuna: { type: DataTypes.STRING(100), allowNull: true, field: 'cliente_comuna' },
+  clienteCiudad: { type: DataTypes.STRING(100), allowNull: true, field: 'cliente_ciudad' },
+  clienteGiro: { type: DataTypes.TEXT, allowNull: true, field: 'cliente_giro' },
+  documentoId: { type: DataTypes.INTEGER, allowNull: true, field: 'documento_id' },
   // Campos DTE respuesta SII (preparados para futura reintegración)
   estadoDte: { type: DataTypes.STRING(3), allowNull: true, comment: 'Estado DTE SII: DOK|DNK|FAU|etc' },
   glosaEstadoDte: { type: DataTypes.STRING(238), allowNull: true, comment: 'Glosa descriptiva del estado' },

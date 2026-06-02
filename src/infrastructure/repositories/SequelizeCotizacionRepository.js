@@ -56,6 +56,7 @@ export class SequelizeCotizacionRepository extends ICotizacionRepository {
       const lineasCreadas = await LineaCotizacionModel.bulkCreate(
         cotizacion.lineas.map((l) => ({
           cotizacionId: modelo.id,
+          productoId: l.productoId,
           descripcion: l.descripcion,
           cantidad: l.cantidad,
           precioUnitario: l.precioUnitario,

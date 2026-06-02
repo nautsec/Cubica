@@ -32,6 +32,7 @@ const GastoModel = sequelize.define('Gasto', {
   fechaRecepcion: { type: DataTypes.DATE, allowNull: true },
   tipoCompra: { type: DataTypes.STRING(50), allowNull: true },
   ivaNoRecuperable: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
+  documentoId: { type: DataTypes.INTEGER, allowNull: true, field: 'documento_id' },
 }, {
   tableName: 'gastos',
   timestamps: true,

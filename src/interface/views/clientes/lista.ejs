@@ -49,10 +49,30 @@
 
                         <!-- Tabla de clientes -->
                         <div class="table-card">
+                            <% if (locals.query?.ok === 'sincronizados') { %>
+                                <div class="alert alert--success">
+                                    Sincronización completada: <%= locals.query.t %> totales, <%= locals.query.i %> nuevos, <%= locals.query.a %> actualizados.
+                                </div>
+                            <% } %>
+                            <% if (locals.query?.error) { %>
+                                <div class="alert alert--error">
+                                    Error en sincronización: <%= locals.query.error %>
+                                </div>
+                            <% } %>
+
                             <div class="table-card__toolbar">
                                 <input type="search" id="buscador" class="input input--search"
                                     placeholder="Buscar por código, nombre, RUT…" />
                                 <div class="toolbar__actions">
+                                    <% if (pluginActivo && ['administracion','comercial'].includes(locals.usuario?.rol)) { %>
+                                        <a href="/clientes/sincronizar" class="btn btn--ghost" onclick="return confirm('¿Desea importar y actualizar los clientes desde <%= pluginNombre %>?')">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                                                <path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15" />
+                                            </svg>
+                                            Sincronizar con <%= pluginNombre %>
+                                        </a>
+                                    <% } %>
+
                                     <% if (['administracion','comercial'].includes(locals.usuario?.rol)) { %>
                                         <a href="/clientes/nuevo" class="btn btn--primary">
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"

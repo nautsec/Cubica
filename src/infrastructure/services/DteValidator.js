@@ -37,6 +37,14 @@ export class DteValidator {
           errores.push('Receptor: El RUT no es válido.');
         }
       }
+
+      // Validaciones adicionales para Factura Electrónica (Exigidas por SII)
+      if (!documento.clienteNombre?.trim()) errores.push('Receptor: La razón social es obligatoria.');
+      if (!documento.clienteDireccion?.trim()) errores.push('Receptor: La dirección es obligatoria.');
+      if (!documento.clienteComuna?.trim()) errores.push('Receptor: La comuna es obligatoria.');
+      if (!documento.clienteCiudad?.trim()) errores.push('Receptor: La ciudad es obligatoria.');
+      if (!documento.clienteGiro?.trim()) errores.push('Receptor: El giro es obligatorio.');
+
     } else if (documento.tipoDte === 39) { // Boleta Electrónica
       if (documento.rutReceptor) {
         const fullRut = `${documento.rutReceptor}-${documento.dvReceptor}`;
