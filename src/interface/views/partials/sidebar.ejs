@@ -16,8 +16,8 @@
             const isComprasOpen = ['proveedores', 'ordenes-compra', 'gastos'].includes(section);
             const isOperacionesOpen = ['inventario', 'proyectos'].includes(section);
             const isRRHHOpen = ['rrhh', 'rrhh-asistencia', 'rrhh-liquidaciones', 'rrhh-config'].includes(section);
-            const isFinanzasOpen = ['banco', 'contabilidad', 'contabilidad-asientos', 'contabilidad-activos-fijos'].includes(section);
-            const isSistemaOpen = ['usuarios', 'admin-roles', 'admin-empresa', 'admin-configuracion', 'admin-plantillas', 'documentos', 'integraciones'].includes(section);
+            const isFinanzasOpen = ['banco', 'contabilidad', 'contabilidad-asientos', 'contabilidad-activos-fijos', 'contabilidad-cierre'].includes(section);
+            const isSistemaOpen = ['admin-usuarios', 'admin-roles', 'admin-empresa', 'admin-configuracion', 'admin-plantillas', 'documentos', 'integraciones'].includes(section);
         %>
 
         <a href="/dashboard" class="sidebar__link <%= section === 'dashboard' ? 'sidebar__link--active' : '' %>" title="Dashboard">
@@ -127,7 +127,7 @@
                 <a href="/contabilidad/cuentas" class="sidebar__sublink <%= section === 'contabilidad' ? 'sidebar__sublink--active' : '' %>" title="Plan de Cuentas">Plan de Cuentas</a>
                 <a href="/contabilidad/libro-diario" class="sidebar__sublink <%= section === 'contabilidad-asientos' ? 'sidebar__sublink--active' : '' %>" title="Libro Diario">Libro Diario</a>
                 <a href="/contabilidad/activos-fijos" class="sidebar__sublink <%= section === 'contabilidad-activos-fijos' ? 'sidebar__sublink--active' : '' %>" title="Activos Fijos">Activos Fijos</a>
-                <a href="/contabilidad/cierre" class="sidebar__sublink" title="Cierre Ejercicio">Cierre Ejercicio</a>
+                <a href="/contabilidad/cierre" class="sidebar__sublink <%= section === 'contabilidad-cierre' ? 'sidebar__sublink--active' : '' %>" title="Cierre Ejercicio">Cierre Ejercicio</a>
             </div>
         </details>
         <% } %>
@@ -145,7 +145,7 @@
             </summary>
             <div class="sidebar__submenu">
                 <% if (puedeVer('admin:usuarios')) { %>
-                    <a href="/admin/usuarios" class="sidebar__sublink <%= section === 'usuarios' ? 'sidebar__sublink--active' : '' %>" title="Usuarios">Usuarios</a>
+                    <a href="/admin/usuarios" class="sidebar__sublink <%= section === 'admin-usuarios' ? 'sidebar__sublink--active' : '' %>" title="Usuarios">Usuarios</a>
                     <a href="/admin/roles" class="sidebar__sublink <%= section === 'admin-roles' ? 'sidebar__sublink--active' : '' %>" title="Roles y Permisos">Roles y Permisos</a>
                 <% } %>
                 <a href="/admin/empresa" class="sidebar__sublink <%= section === 'admin-empresa' ? 'sidebar__sublink--active' : '' %>" title="Empresa">Empresa</a>

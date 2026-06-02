@@ -16,7 +16,7 @@ export class CuentaContable {
     this.codigo = codigo;
     this.nombre = nombre;
     this.tipo = tipo;
-    this.naturaleza = naturaleza ?? CuentaContable.naturalezaPorTipo(tipo);
+    this._naturaleza = naturaleza ?? CuentaContable.naturalezaPorTipo(tipo);
     this.nivel = nivel ?? 1;
     this.codigoPadre = codigoPadre ?? null;
     this.esDetalle = esDetalle ?? true;
@@ -33,7 +33,7 @@ export class CuentaContable {
    * @returns {'deudor'|'acreedor'}
    */
   naturaleza() {
-    return this.naturaleza === 'deudora' ? 'deudor' : 'acreedor';
+    return this._naturaleza === 'deudora' ? 'deudor' : 'acreedor';
   }
 
   /**

@@ -104,10 +104,10 @@
                                                                         <%= TIPO_LABEL[c.tipo] ?? c.tipo %>
                                                                     </span>
 
-                                                                    <% if (c.naturaleza) { %>
+                                                                    <% if (c._naturaleza) { %>
                                                                         <span
-                                                                            class="badge plan-cuentas__naturaleza--<%= c.naturaleza %>">
-                                                                            <%= c.naturaleza %>
+                                                                            class="badge plan-cuentas__naturaleza--<%= c._naturaleza %>">
+                                                                            <%= c._naturaleza %>
                                                                         </span>
                                                                         <% } else { %>
                                                                             <span></span>

@@ -71,7 +71,7 @@ app.use((_req, res, next) => {
 });
 
 // Ayudante de navegación
-function resolveActiveNavigation(pathname) {
+export function resolveActiveNavigation(pathname) {
   if (pathname === '/dashboard') return { activeSection: 'dashboard', activeSubsection: null };
   if (pathname.startsWith('/clientes/cotizaciones')) return { activeSection: 'cotizaciones', activeSubsection: null };
   if (pathname.startsWith('/clientes')) return { activeSection: 'clientes', activeSubsection: null };
@@ -88,12 +88,15 @@ function resolveActiveNavigation(pathname) {
   if (pathname.startsWith('/rrhh/liquidaciones')) return { activeSection: 'rrhh-liquidaciones', activeSubsection: null };
   if (pathname.startsWith('/rrhh')) return { activeSection: 'rrhh', activeSubsection: null };
   if (pathname.startsWith('/banco')) return { activeSection: 'banco', activeSubsection: null };
+  if (pathname.startsWith('/contabilidad/cierre')) return { activeSection: 'contabilidad-cierre', activeSubsection: null };
   if (pathname.startsWith('/contabilidad/activos-fijos')) return { activeSection: 'contabilidad-activos-fijos', activeSubsection: null };
   if (pathname.startsWith('/contabilidad/libro-diario') || pathname.startsWith('/contabilidad/asientos')) {
     return { activeSection: 'contabilidad-asientos', activeSubsection: null };
   }
   if (pathname.startsWith('/contabilidad')) return { activeSection: 'contabilidad', activeSubsection: null };
+  if (pathname.startsWith('/admin/usuarios')) return { activeSection: 'admin-usuarios', activeSubsection: null };
   if (pathname.startsWith('/usuarios')) return { activeSection: 'usuarios', activeSubsection: null };
+  if (pathname.startsWith('/admin/roles')) return { activeSection: 'admin-roles', activeSubsection: null };
   if (pathname.startsWith('/admin/plantillas')) return { activeSection: 'admin-plantillas', activeSubsection: null };
   if (pathname.startsWith('/admin/configuracion')) return { activeSection: 'admin-configuracion', activeSubsection: null };
   if (pathname.startsWith('/admin/empresa')) return { activeSection: 'admin-empresa', activeSubsection: null };

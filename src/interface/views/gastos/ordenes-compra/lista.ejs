@@ -99,10 +99,23 @@
                                 </span>
                             </div>
 
-                            <% const etiquetaEstado={ borrador: 'Borrador' , enviada: 'Enviada' ,
-                                recibida_parcial: 'Recibida Parcial' , recibida: 'Recibida' , anulada: 'Anulada' }; const
-                                claseEstado={ borrador: 'neutral' , enviada: 'info' , recibida_parcial: 'warning' ,
-                                recibida: 'success' , anulada: 'error' }; %>
+                            <% 
+                            const etiquetaEstado = { 
+                                borrador: 'Borrador', 
+                                enviada: 'Enviada', 
+                                recibida_parcial: 'Recibida Parcial', 
+                                recibida: 'Recibida', 
+                                anulada: 'Anulada' 
+                            }; 
+                            
+                            const claseEstado = { 
+                                borrador: 'pendiente', 
+                                enviada: 'pendiente', 
+                                recibida_parcial: 'vencido', 
+                                recibida: 'pagado', 
+                                anulada: 'anulado' 
+                            }; 
+                            %>
 
                                 <% if (ordenes.length===0) { %>
                                     <div class="empty-state">

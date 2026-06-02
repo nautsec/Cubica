@@ -6,17 +6,30 @@
                 <%- include('../../partials/topbar') %>
                     <main class="app__content">
 
-                        <% const etiquetaEstado={ borrador: 'Borrador' , enviada: 'Enviada' ,
-                            recibida_parcial: 'Recibida Parcial' , recibida: 'Recibida' , anulada: 'Anulada' }; const
-                            claseEstado={ borrador: 'neutral' , enviada: 'info' , recibida_parcial: 'warning' ,
-                            recibida: 'success' , anulada: 'error' }; %>
+                        <% 
+                        const etiquetaEstado = { 
+                            borrador: 'Borrador', 
+                            enviada: 'Enviada', 
+                            recibida_parcial: 'Recibida Parcial', 
+                            recibida: 'Recibida', 
+                            anulada: 'Anulada' 
+                        }; 
+                        
+                        const claseEstado = { 
+                            borrador: 'pendiente', 
+                            enviada: 'pendiente', 
+                            recibida_parcial: 'vencido', 
+                            recibida: 'pagado', 
+                            anulada: 'anulado' 
+                        }; 
+                        %>
 
                             <div class="page-header">
                                 <div>
                                     <h1 class="page-header__title">OC-<%= String(orden.numero).padStart(4, '0' ) %>
                                     </h1>
                                     <span class="page-header__subtitle">
-                                        <span class="badge badge--<%= claseEstado[orden.estado] %>">
+                                        <span class="status-badge status-badge--<%= claseEstado[orden.estado] %> status-badge--lg">
                                             <%= etiquetaEstado[orden.estado] %>
                                         </span>
                                         &nbsp;·&nbsp;
