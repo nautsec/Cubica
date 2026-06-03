@@ -6,6 +6,40 @@ versionado según [SemVer](https://semver.org/lang/es/).
 
 ---
 
+## [3.2.0] - 2026-06-03
+
+### Added
+- **UI Standardization**: Fully standardized Providers, Purchase Orders and Fixed Assets list views with unified toolbar and metrics.
+- **Advanced Filtering**: Implementation of sortable headers and real-time search in key management lists.
+- **Nature Shadowing Fix**: Resolved issue with account nature shadowing in accounting module.
+- **Navigation Enrichment**: Enhanced navigation resolver with improved status badges and routing logic.
+
+### Fixed
+- Improved real-time search performance and UX in Purchase Orders.
+- Corrected status badge colors in several list views for consistency.
+
+---
+
+## [3.1.0] - 2026-05-25
+
+### Added
+- **Modern Login**: Modernized login view with a responsive split-screen layout.
+- **Auth Enrichment**: Enhanced JWT payload with user display name for improved client-side personalization.
+
+### Fixed
+- Miscellaneous UI fixes and standardization across core modules.
+
+---
+
+## [3.0.0] - 2026-05-19
+
+### Added
+- **Dynamic RBAC**: Fully dynamic Role-Based Access Control system with granular permissions.
+- **Facto V1 Integration**: Advanced integration with Facto (Koywe) v1 API for DTE emission and synchronization.
+- **Universal Export System**: One-click export to Excel and PDF across all modules using Carbone.io and Puppeteer.
+- **Architecture v3**: Major architectural refinement with enhanced Event-Driven integration and domain isolation.
+- **UI/UX Overhaul**: Complete redesign of core modules with standardized metric cards, advanced filters, and BEM methodology.
+
 ---
 
 ## [2.7.0] - 2026-05-14

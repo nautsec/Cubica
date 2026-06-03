@@ -1,7 +1,7 @@
 # Cúbica ERP - Project Documentation
 
 ## Project Overview
-**Current Version**: 3.0.0
+**Current Version**: 3.2.0
 Cúbica ERP is a comprehensive management system tailored for the Chilean market, focusing on fiscal compliance (SII), resource management, and automated accounting.
 
 ## Core Mandates & Architecture
