@@ -1,18 +1,35 @@
 {
-  "name": "Node.js + PostgreSQL DevContainer",
+  "name": "Cúbica ERP DevContainer (Node 20 + PostgreSQL)",
   "dockerComposeFile": "docker-compose.yml",
   "service": "app",
   "workspaceFolder": "/workspace",
+  "remoteUser": "node",
   "forwardPorts": [3000, 5432],
+  "portsAttributes": {
+    "3000": {
+      "label": "Cúbica ERP Web",
+      "onAutoForward": "notify"
+    },
+    "5432": {
+      "label": "PostgreSQL DB",
+      "onAutoForward": "silent"
+    }
+  },
   "postCreateCommand": "npm install",
   "customizations": {
     "vscode": {
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "editor.tabSize": 2,
+        "editor.formatOnSave": true
+      },
       "extensions": [
         "dbaeumer.vscode-eslint",
         "esbenp.prettier-vscode",
         "ms-azuretools.vscode-docker",
         "mtxr.sqltools",
-        "mtxr.sqltools-driver-pg"
+        "mtxr.sqltools-driver-pg",
+        "humao.rest-client"
       ]
     }
   }
