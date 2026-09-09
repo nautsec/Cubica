@@ -14,7 +14,7 @@ const repo = new SequelizeMovimientoBancarioRepository();
 const facturaRepo = new SequelizeFacturaRepository();
 const gastoRepo = new SequelizeGastoRepository();
 
-const importarCartola = new ImportarCartolaBCI(repo);
+const importarCartola = new ImportarCartolaBCI(repo, facturaRepo, gastoRepo);
 const listarMovimientos = new ListarMovimientosBancarios(repo);
 const conciliarMovimiento = new ConciliarMovimiento(repo);
 const listarFacturas = new ListarFacturas(facturaRepo);

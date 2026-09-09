@@ -13,8 +13,6 @@
  */
 import { MovimientoBancario } from '../../domain/banco/MovimientoBancario.js';
 import { AutoConciliarMovimientos } from './AutoConciliarMovimientos.js';
-import { SequelizeFacturaRepository } from '../../infrastructure/repositories/SequelizeFacturaRepository.js';
-import { SequelizeGastoRepository } from '../../infrastructure/repositories/SequelizeGastoRepository.js';
 
 /** Convierte "1.234.567" → 1234567 */
 const _parsearMonto = (str) => {
@@ -90,9 +88,15 @@ const parsearCartolaBci = (contenido, periodo) => {
 };
 
 export class ImportarCartolaBCI {
-  /** @param {import('../../domain/banco/IMovimientoBancarioRepository.js').IMovimientoBancarioRepository} repo */
-  constructor(repo) {
+  /**
+   * @param {import('../../domain/banco/IMovimientoBancarioRepository.js').IMovimientoBancarioRepository} repo
+   * @param {import('../../domain/facturacion/IFacturaRepository.js').IFacturaRepository} [facturaRepo]
+   * @param {import('../../domain/gastos/IGastoRepository.js').IGastoRepository} [gastoRepo]
+   */
+  constructor(repo, facturaRepo = null, gastoRepo = null) {
     this.repo = repo;
+    this.facturaRepo = facturaRepo;
+    this.gastoRepo = gastoRepo;
   }
 
   /**
@@ -104,17 +108,18 @@ export class ImportarCartolaBCI {
     if (movimientos.length === 0) return { insertados: 0, duplicados: 0, total: 0 };
     const resultado = await this.repo.importarLote(movimientos);
 
-    // Conciliación Automática tras importación exitosa
-    try {
-      const autoConciliador = new AutoConciliarMovimientos(
-        this.repo,
-        new SequelizeFacturaRepository(),
-        new SequelizeGastoRepository()
-      );
-      const autoResult = await autoConciliador.ejecutar();
-      console.log(`[Banco] Conciliación automática finalizada:`, autoResult);
-    } catch (err) {
-      console.error(`[Banco] Error en conciliación automática tras importación: ${err.message}`);
+    // Conciliación Automática tras importación exitosa si los repositorios fueron inyectados
+    if (this.facturaRepo && this.gastoRepo) {
+      try {
+        const autoConciliador = new AutoConciliarMovimientos(
+          this.repo,
+          this.facturaRepo,
+          this.gastoRepo
+        );
+        await autoConciliador.ejecutar();
+      } catch (err) {
+        // Conciliation failure should not block the import response
+      }
     }
 
     return { ...resultado, total: movimientos.length };

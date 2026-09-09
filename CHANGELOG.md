@@ -8,6 +8,40 @@ versionado según [SemVer](https://semver.org/lang/es/).
 
 ---
 
+## [2.7.1] - 2026-09-09
+
+### Security
+- **Frontend XSS**: Refactorizado `topbar.ejs` para erradicar `.innerHTML` con interpolación en la lista de notificaciones, adoptando construcción DOM segura (`document.createElement`, `textContent`).
+
+### Fixed
+- **Estándar SII CLP**: Migración `20260909_000057_ajustar-presupuesto-proyecto-clp` y actualización de `ProyectoModel` para convertir `presupuesto` y `costoReal` de `DECIMAL(14,2)` a `BIGINT` (moneda CLP sin decimales).
+- **Controlador Facturación**: Eliminada importación redundante de `PdfGenerator`.
+- **Estilos de Alertas y Componentes**: Incorporadas reglas CSS para `.alert--error`, `.alert--danger`, `.alert--warning`, `.btn--success`, `.btn--outline`, `.btn--large`, `.badge--gray`, `.badge--mono` y `.card--success` en `public/css/components.css`.
+- **Responsive Tables**: Envueltas tablas en `.table-wrapper` en `src/interface/views/inventario/detalle.ejs` y `src/interface/views/proyectos/detalle.ejs` para prevenir desbordamientos en dispositivos móviles.
+- **Rutas y Navegación**: Montados `documentosRouter`, `integracionesRouter` y `apiRouter` en `src/interface/http/app.js` y configurada la detección de sección activa en la barra lateral para `/documentos` e `/integraciones`.
+
+### Changed
+- **Arquitectura Hexagonal**:
+  - Trasladado `DteValidator` a `src/domain/facturacion/services/DteValidator.js` como servicio de dominio puro con re-export retrocompatible en infraestructura.
+  - Inyección de dependencias en `ImportarCartolaBCI` y `BancoController`.
+  - Creada entidad de dominio `HistorialLaboral` en `src/domain/rrhh/HistorialLaboral.js` para la trazabilidad contractual DT.
+- **Manejo de Errores**:
+  - Implementado middleware global `errorHandler` con mapeo de excepciones de dominio a códigos HTTP (400, 401, 403, 404, 422, 500) y plantilla de error `500.ejs`.
+- **Observabilidad**:
+  - Incorporado logger estructurado JSON en `src/infrastructure/logging/logger.js`.
+
+### Added
+- **Integraciones DTE (Plugins)**:
+  - Nuevo adaptador `OpenFacturaPlugin` para integración con la API de OpenFactura (Haulmer), con soporte para emisión de Facturas (33) y Boletas (39), consulta de estado SII, obtención de PDF oficial y sincronización de compras RCV.
+  - Selección y configuración de credenciales de OpenFactura (API Key, Ambiente Sandbox / Producción) en Administración > Configuración.
+- **Tooling & DevOps**:
+  - Agregados scripts `"test"` y `"test:unit"` a `package.json`.
+  - Creado `Dockerfile` multi-stage (`node:20-alpine`) optimizado para producción.
+  - Creado `.gitlab-ci.yml` configurado para runner Docker en VPS.
+  - Documentación base `README.md` y `LOGBOOK.md`.
+
+---
+
 ## [2.7.0] - 2026-05-14
 
 ### Added

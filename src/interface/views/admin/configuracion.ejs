@@ -95,6 +95,7 @@
                                                 <label class="label" for="cfg_billing_plugin_active">Proveedor de Facturación</label>
                                                 <select class="input" id="cfg_billing_plugin_active" name="billing_plugin_active">
                                                     <option value="" <%= pluginActive === '' ? 'selected' : '' %>>Local / Desactivado</option>
+                                                    <option value="openfactura" <%= pluginActive === 'openfactura' ? 'selected' : '' %>>OpenFactura (Haulmer)</option>
                                                     <option value="facto" <%= pluginActive === 'facto' ? 'selected' : '' %>>Facto (Koywe)</option>
                                                 </select>
                                                 <span class="field-hint">Seleccione el servicio externo para emisión de DTE y sincronización con SII.</span>
@@ -107,15 +108,22 @@
                                                 <input class="input" type="password" id="plugin_apiKey" name="plugin_apiKey" value="<%= pluginOptions.apiKey || '' %>" placeholder="••••••••••••••••" />
                                             </div>
                                             <div class="admin-form__field">
-                                                <label class="label" for="plugin_authKey">Auth Key</label>
-                                                <input class="input" type="password" id="plugin_authKey" name="plugin_authKey" value="<%= pluginOptions.authKey || '' %>" placeholder="••••••••••••••••" />
+                                                <label class="label" for="plugin_environment">Ambiente</label>
+                                                <select class="input" id="plugin_environment" name="plugin_environment">
+                                                    <option value="sandbox" <%= (pluginOptions.environment || 'sandbox') === 'sandbox' ? 'selected' : '' %>>Sandbox (Desarrollo)</option>
+                                                    <option value="production" <%= pluginOptions.environment === 'production' ? 'selected' : '' %>>Producción</option>
+                                                </select>
                                             </div>
                                         </div>
 
                                         <div class="admin-form__row">
                                             <div class="admin-form__field">
-                                                <label class="label" for="plugin_baseUrl">Base URL</label>
-                                                <input class="input" type="text" id="plugin_baseUrl" name="plugin_baseUrl" value="<%= pluginOptions.baseUrl || '' %>" placeholder="https://api.v2.facto.cl" />
+                                                <label class="label" for="plugin_baseUrl">Base URL (Opcional)</label>
+                                                <input class="input" type="text" id="plugin_baseUrl" name="plugin_baseUrl" value="<%= pluginOptions.baseUrl || '' %>" placeholder="https://dev-api.haulmer.com/v2/" />
+                                            </div>
+                                            <div class="admin-form__field">
+                                                <label class="label" for="plugin_authKey">Auth Key (Facto)</label>
+                                                <input class="input" type="password" id="plugin_authKey" name="plugin_authKey" value="<%= pluginOptions.authKey || '' %>" placeholder="••••••••••••••••" />
                                             </div>
                                         </div>
                                     </div>

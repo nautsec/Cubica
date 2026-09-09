@@ -63,12 +63,46 @@
     border-color: var(--color-danger);
 }
 
+.btn--danger:hover {
+    background-color: #c0392b;
+    border-color: #c0392b;
+}
+
+.btn--success {
+    background-color: var(--color-success);
+    color: #ffffff;
+    border-color: var(--color-success);
+}
+
+.btn--success:hover {
+    background-color: #219653;
+    border-color: #219653;
+}
+
+.btn--outline {
+    background-color: transparent;
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+}
+
+.btn--outline:hover {
+    background-color: var(--color-accent-light);
+    color: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
+}
+
 .btn--sm {
     padding: var(--space-1) var(--space-3);
     font-size: var(--font-size-xs);
 }
 
-.btn-icon {
+.btn--large {
+    padding: var(--space-3) var(--space-6);
+    font-size: var(--font-size-base);
+}
+
+.btn-icon,
+.btn--icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -114,6 +148,11 @@
 
 .card--full {
     grid-column: 1 / -1;
+}
+
+.card--success {
+    border-color: var(--color-success);
+    background-color: var(--color-success-bg);
 }
 
 .card__title {
@@ -320,6 +359,18 @@
     background-color: #f5f5f5;
     color: #616161;
     border: 1px solid #e0e0e0;
+}
+
+.badge--gray {
+    background-color: var(--color-neutral-bg);
+    color: var(--color-text-secondary);
+    border: 1px solid var(--color-border);
+}
+
+.badge--mono {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-xs);
+    letter-spacing: 0.02em;
 }
 
 /* ---- Status badges (estado factura) ---- */
@@ -940,10 +991,23 @@ tfoot .data-table__td {
     color: var(--color-success);
 }
 
+.alert--error,
+.alert--danger {
+    background-color: var(--color-danger-bg);
+    border-color: var(--color-danger);
+    color: var(--color-danger);
+}
+
+.alert--warning {
+    background-color: var(--color-warning-bg);
+    border-color: var(--color-warning);
+    color: var(--color-warning);
+}
+
 .alert--info {
-    background-color: #e3f2fd;
-    border-color: #1976d2;
-    color: #0d47a1;
+    background-color: var(--color-info-bg);
+    border-color: var(--color-info);
+    color: var(--color-info);
 }
 
 .alert--info ul {

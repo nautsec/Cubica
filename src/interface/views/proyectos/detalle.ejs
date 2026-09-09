@@ -104,35 +104,37 @@
                                             <h3
                                                 style="font-size: var(--text-sm); font-weight: 600; margin-bottom: var(--space-2);">
                                                 Facturas vinculadas</h3>
-                                            <table class="data-table">
-                                                <thead>
-                                                    <tr>
-                                                        <th class="data-table__th">N°</th>
-                                                        <th class="data-table__th">Cliente</th>
-                                                        <th class="data-table__th">Estado</th>
-                                                        <th class="data-table__th data-table__th--right">Total</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    <% facturas.forEach(f=> { %>
-                                                        <tr class="data-table__row">
-                                                            <td class="data-table__td"><a
-                                                                    href="/facturacion/<%= f.id %>">
-                                                                    <%= f.numero %>
-                                                                </a></td>
-                                                            <td class="data-table__td">
-                                                                <%= f.clienteNombre %>
-                                                            </td>
-                                                            <td class="data-table__td">
-                                                                <%= f.estado %>
-                                                            </td>
-                                                            <td class="data-table__td data-table__td--right data-table__td--mono">
-                                                                <%= formatCurrency(f.total) %>
-                                                            </td>
+                                            <div class="table-wrapper">
+                                                <table class="data-table">
+                                                    <thead>
+                                                        <tr>
+                                                            <th class="data-table__th">N°</th>
+                                                            <th class="data-table__th">Cliente</th>
+                                                            <th class="data-table__th">Estado</th>
+                                                            <th class="data-table__th data-table__th--right">Total</th>
                                                         </tr>
-                                                        <% }) %>
-                                                </tbody>
-                                            </table>
+                                                    </thead>
+                                                    <tbody>
+                                                        <% facturas.forEach(f=> { %>
+                                                            <tr class="data-table__row">
+                                                                <td class="data-table__td"><a
+                                                                        href="/facturacion/<%= f.id %>">
+                                                                        <%= f.numero %>
+                                                                    </a></td>
+                                                                <td class="data-table__td">
+                                                                    <%= f.clienteNombre %>
+                                                                </td>
+                                                                <td class="data-table__td">
+                                                                    <%= f.estado %>
+                                                                </td>
+                                                                <td class="data-table__td data-table__td--right data-table__td--mono">
+                                                                    <%= formatCurrency(f.total) %>
+                                                                </td>
+                                                            </tr>
+                                                            <% }) %>
+                                                    </tbody>
+                                                </table>
+                                            </div>
                                         </div>
                                         <% } %>
 

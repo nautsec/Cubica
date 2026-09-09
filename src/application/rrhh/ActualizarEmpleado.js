@@ -1,4 +1,5 @@
 import { Empleado } from '../../domain/rrhh/Empleado.js';
+import { HistorialLaboral } from '../../domain/rrhh/HistorialLaboral.js';
 
 export class ActualizarEmpleado {
   /** 
@@ -29,7 +30,7 @@ export class ActualizarEmpleado {
         }
 
         if (valorAntiguo !== valorNuevo) {
-          await this.historialRepo.guardar({
+          const historial = new HistorialLaboral({
             empleadoId: id,
             campoModificado: f,
             valorAntiguo: String(valorAntiguo),
@@ -37,6 +38,7 @@ export class ActualizarEmpleado {
             fechaCambio: new Date(),
             motivo: 'Actualización de ficha',
           });
+          await this.historialRepo.guardar(historial);
         }
       }
     }

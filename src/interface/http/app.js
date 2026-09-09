@@ -20,9 +20,13 @@ import usuariosRouter from './usuarios/usuariosRouter.js';
 import adminRouter from './admin/adminRouter.js';
 import bancoRouter from './banco/bancoRouter.js';
 import dashboardRouter from './dashboardRouter.js';
+import documentosRouter from './documentos/documentosRouter.js';
+import integracionesRouter from './integraciones/integracionesRouter.js';
+import apiRouter from './api/v1/apiRouter.js';
 
 // Middleware / Utils
 import { requireAuth, requireRol } from './middleware/authMiddleware.js';
+import { errorHandler } from './middlewares/errorHandler.js';
 import { perfil, formularioCambiarPassword, cambiarPassword } from './usuarios/UsuariosController.js';
 import { SequelizeNotificacionRepository } from '../../infrastructure/repositories/SequelizeNotificacionRepository.js';
 import { initializeAccountingSubscribers } from '../../infrastructure/events/AccountingSubscribers.js';
@@ -95,6 +99,8 @@ function resolveActiveNavigation(pathname) {
   if (pathname.startsWith('/admin/empresa') || pathname.startsWith('/admin/configuracion')) {
     return { activeSection: 'admin-empresa', activeSubsection: null };
   }
+  if (pathname.startsWith('/documentos')) return { activeSection: 'documentos', activeSubsection: null };
+  if (pathname.startsWith('/integraciones')) return { activeSection: 'integraciones', activeSubsection: null };
   return { activeSection: null, activeSubsection: null };
 }
 
@@ -136,6 +142,9 @@ app.use(authRouter);
 app.get('/', (_req, res) => res.redirect('/dashboard'));
 app.use(dashboardRouter);
 
+// API REST v1 (autenticación por API Key)
+app.use('/api/v1', apiRouter);
+
 // Rutas protegidas
 app.use('/facturacion', requireAuth, facturacionRouter);
 app.use('/boletas', requireAuth, boletasRouter);
@@ -150,6 +159,8 @@ app.use('/ordenes-compra', requireAuth, ordenesCompraRouter);
 app.use('/usuarios', requireAuth, requireRol('administracion'), usuariosRouter);
 app.use('/admin', requireAuth, requireRol('administracion'), adminRouter);
 app.use('/banco', requireAuth, bancoRouter);
+app.use('/documentos', requireAuth, documentosRouter);
+app.use('/integraciones', requireAuth, requireRol('administracion'), integracionesRouter);
 
 // Gestión de perfil
 app.get('/usuarios/perfil', requireAuth, perfil);
@@ -178,5 +189,8 @@ app.get('/sin-acceso', requireAuth, (_req, res) => {
 app.use((_req, res) => {
   res.status(404).render('404', { title: 'Página no encontrada', breadcrumb: [] });
 });
+
+// Middleware centralizado de errores
+app.use(errorHandler);
 
 export default app;

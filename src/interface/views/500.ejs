@@ -1,0 +1,18 @@
+<%- include('./partials/head') %>
+
+    <body class="app">
+        <%- include('./partials/sidebar') %>
+            <div class="app__main">
+                <%- include('./partials/topbar') %>
+                    <main class="app__content">
+                        <div class="error-page">
+                            <p class="error-page__code"><%= status || 500 %></p>
+                            <p class="error-page__message"><%= mensaje || 'Error interno del servidor' %></p>
+                            <p class="error-page__hint"><%= hint || 'Ocurrió un error inesperado al procesar su solicitud.' %></p>
+                            <a href="/dashboard" class="btn btn--primary">Volver al Dashboard</a>
+                        </div>
+                    </main>
+            </div>
+    </body>
+
+    </html>

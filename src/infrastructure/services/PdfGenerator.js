@@ -11,7 +11,13 @@ export class PdfGenerator {
   static async generate(html) {
     const browser = await puppeteer.launch({ 
         headless: 'new',
-        args: ['--no-sandbox'] 
+        executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || undefined,
+        args: [
+          '--no-sandbox',
+          '--disable-setuid-sandbox',
+          '--disable-dev-shm-usage',
+          '--disable-gpu'
+        ] 
     });
     const page = await browser.newPage();
     

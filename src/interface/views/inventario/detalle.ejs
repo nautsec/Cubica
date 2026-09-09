@@ -163,59 +163,61 @@
                                             <% if (movimientos.length===0) { %>
                                                 <p class="empty-state">Sin movimientos registrados aún.</p>
                                                 <% } else { %>
-                                                    <table class="data-table">
-                                                        <thead>
-                                                            <tr>
-                                                                <th class="data-table__th">Fecha</th>
-                                                                <th class="data-table__th">Tipo</th>
-                                                                <th class="data-table__th data-table__th--right">
-                                                                    Cantidad</th>
-                                                                <th class="data-table__th data-table__th--right">Stock
-                                                                    anterior</th>
-                                                                <th class="data-table__th data-table__th--right">Stock
-                                                                    resultante</th>
-                                                                <th class="data-table__th">Motivo</th>
-                                                                <th class="data-table__th">Referencia</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody>
-                                                            <% movimientos.forEach(m=> { %>
+                                                    <div class="table-wrapper">
+                                                        <table class="data-table">
+                                                            <thead>
                                                                 <tr>
-                                                                    <td class="data-table__td data-table__td--mono">
-                                                                        <%= new Date(m.creadoEn ??
-                                                                            m.createdAt).toLocaleDateString('es-CL') %>
-                                                                    </td>
-                                                                    <td class="data-table__td">
-                                                                        <span
-                                                                            class="inv-mov-tipo inv-mov-tipo--<%= m.tipo %>">
-                                                                            <%= m.tipo %>
-                                                                        </span>
-                                                                    </td>
-                                                                    <td
-                                                                        class="data-table__td data-table__td--right data-table__td--mono">
-                                                                        <%= Number(m.cantidad).toLocaleString('es-CL', {
-                                                                            minimumFractionDigits: 0 }) %>
-                                                                    </td>
-                                                                    <td
-                                                                        class="data-table__td data-table__td--right data-table__td--mono">
-                                                                        <%= Number(m.stockAnterior).toLocaleString('es-CL',
-                                                                            { minimumFractionDigits: 0 }) %>
-                                                                    </td>
-                                                                    <td
-                                                                        class="data-table__td data-table__td--right data-table__td--mono">
-                                                                        <%= Number(m.stockResultante).toLocaleString('es-CL',
-                                                                            { minimumFractionDigits: 0 }) %>
-                                                                    </td>
-                                                                    <td class="data-table__td">
-                                                                        <%= m.motivo ?? '—' %>
-                                                                    </td>
-                                                                    <td class="data-table__td">
-                                                                        <%= m.referencia ?? '—' %>
-                                                                    </td>
+                                                                    <th class="data-table__th">Fecha</th>
+                                                                    <th class="data-table__th">Tipo</th>
+                                                                    <th class="data-table__th data-table__th--right">
+                                                                        Cantidad</th>
+                                                                    <th class="data-table__th data-table__th--right">Stock
+                                                                        anterior</th>
+                                                                    <th class="data-table__th data-table__th--right">Stock
+                                                                        resultante</th>
+                                                                    <th class="data-table__th">Motivo</th>
+                                                                    <th class="data-table__th">Referencia</th>
                                                                 </tr>
-                                                                <% }) %>
-                                                        </tbody>
-                                                    </table>
+                                                            </thead>
+                                                            <tbody>
+                                                                <% movimientos.forEach(m=> { %>
+                                                                    <tr>
+                                                                        <td class="data-table__td data-table__td--mono">
+                                                                            <%= new Date(m.creadoEn ??
+                                                                                m.createdAt).toLocaleDateString('es-CL') %>
+                                                                        </td>
+                                                                        <td class="data-table__td">
+                                                                            <span
+                                                                                class="inv-mov-tipo inv-mov-tipo--<%= m.tipo %>">
+                                                                                <%= m.tipo %>
+                                                                            </span>
+                                                                        </td>
+                                                                        <td
+                                                                            class="data-table__td data-table__td--right data-table__td--mono">
+                                                                            <%= Number(m.cantidad).toLocaleString('es-CL', {
+                                                                                minimumFractionDigits: 0 }) %>
+                                                                        </td>
+                                                                        <td
+                                                                            class="data-table__td data-table__td--right data-table__td--mono">
+                                                                            <%= Number(m.stockAnterior).toLocaleString('es-CL',
+                                                                                { minimumFractionDigits: 0 }) %>
+                                                                        </td>
+                                                                        <td
+                                                                            class="data-table__td data-table__td--right data-table__td--mono">
+                                                                            <%= Number(m.stockResultante).toLocaleString('es-CL',
+                                                                                { minimumFractionDigits: 0 }) %>
+                                                                        </td>
+                                                                        <td class="data-table__td">
+                                                                            <%= m.motivo ?? '—' %>
+                                                                        </td>
+                                                                        <td class="data-table__td">
+                                                                            <%= m.referencia ?? '—' %>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <% }) %>
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
                                                     <% } %>
                                         </div>
 

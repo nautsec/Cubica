@@ -19,26 +19,27 @@ class PluginRegistry {
     const pluginName = pluginConfig.valor.toLowerCase();
 
     try {
-      if (pluginName === 'facto') {
-        // We use dynamic import because the plugin file might not exist yet (Task 3)
-        // or we might want to avoid loading all plugins at startup.
-        const { FactoPlugin } = await import('./facto/FactoPlugin.js');
-        
-        // Fetch specific config for the plugin if needed
-        const configRaw = configuraciones.find(c => c.clave === 'billing_plugin_config');
-        let options = {};
-        if (configRaw && configRaw.valor) {
-          try {
-            options = JSON.parse(configRaw.valor);
-          } catch (e) {
-            console.error('Error parsing billing_plugin_config:', e);
-          }
+      // Fetch specific config for the plugin if needed
+      const configRaw = configuraciones.find(c => c.clave === 'billing_plugin_config');
+      let options = {};
+      if (configRaw && configRaw.valor) {
+        try {
+          options = typeof configRaw.valor === 'string' ? JSON.parse(configRaw.valor) : configRaw.valor;
+        } catch (e) {
+          // Parse failure defaults to empty options
         }
+      }
 
+      if (pluginName === 'facto') {
+        const { FactoPlugin } = await import('./facto/FactoPlugin.js');
         return new FactoPlugin(options);
       }
+
+      if (pluginName === 'openfactura') {
+        const { OpenFacturaPlugin } = await import('./openfactura/OpenFacturaPlugin.js');
+        return new OpenFacturaPlugin(options);
+      }
     } catch (error) {
-      console.error(`Failed to load plugin "${pluginName}":`, error.message);
       return null;
     }
 

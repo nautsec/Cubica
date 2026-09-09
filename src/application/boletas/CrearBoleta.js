@@ -1,5 +1,5 @@
 import { Boleta } from '../../domain/boletas/Boleta.js';
-import { DteValidator } from '../../infrastructure/services/DteValidator.js';
+import { DteValidator } from '../../domain/facturacion/services/DteValidator.js';
 
 /**
  * Caso de uso: emitir una nueva boleta electrónica (DTE tipo 39, SII Chile).

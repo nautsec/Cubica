@@ -13,7 +13,6 @@ import { SequelizePlantillaRepository } from '../../../infrastructure/repositori
 import { SequelizeEmpresaRepository } from '../../../infrastructure/repositories/SequelizeEmpresaRepository.js';
 import { ObtenerEmpresa } from '../../../application/admin/ObtenerEmpresa.js';
 import { ListarClientes } from '../../../application/clientes/ListarClientes.js';
-import { PdfGenerator } from '../../../infrastructure/services/PdfGenerator.js';
 import { GuardarDocumento } from '../../../application/documentos/GuardarDocumento.js';
 import { SequelizeDocumentoRepository } from '../../../infrastructure/repositories/SequelizeDocumentoRepository.js';
 import { SequelizeConfiguracionRepository } from '../../../infrastructure/repositories/SequelizeConfiguracionRepository.js';

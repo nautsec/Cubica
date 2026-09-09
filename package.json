@@ -1,12 +1,14 @@
 {
     "name": "cubica-erp",
-    "version": "2.7.0",
+    "version": "2.7.1",
     "description": "ERP modular para gestión empresarial — Cúbica ERP",
     "type": "module",
     "main": "src/interface/http/server.js",
     "scripts": {
         "start": "node src/interface/http/server.js",
         "dev": "node --watch src/interface/http/server.js",
+        "test": "node --test tests/**/*.test.js",
+        "test:unit": "node --test tests/unit/*.test.js",
         "migrate": "node src/infrastructure/database/migrations/run.js up",
         "migrate:down": "node src/infrastructure/database/migrations/run.js down",
         "migrate:status": "node src/infrastructure/database/migrations/run.js status",

@@ -1,5 +1,5 @@
 import { Factura } from '../../domain/facturacion/Factura.js';
-import { DteValidator } from '../../infrastructure/services/DteValidator.js';
+import { DteValidator } from '../../domain/facturacion/services/DteValidator.js';
 
 export class CrearFactura {
   /**

@@ -148,11 +148,12 @@ export const guardarConfiguracion = async (req, res) => {
   const cambios = { ...req.body } ?? {};
 
   // Si vienen campos específicos de plugin_config, agruparlos en un JSON
-  if (cambios.plugin_apiKey || cambios.plugin_baseUrl || cambios.plugin_authKey) {
+  if (cambios.plugin_apiKey || cambios.plugin_baseUrl || cambios.plugin_authKey || cambios.plugin_environment) {
     const config = {
       apiKey: cambios.plugin_apiKey,
       baseUrl: cambios.plugin_baseUrl,
       authKey: cambios.plugin_authKey,
+      environment: cambios.plugin_environment || 'sandbox',
     };
     cambios.billing_plugin_config = JSON.stringify(config);
     
@@ -160,6 +161,7 @@ export const guardarConfiguracion = async (req, res) => {
     delete cambios.plugin_apiKey;
     delete cambios.plugin_baseUrl;
     delete cambios.plugin_authKey;
+    delete cambios.plugin_environment;
   }
 
   await actualizarConfiguracion.ejecutar(cambios);
